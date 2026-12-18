@@ -1,0 +1,370 @@
+// PayRank v14 headless smoke test via Chrome DevTools Protocol. Run: node smoke.js
+const { spawn } = require("child_process");
+const fs = require("fs");
+const port = 9400 + Math.floor(Math.random() * 400);
+const chrome = spawn("google-chrome", ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=" + port, "--user-data-dir=/tmp/payrank-smoke-" + port, "about:blank"], { stdio: "ignore" });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  let targets;
+  for (let i = 0; i < 40; i++) { try { targets = await (await fetch("http://127.0.0.1:" + port + "/json")).json(); break; } catch (e) { await sleep(250); } }
+  const page = targets.find(t => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise(r => ws.onopen = r);
+  let id = 0; const pending = {}; const errors = [];
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.id && pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
+    if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+    if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errors.push(JSON.stringify(d.params.args));
+    if (d.method === "Log.entryAdded" && d.params.entry.level === "error") errors.push(d.params.entry.text);
+  };
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+  await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
+  const url = "file://" + __dirname + "/index.html";
+  const results = [];
+  const check = (name, ok, extra) => results.push((ok ? "PASS " : "FAIL ") + name + (extra !== undefined ? " (" + extra + ")" : ""));
+  const shot = async (file, full = false) => { const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: full }); fs.writeFileSync(__dirname + "/" + file, Buffer.from(s.result.data, "base64")); };
+  const tickers = () => ev("[...document.querySelectorAll('#tierTable tbody tr:not(.moreRow)')].map(r => r.children[2].querySelector('.pcTick').textContent)");
+  const TIP = "(() => { const p = document.getElementById('tipPop'); if (!p || p.hidden) return JSON.stringify({ shown: false }); const r = p.getBoundingClientRect(); return JSON.stringify({ shown: true, text: p.textContent.trim(), left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), vw: window.innerWidth, vh: window.innerHeight, inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight }); })()";
+  const tipAbbr = t => !/\b(Sep|Dec|12W|CV|NAV|ROC|sh|avg|Ann\.|n\/a|vs\.)\b|\bEst\./i.test(t);
+  const mouse = async (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: type === "mouseMoved" ? 0 : 1 });
+  const center = async (sel) => JSON.parse(await ev("(() => { const e = document.querySelector(" + JSON.stringify(sel) + "); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return JSON.stringify([r.left + r.width / 2, r.top + r.height / 2]); })()"));
+
+  // ---------- Desktop 1280x800 ----------
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url }); await sleep(800);
+  await ev("localStorage.clear()"); await send("Page.navigate", { url }); await sleep(900);
+
+  check("title is PayRank", await ev("document.title") === "PayRank — Weekly-Pay ETF Rankings", await ev("document.title"));
+  check("header brand is PayRank", await ev("document.querySelector('h1').textContent.trim()") === "PayRank");
+  check("header tagline is Making dividends REALLY pay.", await ev("document.getElementById('tagline').textContent.trim()") === "Making dividends REALLY pay.");
+  check("home page has zero external links", await ev("document.querySelectorAll('a[href^=\"http\"]').length === 0"));
+  check("header date pill shows September 24 – December 17, 2026 without Last 12 Weeks", await ev("(() => { const h = document.querySelector('header').getBoundingClientRect(), p = document.getElementById('windowPill').getBoundingClientRect(), b = document.querySelector('.brandGroup').getBoundingClientRect(); const t = document.getElementById('windowPill').textContent.trim(); return p.top >= h.top && p.bottom <= h.bottom + 2 && p.left >= b.right - 2 && t === 'September 24 – December 17, 2026' && !/Last 12 Weeks/.test(t); })()"));
+  check("no top Why 12 weeks? link (kept in FAQ)", await ev("!document.getElementById('why12Link') && !!document.getElementById('why12w')"));
+  check("no tab bar or roster view", await ev("!document.querySelector('.tabs') && !document.getElementById('tabTracker') && !document.getElementById('trackerView') && !/Your Roster/i.test(document.body.innerText)"));
+
+  const tkAll = await tickers();
+  check("full universe loaded (>=140 weekly-pay ETFs)", tkAll.length >= 140, tkAll.length);
+  check("QLDY excluded from table", !tkAll.includes("QLDY"));
+  check("core weekly payers present (IWMY, WDTE, XDTE, AMDW, NVDW)", ["IWMY","WDTE","XDTE","AMDW","NVDW"].every(t => tkAll.includes(t)));
+  check("zero blank issuers in rendered table rows", await ev("[...document.querySelectorAll('#tierTable tbody tr')].every(r => (r.querySelector('.iss')?.textContent || '').trim().length > 0)"));
+  check("tierCount shows total weekly-pay ETFs", await ev("document.getElementById('tierCount').textContent.trim()") === "Showing " + tkAll.length + " weekly-pay ETFs", await ev("document.getElementById('tierCount').textContent.trim()"));
+  check("podSub shows ranked count without repeating Last 12 Weeks", await ev("(() => { const t = document.getElementById('podSub').textContent.trim(); return t === 'Ranked across ' + window.EtfTracker.verifiedFunds().length + ' weekly-pay ETFs' && !/Last 12 Weeks/i.test(t); })()"));
+  check("dataNote says Updated every Friday after market close", await ev("/Updated every Friday after market close/.test(document.getElementById('dataNote').textContent)"));
+  check("no Current Price anywhere in visible rankings text", await ev("!/Current Price/i.test(document.body.innerText)"));
+  check("no abbreviations (vs., 12W, CV, NAV, ROC, avg) in visible rankings text", await ev("!/\b(vs\.|12W|CV|NAV|ROC|avg)\b/.test(document.body.innerText)"));
+  check("1280px: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
+
+  // Above-the-fold check & screenshot at 1280x800
+  const fold = JSON.parse(await ev("(() => { const hero = document.getElementById('hoseHero').getBoundingClientRect(); const pod = document.getElementById('podium').getBoundingClientRect(); const tb = document.querySelector('.lbTools').getBoundingClientRect(); const rows = [...document.querySelectorAll('#tierTable tbody tr')].slice(0, 3).map(r => r.getBoundingClientRect().bottom); return JSON.stringify({ heroBottom: Math.round(hero.bottom), podTop: Math.round(pod.top), podBottom: Math.round(pod.bottom), tbBottom: Math.round(tb.bottom), row3Bottom: Math.round(rows[2] || 9999) }); })()"));
+  const cuRect = JSON.parse(await ev("(() => { const r = document.getElementById('comeUpSection').getBoundingClientRect(); return JSON.stringify({ top: Math.round(r.top), bottom: Math.round(r.bottom) }); })()"));
+  check("1280x800: hero, podium, and On the Come Up sit on the first screen", fold.heroBottom < fold.podTop && fold.podBottom < 640 && cuRect.top < fold.podBottom + 80 && cuRect.bottom <= 810, JSON.stringify({ ...fold, cuTop: cuRect.top, cuBottom: cuRect.bottom }));
+  await shot("preview-desktop-above-fold.png", false);
+  await shot("preview-come-up.png", false);
+  check("1280px: On the Come Up renders 3 turnaround cards with zero abbreviations", await ev("(() => { const cards = document.querySelectorAll('#comeUpGrid .cuCard'); const t = document.getElementById('comeUpSection').innerText; return cards.length === 3 && document.querySelectorAll('#comeUpGrid .cuTurn').length === 3 && t.includes('Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks') && t.includes('% swing') && t.includes('From ') && !/\\b(4W|TR|vs\\.|pts)\\b/.test(t); })()"));
+
+  await ev("document.getElementById('beatBtn').click()"); await sleep(250);
+  const beatCash = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; const badges = rows.map(r => (r.querySelector('.edgeBadge') || {}).textContent || ''); const T = window.EtfTracker; const funds = T.buildTierList({ holdings: [], dists: [], tier: { funds: T.verifiedFunds() } }, T.DEFAULT_W, 'pct'); const byTicker = Object.fromEntries(funds.map(f => [f.ticker, f])); const ok = rows.every(r => { const tk = r.querySelector('.pcTick').textContent; const edge = T.fundEdge(byTicker[tk], false); return edge && edge.edge > 0 && badges.some(b => b.includes('versus ' + edge.u)); }); const summary = document.getElementById('beatSummary').textContent; return JSON.stringify({ hash: location.hash, n: rows.length, btn: document.getElementById('beatBtn').textContent.trim(), summary, ok, links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\bvs\\./.test(document.getElementById('tierTable').innerText + summary), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px Beat the Underlying lists only funds ahead on cash total return", beatCash.hash === "#beat-underlying" && beatCash.ok && beatCash.n > 0 && beatCash.btn === "Beat the Underlying · " + beatCash.n && beatCash.summary.includes(beatCash.n + " of 114 single-company funds") && beatCash.links === 0 && !beatCash.abbr && !beatCash.overflow, JSON.stringify(beatCash));
+  await ev("document.getElementById('beatClear').click()"); await sleep(200);
+  check("clearing Beat the Underlying restores the full list", await ev("location.hash === '' && document.querySelectorAll('#tierTable tbody tr').length === " + tkAll.length + " && document.getElementById('beatSummary').hidden"));
+  await ev("document.getElementById('riseBtn').click()"); await sleep(250);
+  const riseOnly = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; const T = window.EtfTracker; const funds = T.buildTierList({ holdings: [], dists: [], tier: { funds: T.verifiedFunds() } }, T.DEFAULT_W, 'pct'); const byTicker = Object.fromEntries(funds.map(f => [f.ticker, f])); const ok = rows.every(r => { const tk = r.querySelector('.pcTick').textContent; const p = T.payoutTrendOf(byTicker[tk]); const badge = (r.querySelector('.trendBadge') || {}).textContent || ''; return p && p.rising && p.text.includes('Rising') && badge === (p.pct > 0 ? '+' : '') + p.pct.toFixed(1) + '% payout trend'; }); return JSON.stringify({ hash: location.hash, n: rows.length, btn: document.getElementById('riseBtn').textContent.trim(), summary: document.getElementById('beatSummary').textContent, ok, links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\b(vs\\.|12W|NAV|CV)\\b/.test(document.getElementById('beatSummary').textContent + document.getElementById('riseBtn').textContent) }); })()"));
+  check("1280px Rising Payouts lists only Rising payout trends", riseOnly.hash === "#rising-payouts" && riseOnly.ok && riseOnly.n > 0 && riseOnly.btn === "Rising Payouts · " + riseOnly.n && riseOnly.summary.includes("grew their weekly payouts") && riseOnly.links === 0 && !riseOnly.abbr, JSON.stringify(riseOnly));
+  await ev("document.getElementById('beatBtn').click()"); await sleep(250);
+  const riseBeat = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; const T = window.EtfTracker; const funds = T.buildTierList({ holdings: [], dists: [], tier: { funds: T.verifiedFunds() } }, T.DEFAULT_W, 'pct'); const byTicker = Object.fromEntries(funds.map(f => [f.ticker, f])); const ok = rows.every(r => { const tk = r.querySelector('.pcTick').textContent; const p = T.payoutTrendOf(byTicker[tk]); const e = T.fundEdge(byTicker[tk], false); return p && p.rising && e && e.edge > 0; }); return JSON.stringify({ hash: location.hash, n: rows.length, summary: document.getElementById('beatSummary').textContent, ok, links: document.querySelectorAll('a[href^=\"http\"]').length }); })()"));
+  check("1280px Rising Payouts stacks with Beat the Underlying on cash total return", riseBeat.hash === "#beat-underlying+rising-payouts" && riseBeat.ok && riseBeat.summary.includes("beat their underlying and grew their weekly payouts") && riseBeat.links === 0, JSON.stringify(riseBeat));
+  await ev("document.getElementById('beatClear').click()"); await sleep(200);
+  check("clearing both screeners restores all funds", await ev("location.hash === '' && document.querySelectorAll('#tierTable tbody tr').length === " + tkAll.length + " && document.getElementById('beatSummary').hidden && document.getElementById('riseBtn').getAttribute('aria-pressed') === 'false'"));
+  await ev("document.getElementById('meterBtn').click()"); await sleep(250);
+  const meterOnly = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; const T = window.EtfTracker; const ok = rows.every(r => { const tk = r.querySelector('.pcTick').textContent; const m = T.edgeMeterOf({ ticker: tk }); const badge = (r.querySelector('.meterBadge') || {}).textContent || ''; return m && m.score >= 65 && badge === m.score.toFixed(1) + ' · ' + m.band; }); const scores = rows.map(r => parseFloat((r.querySelector('.meterBadge') || {}).textContent)); const sorted = scores.every((n, i) => i === 0 || scores[i - 1] >= n); return JSON.stringify({ hash: location.hash, n: rows.length, btn: document.getElementById('meterBtn').textContent.trim(), summary: document.getElementById('beatSummary').textContent, ok, sorted, links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\b(vs\\.|12W|NAV|CV)\\b/.test(document.getElementById('beatSummary').textContent) }); })()"));
+  check("1280px Edge Meter lists setups of 65 or higher", meterOnly.hash === "#edge-meter" && meterOnly.ok && meterOnly.sorted && meterOnly.n > 0 && meterOnly.btn === "Edge Meter · " + meterOnly.n && meterOnly.summary.includes("Structural setup only") && meterOnly.links === 0 && !meterOnly.abbr, JSON.stringify(meterOnly));
+  await ev("document.getElementById('beatBtn').click()"); await sleep(200);
+  check("1280px Edge Meter stacks with Beat the Underlying", await ev("location.hash === '#beat-underlying+edge-meter' && document.querySelectorAll('#tierTable tbody tr').length > 0 && document.getElementById('beatSummary').textContent.includes('Edge Meter')"));
+  const meterTicker = await ev("document.querySelector('#tierTable .pcTick').textContent");
+  await ev("location.hash = '#fund/' + " + "document.querySelector('#tierTable .pcTick').textContent"); await sleep(350);
+  const meterSheet = JSON.parse(await ev("(() => { const card = document.getElementById('edgeMeterCard'); const text = card ? card.innerText : ''; return JSON.stringify({ ok: !!card && /\\/ 100/.test(text) && /of 114/.test(text) && text.includes('Underlying Volatility') && text.includes('Weekly Payout Cushion') && text.includes('Payout Stability') && text.includes('Recent Edge') && text.includes('versus') && text.includes('Structural setup only — not a prediction or financial advice.') && !/\\b(vs\\.|12W|CV|NAV)\\b/.test(text) && document.querySelectorAll('a[href^=\"http\"]').length === 0 && document.documentElement.scrollWidth <= window.innerWidth, text: text.slice(0, 240) }); })()"));
+  check("1280px stat sheet shows the Edge Meter gauge", meterSheet.ok, meterSheet.text + " " + meterTicker);
+  await ev("document.getElementById('ssBack').click()"); await sleep(200);
+  await ev("document.getElementById('beatClear').click()"); await sleep(150);
+
+  // Podium checks
+  const podTickers = await ev("[...document.querySelectorAll('#podium .podTk')].map(e => e.textContent.trim())");
+  check("podium shows 3 cards in visual order (#2, #1, #3)", podTickers.length === 3 && podTickers[1] === tkAll[0] && podTickers[0] === tkAll[1] && podTickers[2] === tkAll[2], podTickers.join(","));
+  check("no trend arrows rendered on podium or table", await ev("document.querySelectorAll('#podium .trPill, #tierTable .trPill').length === 0"));
+
+  // Search & Tier filter + dynamic tierCount
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = 'Roundhill'; s.dispatchEvent(new Event('input')); }");
+  await sleep(150);
+  const rhCount = (await tickers()).length;
+  check("search filters full universe (Roundhill) and updates tierCount", rhCount >= 20 && rhCount < tkAll.length && await ev("document.getElementById('tierCount').textContent.trim()") === "Showing " + rhCount + " of " + tkAll.length + " weekly-pay ETFs", rhCount);
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = ''; s.dispatchEvent(new Event('input')); const f = document.getElementById('tierFilter'); f.value = 'S'; f.dispatchEvent(new Event('change')); }");
+  await sleep(150);
+  const sCount = (await tickers()).length;
+  check("tier S filter works and updates tierCount", sCount >= 10 && sCount < tkAll.length && await ev("document.getElementById('tierCount').textContent.trim()") === "Showing " + sCount + " of " + tkAll.length + " weekly-pay ETFs", sCount);
+  await ev("{ const f = document.getElementById('tierFilter'); f.value = ''; f.dispatchEvent(new Event('change')); }");
+  await sleep(150);
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = 'Roblox'; s.dispatchEvent(new Event('input')); }");
+  await sleep(150);
+  const robloxHits = await tickers();
+  check("search Roblox shows RBLY", robloxHits.includes("RBLY") && robloxHits.length < tkAll.length && robloxHits.length > 0, robloxHits.join(","));
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = ''; s.dispatchEvent(new Event('input')); }");
+  await sleep(150);
+  check("clearing search restores the full universe", (await tickers()).length === tkAll.length, await ev("document.getElementById('tierCount').textContent.trim()"));
+  await ev("(() => { const key = 'weeklyPayEtfTracker.v1'; const raw = JSON.parse(localStorage.getItem(key)); raw.tier.dataVersion = window.EtfTracker.DATA_VERSION; raw.tier.funds.forEach(f => { delete f.u; }); localStorage.setItem(key, JSON.stringify(raw)); })()");
+  await send("Page.navigate", { url }); await sleep(900);
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = 'Roblox'; s.dispatchEvent(new Event('input')); }");
+  await sleep(150);
+  const staleRoblox = await tickers();
+  check("reloaded stale localStorage without u still finds RBLY for Roblox", staleRoblox.includes("RBLY") && staleRoblox.length > 0 && staleRoblox.length < tkAll.length, staleRoblox.join(","));
+  await ev("localStorage.clear()");
+  await send("Page.navigate", { url }); await sleep(900);
+  await send("Page.navigate", { url }); await sleep(900);
+  const returnVisit = JSON.parse(await ev("(() => JSON.stringify({ beat: document.getElementById('beatBtn').textContent.trim(), rise: document.getElementById('riseBtn').textContent.trim() }))()"));
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = 'Roblox'; s.dispatchEvent(new Event('input')); }");
+  await sleep(150);
+  const returnRoblox = await tickers();
+  check("returning visit keeps Beat the Underlying at 66, Rising Payouts at 23, and Roblox search", returnVisit.beat === "Beat the Underlying · 66" && returnVisit.rise === "Rising Payouts · 23" && returnRoblox.includes("RBLY"), JSON.stringify(returnVisit) + " " + returnRoblox.join(","));
+  await ev("{ const s = document.getElementById('tierSearch'); s.value = ''; s.dispatchEvent(new Event('input')); }");
+  await sleep(100);
+
+  // Column header tooltips: zero ? icons, ~450ms hover delay, crisp one-liners
+  check("column header tooltip labels with zero ? icons", await ev("[...document.querySelectorAll('#tierTable thead .thTip')].length === 12 && !document.querySelector('#tierTable thead').innerText.includes('?')"));
+  let c = await center("#tierTable thead .thTip[data-tip=tr]");
+  await mouse("mouseMoved", c[0], c[1]);
+  await sleep(150);
+  let tipEarly = JSON.parse(await ev(TIP));
+  check("header tooltip does NOT pop immediately at 150ms", !tipEarly.shown);
+  await sleep(420);
+  let tip = JSON.parse(await ev(TIP));
+  check("header tooltip opens after ~450ms delay, inside viewport, crisp one-liner", tip.shown && tip.inside && tip.text.length <= 70 && tipAbbr(tip.text), JSON.stringify(tip));
+  await mouse("mouseMoved", 10, 10);
+  await sleep(150);
+  check("header tooltip hides on mouse leave", !JSON.parse(await ev(TIP)).shown);
+
+  // Persona badge tooltip: crisp one-liner
+  c = await center("#podium .persona[data-ptip]");
+  await mouse("mouseMoved", c[0], c[1]);
+  await sleep(150);
+  tip = JSON.parse(await ev(TIP));
+  check("persona badge tooltip is a crisp one-liner inside viewport", tip.shown && tip.inside && tip.text.length <= 70 && tipAbbr(tip.text), JSON.stringify(tip));
+  await mouse("mouseMoved", 10, 10);
+  await sleep(100);
+
+  // Stat sheet checks (#fund/IWMY)
+  await ev("location.hash = '#fund/IWMY'"); await sleep(350);
+  check("stat sheet opens for #fund/IWMY", await ev("!document.getElementById('fundView').hidden && document.getElementById('ssTicker').textContent.trim() === 'IWMY'"));
+    check("stat sheet uses Price label (never Current Price)", await ev("!/Current Price/i.test(document.getElementById('fundView').innerText) && document.querySelector('.ssPrice').textContent.trim().startsWith('Price $')"));
+    check("stat sheet shows 4-Week Payout Trend with exact % versus prior 4 weeks", await ev("document.getElementById('fundView').textContent.includes('4-Week Payout Trend') && document.getElementById('fundView').textContent.includes('-5.0% versus prior 4 weeks')"));
+  check("stat sheet renders SVG payout chart and 12-row payout history table", await ev("document.querySelectorAll('#fundView svg.ssChart rect').length >= 12 && document.querySelectorAll('#ssHist tbody tr').length === 12"));
+  check("1280px stat sheet: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"));
+  // v15: 12-Week Performance SVG chart on #fund/IWMY (1280px)
+  check("1280px IWMY: performance chart renders 3 series (2 polylines + stepped payout path + baseline + shaded band)", await ev("document.querySelectorAll('#perfSvg polyline').length === 2 && document.querySelectorAll('#perfSvg path').length === 2 && document.querySelectorAll('#perfSvg polygon').length === 1"));
+  check("1280px IWMY: default mode is $1,000 Invested with readout & legend and zero abbreviations", await ev("(() => { const t = document.getElementById('ssPerfSection').innerText; return document.querySelector('.perfBtn[data-perf-mode=dollar]').classList.contains('active') && t.includes('Share Value') && t.includes('Cumulative Payouts') && t.includes('Total Value') && t.includes('$1,000 Baseline') && !/\b(Sep|Oct|Nov|Dec|12W|NAV|CV|vs\.)\b/.test(t); })()"));
+  await shot("preview-stat-sheet.png", false);
+  // Test hover readout moves to an earlier date. The Edge Meter gauge sits above the chart, so scroll it into the viewport first.
+  await ev("document.getElementById('perfSvg').scrollIntoView({ block: 'center' })");
+  await sleep(80);
+  const svgBox = JSON.parse(await ev("(() => { const r = document.getElementById('perfSvg').getBoundingClientRect(); return JSON.stringify({ left: r.left, top: r.top, width: r.width, height: r.height }); })()"));
+  const beforeDate = await ev("document.querySelector('#perfReadout .perfDate').textContent.trim()");
+  await mouse("mouseMoved", svgBox.left + svgBox.width * 0.25, svgBox.top + svgBox.height * 0.5);
+  await sleep(100);
+  const hoverDate = await ev("document.querySelector('#perfReadout .perfDate').textContent.trim()");
+  check("1280px IWMY: hovering chart updates crosshair readout to earlier date", hoverDate !== beforeDate && hoverDate.length > 5, beforeDate + " -> " + hoverDate);
+  await mouse("mouseMoved", 5, 5);
+  await sleep(100);
+  // Switch to Percent Change toggle
+  await ev("document.querySelector('.perfBtn[data-perf-mode=pct]').click()");
+  await sleep(150);
+  check("1280px IWMY: Percent Change toggle switches readout, Y-axis, and legend", await ev("(() => { const t = document.getElementById('ssPerfSection').innerText; return document.querySelector('.perfBtn[data-perf-mode=pct]').classList.contains('active') && t.includes('Price Change') && t.includes('Total Return') && t.includes('0% Baseline') && !/\b(Sep|Oct|Nov|Dec)\b/.test(t); })()"));
+  // Switch back to $1,000 Invested and verify #fund/WNTR too
+  await ev("document.querySelector('.perfBtn[data-perf-mode=dollar]').click()");
+  await sleep(100);
+  await ev("location.hash = '#fund/WNTR'"); await sleep(350);
+  check("1280px WNTR: performance chart renders cleanly with zero overflow", await ev("document.querySelectorAll('#perfSvg polyline').length === 2 && document.querySelector('#perfReadout').innerText.includes('Total Value') && document.documentElement.scrollWidth <= window.innerWidth"));
+  // v16: Reinvest Payouts toggle on #fund/WNTR (rising price) at 1280px
+  check("1280px WNTR: Reinvest Payouts off shows Starting Shares equal to Ending Shares", await ev("(() => { const t = document.getElementById('perfShareGrowth').textContent.replace(/\\s+/g, ' ').trim(); const m = t.match(/Starting Shares: ([0-9.]+) · Ending Shares: ([0-9.]+)/); return document.getElementById('perfReinvBtn').getAttribute('aria-pressed') === 'false' && !document.getElementById('perfReinvNote') && !document.getElementById('perfAddedShares') && m && m[1] === m[2] && !/Additional Shares/.test(t); })()"));
+  await ev("document.getElementById('perfReinvBtn').click()");
+  await sleep(150);
+    const wntrReinvInfo = JSON.parse(await ev("(() => { const n = document.getElementById('perfReinvNote'); const note = n ? n.textContent : ''; const t = document.getElementById('ssPerfSection').innerText; return JSON.stringify({ pressed: document.getElementById('perfReinvBtn').getAttribute('aria-pressed'), hasTot: t.includes('Total Value (Reinvested)'), hasPay: t.includes('Reinvested Payouts'), hasSh: t.includes('Shares'), hasNote: !!n, hasPayDate: note.includes(\"payment date's closing price\"), hasCash: note.includes('stay as cash'), hasDrip: /\\bDRIP\\b/.test(note), abbr: /\\b(vs\\.|12W|NAV|CV|ROC|avg)\\b/.test(note) }); })()"));
+  check("1280px WNTR: Reinvest Payouts ON updates readout, legend, shares, and simulation note", wntrReinvInfo.pressed === "true" && wntrReinvInfo.hasTot && wntrReinvInfo.hasPay && wntrReinvInfo.hasSh && wntrReinvInfo.hasNote && !wntrReinvInfo.hasDrip, JSON.stringify(wntrReinvInfo));
+  check("v17 reinvest note uses payment date closing price, unpaid payouts stay as cash, and zero abbreviations", wntrReinvInfo.hasPayDate && wntrReinvInfo.hasCash && !wntrReinvInfo.hasDrip && !wntrReinvInfo.abbr, JSON.stringify(wntrReinvInfo));
+  const shareGrowth = JSON.parse(await ev("(() => { const norm = s => (s || '').replace(/\\s+/g, ' ').trim(); const growth = document.getElementById('perfShareGrowth'); const added = document.getElementById('perfAddedShares'); const endEl = document.getElementById('perfEndShares'); const startEl = document.getElementById('perfStartShares'); const f = window.EtfTracker.verifiedFunds().find(x => x.ticker === 'WNTR'); const s = window.EtfTracker.perfSeries(f, window.EtfTracker.PAYRANK_DATES); const end = s.points[s.points.length - 1]; const fmtSh = n => (n < 0 ? '-' : '+') + Math.abs(n).toFixed(2); const fmtPct = n => (n < 0 ? '-' : '+') + Math.abs(n).toFixed(1) + '%'; const fmtCash = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); let expect = 'Starting Shares: ' + s.startShares.toFixed(2) + ' · Additional Shares: ' + fmtSh(end.reinvAddedShares) + ' (' + fmtPct(end.reinvAddedPct) + ') · Ending Shares: ' + end.reinvShares.toFixed(2); if (end.pendingCash > 0.005) expect += ' · ' + fmtCash(end.pendingCash) + ' pending payout cash'; const addedExpect = 'Additional Shares: ' + fmtSh(end.reinvAddedShares) + ' (' + fmtPct(end.reinvAddedPct) + ')'; const text = norm(growth && growth.textContent) + ' ' + norm(added && added.textContent) + ' ' + norm(startEl && startEl.textContent) + ' ' + norm(endEl && endEl.textContent); return JSON.stringify({ growth: norm(growth && growth.textContent), expect, match: norm(growth && growth.textContent) === expect, added: norm(added && added.textContent), addedExpect, addedMatch: norm(added && added.textContent) === addedExpect, start: norm(startEl && startEl.textContent), end: norm(endEl && endEl.textContent), startMatch: norm(startEl && startEl.textContent) === 'Starting Shares: ' + s.startShares.toFixed(2), endMatch: norm(endEl && endEl.textContent) === 'Ending Shares: ' + end.reinvShares.toFixed(2), abbr: /\\b(vs\\.|12W|NAV|CV|ROC|DRIP|avg|sh)\\b/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px WNTR: Starting Shares, Additional Shares, and Ending Shares are labeled", shareGrowth.match && shareGrowth.addedMatch && shareGrowth.startMatch && shareGrowth.endMatch && !shareGrowth.abbr && !shareGrowth.overflow, JSON.stringify(shareGrowth));
+  const endAdded = shareGrowth.added;
+  await ev("document.getElementById('perfSvg').scrollIntoView({ block: 'center' })");
+  const growthBox = JSON.parse(await ev("(() => { const r = document.getElementById('perfSvg').getBoundingClientRect(); return JSON.stringify({ left: r.left, top: r.top, width: r.width, height: r.height }); })()"));
+  await mouse("mouseMoved", growthBox.left + 2, growthBox.top + growthBox.height * 0.5);
+  await sleep(100);
+  const earlyAdded = await ev("document.getElementById('perfAddedShares').textContent.replace(/\\s+/g, ' ').trim()");
+  const earlyShare = await ev("(() => { const norm = s => (s || '').replace(/\\s+/g, ' ').trim(); return JSON.stringify({ added: norm(document.getElementById('perfAddedShares') && document.getElementById('perfAddedShares').textContent), cur: norm(document.getElementById('perfShares') && document.getElementById('perfShares').textContent), end: !!document.getElementById('perfEndShares'), start: norm(document.getElementById('perfStartShares') && document.getElementById('perfStartShares').textContent) }); })()");
+  const earlyInfo = JSON.parse(earlyShare);
+  check("1280px WNTR: hovering an earlier date shows Shares and Additional Shares +0.00", earlyInfo.added !== endAdded && earlyInfo.added === "Additional Shares: +0.00 (+0.0%)" && /^Shares: /.test(earlyInfo.cur) && !earlyInfo.end && earlyInfo.start === shareGrowth.start, JSON.stringify(earlyInfo));
+  await mouse("mouseMoved", 5, 5);
+  await sleep(80);
+  await shot("preview-stat-sheet-reinvest.png", false);
+  // Switch to Percent Change while Reinvest Payouts stays ON
+  await ev("document.querySelector('.perfBtn[data-perf-mode=pct]').click()");
+  await sleep(150);
+  check("1280px WNTR: Percent Change keeps Reinvest Payouts ON and shows Total Return (Reinvested)", await ev("(() => { const t = document.getElementById('ssPerfSection').innerText; return document.getElementById('perfReinvBtn').getAttribute('aria-pressed') === 'true' && t.includes('Total Return (Reinvested)') && t.includes('Reinvested Payouts') && t.includes('0% Baseline') && !!document.getElementById('perfReinvNote'); })()"));
+  // Switch back to $1,000 Invested, test IWMY with Reinvest Payouts ON, then reset OFF
+  await ev("document.querySelector('.perfBtn[data-perf-mode=dollar]').click()");
+  await sleep(100);
+  await ev("location.hash = '#fund/IWMY'"); await sleep(300);
+  check("1280px IWMY: Reinvest Payouts stays ON across fund view and shows reinvested values", await ev("document.getElementById('perfReinvBtn').getAttribute('aria-pressed') === 'true' && document.getElementById('ssPerfSection').innerText.includes('Total Value (Reinvested)') && !!document.getElementById('perfReinvNote')"));
+  await ev("document.getElementById('perfReinvBtn').click()");
+  await sleep(100);
+  check("1280px IWMY: unchecking Reinvest Payouts keeps Starting Shares equal to Ending Shares", await ev("(() => { const t = document.getElementById('perfShareGrowth').textContent.replace(/\\s+/g, ' ').trim(); const m = t.match(/Starting Shares: ([0-9.]+) · Ending Shares: ([0-9.]+)/); return document.getElementById('perfReinvBtn').getAttribute('aria-pressed') === 'false' && !document.getElementById('perfAddedShares') && !document.getElementById('perfReinvNote') && m && m[1] === m[2]; })()"));
+  await ev("location.hash = '#fund/IWMY'"); await sleep(250);
+
+  // Clicking Back returns to Weekly Rankings
+  await ev("document.getElementById('ssBack').click()"); await sleep(300);
+  check("Back button returns to Weekly Rankings", await ev("!document.getElementById('tierView').hidden && document.getElementById('fundView').hidden"));
+
+  // Clicking first On the Come Up card opens its stat sheet
+  const cu1 = await ev("document.querySelector('#comeUpGrid .cuCard').getAttribute('data-fund')");
+  await ev("document.querySelector('#comeUpGrid .cuCard').click()"); await sleep(300);
+  check("clicking an On the Come Up card opens its stat sheet", await ev("location.hash === '#fund/" + cu1 + "' && document.getElementById('ssTicker').textContent.trim() === '" + cu1 + "'"), cu1);
+  await ev("document.getElementById('ssBack').click()"); await sleep(250);
+
+  // Clicking #2 podium card opens that fund's stat sheet
+  const pod2 = podTickers[0];
+  await ev("document.querySelector('#podium .pod.p2').click()"); await sleep(300);
+  check("clicking podium card opens its stat sheet", await ev("location.hash === '#fund/" + pod2 + "' && document.getElementById('ssTicker').textContent.trim() === '" + pod2 + "'"), await ev("location.hash"));
+
+  // Unknown ticker clean message
+  await ev("location.hash = '#fund/NOPE'"); await sleep(250);
+  check("unknown #fund ticker shows clean message", await ev("!document.getElementById('fundView').hidden && /No fund named NOPE/.test(document.getElementById('fundView').innerText)"));
+
+  // ---------- v18 underlying comparison and payout trend ----------
+  await ev("location.hash = '#fund/AMDW'"); await sleep(350);
+  check("1280px AMDW: Compare versus AMD is off and hidden line is absent", await ev("document.getElementById('perfCompareBtn').textContent.trim() === 'Compare versus AMD' && document.getElementById('perfCompareBtn').getAttribute('aria-pressed') === 'false' && !document.getElementById('perfLineU') && !document.getElementById('perfVerdict')"));
+  check("1280px AMDW: Payout Trend stat is labeled with a one-line tooltip", await ev("(() => { const el = document.getElementById('ssPayoutTrend'); const tip = el.querySelector('.ssTip').getAttribute('data-ptip'); const val = el.querySelector('b').textContent.trim(); return /Payout Trend \\(Last 12 Weeks\\)/.test(el.textContent) && tip === \"Change from the first 4 payouts' average to the last 4 payouts' average.\" && /^[+-]?\\d+\\.\\d% · (Rising|Shrinking|Steady)$/.test(val) && !/\\b(vs\\.|12W|NAV|CV|DRIP|avg)\\b/.test(el.innerText); })()"));
+  await ev("document.getElementById('perfCompareBtn').click()"); await sleep(150);
+  const amdwCompare = JSON.parse(await ev("(() => { const v = document.getElementById('perfVerdict').innerText.replace(/\\s+/g, ' ').trim(); const line = !!document.getElementById('perfLineU'); const legend = document.querySelector('.perfLegend').innerText; return JSON.stringify({ pressed: document.getElementById('perfCompareBtn').getAttribute('aria-pressed'), line, legendHas: legend.includes('AMD Total Return'), note: v.includes('includes dividends paid during the window'), oldNote: v.includes('not included'), verdict: v, versus: v.includes('versus') && v.includes('$1,000 in AMDW') && v.includes('in AMD') && (v.includes(' trailed AMD by ') || v.includes(' beat AMD by ')), abbr: /\\bvs\\./.test(v), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px AMDW: Compare versus AMD draws the line, legend, and verdict", amdwCompare.pressed === "true" && amdwCompare.line && amdwCompare.legendHas && amdwCompare.versus && amdwCompare.note && !amdwCompare.oldNote && !amdwCompare.abbr && !amdwCompare.overflow, JSON.stringify(amdwCompare));
+  const amdwPrice = await ev("document.getElementById('perfUnderlying').textContent.replace(/\\s+/g, ' ').trim()");
+  await ev("document.getElementById('perfSvg').scrollIntoView({ block: 'center' })");
+  const amdwBox = JSON.parse(await ev("(() => { const r = document.getElementById('perfSvg').getBoundingClientRect(); return JSON.stringify({ left: r.left, top: r.top, width: r.width, height: r.height }); })()"));
+  await mouse("mouseMoved", amdwBox.left + 2, amdwBox.top + amdwBox.height * 0.5);
+  await sleep(100);
+  const amdwEarly = await ev("document.getElementById('perfUnderlying').textContent.replace(/\\s+/g, ' ').trim()");
+  check("1280px AMDW: hovering updates the AMD Total Return readout", amdwEarly !== amdwPrice && /^AMD Total Return /.test(amdwEarly), amdwPrice + " -> " + amdwEarly);
+  await mouse("mouseMoved", 5, 5); await sleep(80);
+  const verdictBefore = await ev("document.getElementById('perfVerdict').innerText");
+  await ev("document.getElementById('perfReinvBtn').click()"); await sleep(150);
+  const verdictAfter = await ev("document.getElementById('perfVerdict').innerText");
+  check("1280px AMDW: Reinvest Payouts updates the comparison verdict", verdictAfter !== verdictBefore && /versus/.test(verdictAfter) && !/\bvs\./.test(verdictAfter), verdictAfter.slice(0, 180));
+  await ev("document.getElementById('perfCompareBtn').click()"); await sleep(80);
+  await ev("document.getElementById('perfReinvBtn').click()"); await sleep(80);
+  await ev("location.hash = '#fund/YMAX'"); await sleep(300);
+  check("1280px YMAX: Compare button is hidden for a basket fund", await ev("!document.getElementById('perfCompareBtn') && !document.getElementById('perfLineU') && document.getElementById('ssTicker').textContent.trim() === 'YMAX'"));
+  await ev("location.hash = '#fund/RBLY'"); await sleep(350);
+  const rblyAbout = JSON.parse(await ev("(() => { const about = document.getElementById('ssAbout'); const text = about ? about.innerText : ''; const body = document.body.innerText; const newsGone = !document.getElementById('ssNews') && !document.getElementById('newsBrief') && !document.getElementById('newsWeek') && !/This Week's News|Weekly Brief|Drunk Uncle|Neighbor Karen|News Sentiment/.test(body); return JSON.stringify({ heading: document.getElementById('ssAboutH') ? document.getElementById('ssAboutH').textContent.trim() : '', sum: !!(document.getElementById('ssAboutSum') && document.getElementById('ssAboutSum').textContent.trim()), scout: !!document.getElementById('scoutNote'), meter: !!document.getElementById('edgeMeterCard'), perf: document.querySelectorAll('#perfSvg polyline').length === 2, cards: document.querySelectorAll('#pillarGrid .pillarCard').length, hist: document.querySelectorAll('#ssHist tbody tr').length, newsGone, links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\b(vs\\.|Dec|12W|NAV|CV|DRIP)\\b/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px RBLY: company profile, Edge Meter, and no news section", rblyAbout.heading.includes("About") && rblyAbout.heading.includes("Roblox") && rblyAbout.heading.includes("RBLX") && rblyAbout.sum && rblyAbout.scout && rblyAbout.meter && rblyAbout.perf && rblyAbout.cards === 4 && rblyAbout.hist === 12 && rblyAbout.newsGone && rblyAbout.links === 0 && !rblyAbout.abbr && !rblyAbout.overflow, JSON.stringify(rblyAbout));
+  await ev("location.hash = '#fund/COSW'"); await sleep(350);
+  const coswPersona = JSON.parse(await ev("(() => { const badge = document.querySelector('#fundView .persona'); const text = document.body.innerText; return JSON.stringify({ persona: badge ? badge.textContent.trim() : '', underdog: /Underdog/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px COSW shows Hidden OP and Underdog is gone", coswPersona.persona === "Hidden OP" && !coswPersona.underdog && !coswPersona.overflow, JSON.stringify(coswPersona));
+  const coswScout = JSON.parse(await ev("(() => { const t = (document.getElementById('scoutNote') || {}).innerText || ''; return JSON.stringify({ ok: /scout.s note/i.test(t) && /paid weekly cash/.test(t) && /COST/.test(t) && /including dividends/.test(t) && !/\\b(buy|sell|vs\\.|12W|NAV|CV|DRIP)\\b/.test(t), t: t.replace(/\\s+/g, ' ').trim() }); })()"));
+  check("1280px COSW Scout's Note reads the numbers and the COST comparison", coswScout.ok, coswScout.t);
+  const pillars = JSON.parse(await ev("(() => { const cards = [...document.querySelectorAll('#pillarGrid .pillarCard')]; const text = (document.getElementById('ssBreak') || {}).innerText || ''; const pts = cards.map(c => parseFloat(c.querySelector('.pillarPts').textContent)); const total = document.getElementById('breakTotal').textContent.trim(); const want = parseFloat(total.replace(/[^0-9.]/g, '')); const cols = getComputedStyle(document.getElementById('pillarGrid')).gridTemplateColumns.split(' ').filter(Boolean).length; return JSON.stringify({ n: cards.length, names: cards.map(c => c.querySelector('.pillarName').textContent.trim()).join('|'), weights: cards.map(c => c.querySelector('.pillarWt').textContent.trim()).join('|'), ranks: cards.every(c => /^#\\d+ of 151$/.test(c.querySelector('.pillarRank').textContent.trim())), med: cards.filter(c => c.querySelector('.pillarTick') && /Median/.test(c.innerText)).length, fills: cards.filter(c => c.querySelector('.pillarFill')).length, sum: Math.round(pts.reduce((a, b) => a + b, 0) * 10) / 10, want, total, cols, abbr: /\\b(vs\\.|12W|NAV|CV|DRIP)\\b/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px COSW score breakdown is 4 pillar cards whose points sum to the score", pillars.n === 4 && pillars.names === "Total Return|Price Change|Payout Stability|Yearly Yield" && pillars.weights === "40% weight|30% weight|20% weight|10% weight" && pillars.ranks && pillars.med === 4 && pillars.fills === 4 && pillars.cols === 2 && Math.abs(pillars.sum - pillars.want) < 0.05 && /^Total Score: /.test(pillars.total) && !pillars.abbr && !pillars.overflow, JSON.stringify(pillars));
+  await ev("location.hash = ''"); await sleep(300);
+  check("home page has no Field Guide", await ev("!document.getElementById('fieldGuide') && !/Field Guide/.test(document.body.innerText)"));
+  const styleOpts = await ev("[...document.getElementById('styleFilter').options].map(o => o.textContent.trim())");
+  check("style filter lists All Styles and Hidden OP (2)", styleOpts[0] === "All Styles" && styleOpts.includes("Hidden OP (2)"), styleOpts.join(" | "));
+  await ev("{ const s = document.getElementById('styleFilter'); s.value = 'hidden'; s.dispatchEvent(new Event('change')); const q = document.getElementById('tierSearch'); q.value = 'COS'; q.dispatchEvent(new Event('input')); }");
+  await sleep(80);
+  check("style filter and search together leave COSW", await ev("[...document.querySelectorAll('#tierTable .pcTick')].map(e => e.textContent).join(',')") === "COSW");
+  await ev("{ const q = document.getElementById('tierSearch'); q.value = ''; q.dispatchEvent(new Event('input')); const s = document.getElementById('styleFilter'); s.value = ''; s.dispatchEvent(new Event('change')); }");
+  await sleep(80);
+  await ev("document.querySelector('#tierTable a.persona[data-style=hidden]').click()"); await sleep(350);
+  const stylePage = JSON.parse(await ev("(() => { const ticks = [...document.querySelectorAll('#styleTable .pcTick')].map(e => e.textContent.trim()); const text = document.getElementById('styleView').innerText; const current = document.querySelector('#styleSwitch a[aria-current=page]'); return JSON.stringify({ hash: location.hash, hidden: document.getElementById('tierView').hidden, back: document.getElementById('styleBack').textContent.trim(), ticks: ticks.join(','), earns: document.getElementById('styleEarns').textContent.trim(), current: current ? current.textContent.trim() : '', pills: document.querySelectorAll('#styleSwitch a').length, abbr: /\\b(vs\\.|12W|NAV|CV|DRIP)\\b/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px #style/hidden ranks COSW and BRKW with the guide and switcher", stylePage.hash === "#style/hidden" && stylePage.hidden && stylePage.back === "← Back to Leaderboard" && stylePage.ticks === "COSW,BRKW" && stylePage.earns.includes("Yearly Yield under 40%") && stylePage.current.includes("Hidden OP") && stylePage.pills === 9 && !stylePage.abbr && !stylePage.overflow, JSON.stringify(stylePage));
+  await ev("document.querySelector('#styleTable tr.styleRow').click()"); await sleep(300);
+  check("style row opens the fund stat sheet", await ev("location.hash === '#fund/COSW' && document.getElementById('ssTicker').textContent.trim() === 'COSW'"));
+  await ev("document.getElementById('styleBack') && document.getElementById('ssBack').click()"); await sleep(200);
+
+  // ---------- Weekly Cash Hose, desktop ----------
+  const hoseHome = JSON.parse(await ev("(() => { const t = document.getElementById('hoseHero').innerText; return JSON.stringify({ open: !!document.getElementById('openHose'), advice: t.includes('Not financial advice'), phrase: t.includes('Making dividends') && t.includes('REALLY'), teaser: document.getElementById('hoseTeaser').textContent.trim(), links: document.querySelectorAll('a[href^=\"http\"]').length, news: /This Week's News|News Sentiment|Drunk Uncle/.test(document.body.innerText), abbr: /\\b(vs\\.|12W|CV|NAV|ROC|avg)\\b/.test(document.body.innerText) }); })()"));
+  check("1280px hero offers the Weekly Cash Hose with the Friday teaser and no outbound links", hoseHome.open && hoseHome.advice && hoseHome.phrase && /^\$10,000\.00 in [A-Z]/.test(hoseHome.teaser) && hoseHome.teaser.includes("every Friday") && hoseHome.links === 0 && !hoseHome.news && !hoseHome.abbr, JSON.stringify(hoseHome));
+  await ev("document.getElementById('openHose').click()"); await sleep(400);
+  const hoseOpen = JSON.parse(await ev("(() => { const text = document.getElementById('hoseView').innerText; const receipt = document.getElementById('hoseReceipt').textContent; return JSON.stringify({ hash: location.hash, hidden: document.getElementById('tierView').hidden, weekly: document.getElementById('hoseWeekly').textContent.trim(), mile: document.getElementById('hoseMilestone').textContent.trim(), pressed: document.getElementById('hosePresetLeader').getAttribute('aria-pressed'), mode: document.getElementById('hoseModeSpend').getAttribute('aria-pressed'), receipt: receipt.includes('WEEKLY CASH HOSE') && receipt.includes('https://maxhopium.github.io/payrank/') && receipt.includes('Not financial advice.') && receipt.includes('Top S-Tier Leader'), links: document.querySelectorAll('a[href^=\"http\"]').length, news: /This Week's News|News Sentiment/.test(text), abbr: /\\b(vs\\.|12W|CV|NAV|ROC|avg)\\b/.test(text), overflow: document.documentElement.scrollWidth > window.innerWidth, options: document.getElementById('hoseSelect').options.length }); })()"));
+  check("1280px hose opens on the S-tier leader with a receipt and zero outbound links", hoseOpen.hash === "#hose" && hoseOpen.hidden && hoseOpen.pressed === "true" && hoseOpen.mode === "true" && /^\$\d/.test(hoseOpen.weekly) && hoseOpen.mile.length > 3 && hoseOpen.receipt && hoseOpen.links === 0 && !hoseOpen.news && !hoseOpen.abbr && !hoseOpen.overflow && hoseOpen.options >= 151, JSON.stringify(hoseOpen));
+  await ev("document.getElementById('hosePresetBalanced').click()"); await sleep(200);
+  const hoseBalanced = JSON.parse(await ev("(() => { const picked = document.getElementById('hosePicked').textContent; const ticks = picked.match(/[A-Z]{2,5}/g) || []; return JSON.stringify({ pressed: document.getElementById('hosePresetBalanced').getAttribute('aria-pressed'), n: new Set(ticks).size, picked: picked.slice(0, 180), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("1280px Balanced 3-Fund Hose shows three funds", hoseBalanced.pressed === "true" && hoseBalanced.n >= 3 && !hoseBalanced.overflow, JSON.stringify(hoseBalanced));
+  await ev("document.getElementById('hosePresetDegenerate').click()"); await sleep(200);
+  check("1280px Max Payout Degenerate selects one fund", await ev("document.getElementById('hosePresetDegenerate').getAttribute('aria-pressed') === 'true' && document.getElementById('hosePicked').textContent.includes('Max Payout Degenerate') && (document.getElementById('hosePicked').textContent.match(/·/g) || []).length >= 1"));
+  await ev("{ const s = document.getElementById('hoseSearch'); s.value = 'AMDW'; s.dispatchEvent(new Event('input')); }"); await sleep(150);
+  await ev("document.querySelector('#hoseHits [data-hose-ticker=\"AMDW\"]').click()"); await sleep(200);
+  const hoseAmdw = JSON.parse(await ev("(() => JSON.stringify({ picked: document.getElementById('hosePicked').textContent.includes('AMDW'), leader: document.getElementById('hosePresetLeader').getAttribute('aria-pressed'), select: document.getElementById('hoseSelect').value }))()"));
+  check("1280px search selects AMDW", hoseAmdw.picked && hoseAmdw.leader === "false" && hoseAmdw.select === "AMDW", JSON.stringify(hoseAmdw));
+  await ev("{ const s = document.getElementById('hoseStack'); s.value = '50000'; s.dispatchEvent(new Event('input')); }"); await sleep(200);
+  const hoseStack = JSON.parse(await ev("(() => { const before = 0; const weekly = document.getElementById('hoseWeekly').textContent.trim(); return JSON.stringify({ stack: document.getElementById('hoseStackRead').textContent.trim(), num: document.getElementById('hoseStackNum').value, weekly: weekly, receipt: document.getElementById('hoseReceipt').textContent.includes('Starting stack: $50,000.00') }); })()"));
+  check("1280px starting stack slider moves to $50,000", hoseStack.stack === "$50,000.00" && hoseStack.num === "50000" && hoseStack.receipt && hoseStack.weekly !== hoseOpen.weekly, JSON.stringify(hoseStack));
+  await ev("document.getElementById('hoseModeReinvest').click()"); await sleep(150);
+  const hoseReinvest = JSON.parse(await ev("(() => { const t = document.getElementById('hoseModeResult').textContent; return JSON.stringify({ pressed: document.getElementById('hoseModeReinvest').getAttribute('aria-pressed'), spend: document.getElementById('hoseModeSpend').getAttribute('aria-pressed'), text: t.includes('Ending value') && t.includes('Payouts folded back in') && t.includes('Ending shares'), receipt: document.getElementById('hoseReceipt').textContent.includes('Reinvest Back In') }); })()"));
+  check("1280px Reinvest Back In shows compounded shares", hoseReinvest.pressed === "true" && hoseReinvest.spend === "false" && hoseReinvest.text && hoseReinvest.receipt, JSON.stringify(hoseReinvest));
+  await ev("document.getElementById('hoseModeCore').click()"); await sleep(150);
+  const hoseCore = JSON.parse(await ev("(() => { const t = document.getElementById('hoseModeResult').textContent + ' ' + document.getElementById('hoseTruth').textContent; return JSON.stringify({ pressed: document.getElementById('hoseModeCore').getAttribute('aria-pressed'), text: t.includes('Core pile harvested') && t.includes('Hose share value left') && t.includes('no VTI price series'), truth: document.getElementById('hoseTruth').textContent.length > 20, receipt: document.getElementById('hoseReceipt').textContent.includes('Water the Boring Core (VTI)') && document.getElementById('hoseReceipt').textContent.includes('https://maxhopium.github.io/payrank/'), links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\b(vs\\.|12W|CV|NAV|ROC|avg)\\b/.test(document.getElementById('hoseView').innerText) }); })()"));
+  check("1280px Water the Boring Core shows harvested cash beside the price change", hoseCore.pressed === "true" && hoseCore.text && hoseCore.truth && hoseCore.receipt && hoseCore.links === 0 && !hoseCore.abbr, JSON.stringify(hoseCore));
+  await ev("document.getElementById('hoseModeSpend').click()"); await sleep(120);
+  check("1280px Spend Every Friday returns the fun-cash readout", await ev("document.getElementById('hoseModeSpend').getAttribute('aria-pressed') === 'true' && document.getElementById('hoseModeResult').textContent.includes('Fun cash pocketed')"));
+  await ev("document.getElementById('hoseCopy').click()"); await sleep(300);
+  const hoseCopy = JSON.parse(await ev("(() => JSON.stringify({ copied: document.getElementById('hoseCopy').getAttribute('data-copied'), status: document.getElementById('hoseCopyStatus').textContent.trim(), receipt: document.getElementById('hoseReceipt').textContent.includes('AMDW') && document.getElementById('hoseReceipt').textContent.includes('Not financial advice.') }))()"));
+  check("1280px Copy My Weekly Hose fills the receipt and reports a result", (hoseCopy.copied === "yes" || hoseCopy.copied === "no") && hoseCopy.status.length > 0 && hoseCopy.receipt, JSON.stringify(hoseCopy));
+  await ev("document.getElementById('hoseBack').click()"); await sleep(250);
+  check("1280px hose back button returns to Weekly Rankings", await ev("location.hash === '' && !document.getElementById('tierView').hidden && document.getElementById('hoseView').hidden && document.title === 'PayRank — Weekly-Pay ETF Rankings'"));
+
+  // ---------- Mobile 390px ----------
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await ev("location.hash = ''"); await sleep(400);
+  check("390px rankings: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
+  await ev("location.hash = '#beat-underlying'"); await sleep(300);
+  check("390px Beat the Underlying fits with zero overflow and zero external links", await ev("location.hash === '#beat-underlying' && !document.getElementById('beatSummary').hidden && document.querySelectorAll('a[href^=\"http\"]').length === 0 && document.documentElement.scrollWidth <= window.innerWidth"));
+  await ev("document.getElementById('beatClear').click()"); await sleep(200);
+  check("390px: On the Come Up renders 3 cards cleanly inside viewport", await ev("document.querySelectorAll('#comeUpGrid .cuCard').length === 3 && document.getElementById('comeUpSection').getBoundingClientRect().right <= window.innerWidth + 1"));
+  check("390px: header tagline and windowPill visible inside viewport", await ev("(() => { const p = document.getElementById('windowPill').getBoundingClientRect(); const t = document.getElementById('tagline').getBoundingClientRect(); return p.right <= window.innerWidth + 1 && t.right <= window.innerWidth + 1; })()"));
+  await ev("location.hash = '#fund/IWMY'"); await sleep(350);
+  check("390px stat sheet: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
+  check("390px IWMY: performance chart renders with toggle & zero overflow", await ev("document.querySelectorAll('#perfSvg polyline').length === 2 && document.getElementById('ssPerfSection').getBoundingClientRect().right <= window.innerWidth + 1"));
+  await ev("document.getElementById('perfReinvBtn').click()");
+  await sleep(150);
+  const mobileReinv = JSON.parse(await ev("(() => { const norm = s => (s || '').replace(/\\s+/g, ' ').trim(); const g = document.getElementById('perfShareGrowth'); const a = document.getElementById('perfAddedShares'); const t = norm(g && g.textContent) + ' ' + norm(a && a.textContent) + ' ' + norm(document.getElementById('perfStartShares') && document.getElementById('perfStartShares').textContent) + ' ' + norm((document.getElementById('perfEndShares') || document.getElementById('perfShares')) && (document.getElementById('perfEndShares') || document.getElementById('perfShares')).textContent); const r = g ? g.getBoundingClientRect() : { right: 9999 }; const ok = document.getElementById('perfReinvBtn').getAttribute('aria-pressed') === 'true' && !!document.getElementById('perfReinvNote') && !!g && !!a && /Starting Shares: \\d+\\.\\d{2}/.test(t) && /Ending Shares: \\d+\\.\\d{2}/.test(t) && /Additional Shares: \\+\\d+\\.\\d{2} \\(\\+\\d+\\.\\d%\\)/.test(t) && !/\\b(vs\\.|12W|NAV|CV|ROC|DRIP|avg|sh)\\b/.test(t) && r.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; return JSON.stringify({ ok, t, right: Math.round(r.right), scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px IWMY: Reinvest Payouts ON shows share growth with zero abbreviations and zero horizontal overflow", mobileReinv.ok, JSON.stringify(mobileReinv));
+  await ev("location.hash = '#fund/AMDW'"); await sleep(300);
+  await ev("document.getElementById('perfCompareBtn').click()"); await sleep(120);
+  const mobileAmdw = JSON.parse(await ev("(() => { const t = document.getElementById('ssPerfSection').innerText + ' ' + document.getElementById('ssPayoutTrend').innerText; const g = document.getElementById('perfShareGrowth').getBoundingClientRect(); const btn = (document.getElementById('perfCompareBtn').textContent || '').replace(/\\s+/g, ' ').trim(); return JSON.stringify({ ok: btn === 'Compare versus AMD' && !!document.getElementById('perfLineU') && /Starting Shares:/.test(t) && /Ending Shares:/.test(t) && /payout trend/i.test(t) && !/\\bvs\\./.test(t) && g.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth, btn, line: !!document.getElementById('perfLineU'), right: Math.round(g.right), scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px AMDW: comparison, payout trend, and share labels fit with zero overflow", mobileAmdw.ok, JSON.stringify(mobileAmdw));
+  await ev("location.hash = '#fund/RBLY'"); await sleep(350);
+  const mobileRbly = JSON.parse(await ev("(() => { const about = document.getElementById('ssAbout'); const text = (about && about.innerText) || ''; const box = about ? about.getBoundingClientRect() : { right: 9999 }; const body = document.body.innerText; const ok = !!about && !document.getElementById('ssNews') && /about/i.test(text) && /roblox/i.test(text) && /RBLX/.test(text) && !!document.getElementById('edgeMeterCard') && !/This Week's News|Drunk Uncle|Neighbor Karen|News Sentiment/.test(body) && document.querySelectorAll('a[href^=\"http\"]').length === 0 && !/\\b(vs\\.|Dec|12W|NAV|CV)\\b/.test(text) && box.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; return JSON.stringify({ ok, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, right: Math.round(box.right) }); })()"));
+  check("390px RBLY: company profile and Edge Meter fit, with no news section and zero overflow", mobileRbly.ok, JSON.stringify(mobileRbly));
+  await ev("location.hash = '#fund/COSW'"); await sleep(350);
+  const mobileCosw = JSON.parse(await ev("(() => { const badge = document.querySelector('#fundView .persona'); const text = document.body.innerText; return JSON.stringify({ ok: badge && badge.textContent.trim() === 'Hidden OP' && !/Underdog/.test(text) && document.documentElement.scrollWidth <= window.innerWidth, persona: badge ? badge.textContent.trim() : '', scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px COSW shows Hidden OP with zero overflow", mobileCosw.ok, JSON.stringify(mobileCosw));
+  const mobilePillars = JSON.parse(await ev("(() => { const grid = document.getElementById('pillarGrid'); const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0; const note = document.getElementById('scoutNote'); return JSON.stringify({ ok: cols === 1 && document.querySelectorAll('.pillarCard').length === 4 && !!note && /COST/.test(note.innerText) && document.documentElement.scrollWidth <= window.innerWidth, cols, scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px COSW pillar cards stack in one column with the Scout's Note and zero overflow", mobilePillars.ok, JSON.stringify(mobilePillars));
+  await ev("location.hash = '#style/hidden'"); await sleep(350);
+  const mobileStyle = JSON.parse(await ev("(() => { const ticks = [...document.querySelectorAll('#styleTable .pcTick')].map(e => e.textContent.trim()); return JSON.stringify({ ok: location.hash === '#style/hidden' && ticks.join(',') === 'COSW,BRKW' && !!document.getElementById('styleGuide') && document.documentElement.scrollWidth <= window.innerWidth, ticks: ticks.join(','), scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px #style/hidden fits with COSW and BRKW and zero overflow", mobileStyle.ok, JSON.stringify(mobileStyle));
+  await ev("location.hash = '#hose'"); await sleep(400);
+  const mobileHose = JSON.parse(await ev("(() => { const view = document.getElementById('hoseView'); const text = view.innerText; return JSON.stringify({ ok: !view.hidden && document.getElementById('tierView').hidden && text.includes('Making dividends REALLY pay') && text.includes('Not financial advice') && document.querySelectorAll('a[href^=\"http\"]').length === 0 && !/This Week's News|News Sentiment/.test(text) && !/\\b(vs\\.|12W|CV|NAV|ROC|avg)\\b/.test(text) && document.documentElement.scrollWidth <= window.innerWidth, scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
+  check("390px hose fits with zero overflow, zero outbound links, and zero news", mobileHose.ok, JSON.stringify(mobileHose));
+  await ev("document.getElementById('hosePresetBalanced').click()"); await sleep(180);
+  await ev("{ const s = document.getElementById('hoseStack'); s.value = '25000'; s.dispatchEvent(new Event('input')); }"); await sleep(180);
+  await ev("document.getElementById('hoseModeCore').click()"); await sleep(150);
+  await ev("document.getElementById('hoseCopy').click()"); await sleep(300);
+  const mobileHoseAct = JSON.parse(await ev("(() => { const receipt = document.getElementById('hoseReceipt').textContent; return JSON.stringify({ ok: document.getElementById('hosePresetBalanced').getAttribute('aria-pressed') === 'true' && document.getElementById('hoseStackRead').textContent.trim() === '$25,000.00' && document.getElementById('hoseModeCore').getAttribute('aria-pressed') === 'true' && document.getElementById('hoseModeResult').textContent.includes('Core pile harvested') && receipt.includes('Balanced 3-Fund Hose') && receipt.includes('Starting stack: $25,000.00') && receipt.includes('https://maxhopium.github.io/payrank/') && (document.getElementById('hoseCopy').getAttribute('data-copied') === 'yes' || document.getElementById('hoseCopy').getAttribute('data-copied') === 'no') && document.documentElement.scrollWidth <= window.innerWidth, scroll: document.documentElement.scrollWidth, inner: window.innerWidth, copied: document.getElementById('hoseCopy').getAttribute('data-copied'), stack: document.getElementById('hoseStackRead').textContent.trim(), mode: document.getElementById('hoseModeResult').textContent.slice(0, 80) }); })()"));
+  check("390px hose switches the preset, stack, core mode, and copy receipt", mobileHoseAct.ok, JSON.stringify(mobileHoseAct));
+
+  check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
+
+  for (const r of results) console.log(r);
+  const fails = results.filter(r => r.startsWith("FAIL")).length;
+  console.log("\n" + (results.length - fails) + " passed, " + fails + " failed");
+  ws.close();
+  chrome.kill();
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); chrome.kill(); process.exit(1); });

@@ -1,0 +1,615 @@
+// Run: node test-tracker.js   (loads the tracker script from index.html with a tiny DOM stub)
+const fs = require("fs");
+const html = fs.readFileSync(__dirname + "/index.html", "utf8");
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+global.window = {};
+new Function(script)();
+const T = window.EtfTracker;
+let fails = 0, passes = 0;
+const eq = (name, got, want, tol = 0.005) => { const ok = typeof want === "string" ? got === want : Math.abs(got - want) < tol; ok ? passes++ : fails++; console.log((ok ? "PASS " : "FAIL ") + name + ": got " + got + ", want " + want); };
+
+// Scenario: buy 100 AMDW @ $25 = $2,500. Price now $24.
+const st = { holdings: [{ id: "a", ticker: "AMDW", shares: 100, cost: 2500, price: 24 }, { id: "b", ticker: "OTHER", shares: 0, cost: 0, price: 10 }], dists: [] };
+let m = T.fundMetrics(st, st.holdings[0]);
+eq("cost basis", m.cost, 2500); eq("current value", m.value, 2400);
+
+// Week 1: $0.25/sh x 100 = $25 payout, 80% ROC, reinvested into AMDW: 1 share @ $24
+const d1 = { id: "d1", ticker: "AMDW", date: "2026-12-04", ps: 0.25, shares: 100, roc: 80, reinv: { ticker: "AMDW", shares: 1, price: 24 } };
+st.dists.push(d1); T.applyReinvest(st, d1, 1);
+eq("reinvest adds shares", st.holdings[0].shares, 101); eq("reinvest adds cost", st.holdings[0].cost, 2524);
+m = T.fundMetrics(st, st.holdings[0]);
+eq("payout amount", m.payouts, 25); eq("ROC portion", m.roc, 20);
+eq("ROC-adjusted basis", m.adjCost, 2504);
+eq("total return $ (reinvested)", m.tr, 101 * 24 + 25 - 2524);
+eq("total return not double counted = payout + price change", m.tr, 25 - 100);
+
+// Week 2: $0.20/sh x 101 = $20.20, no ROC given, reinvested into OTHER: 2 sh @ $10
+const d2 = { id: "d2", ticker: "AMDW", date: "2026-12-11", ps: 0.20, shares: 101, roc: null, reinv: { ticker: "OTHER", shares: 2, price: 10 } };
+st.dists.push(d2); T.applyReinvest(st, d2, 1);
+eq("cross-fund reinvest shares", st.holdings[1].shares, 2); eq("cross-fund reinvest cost", st.holdings[1].cost, 20);
+const p = T.portfolioMetrics(st);
+eq("portfolio cost", p.cost, 2544); eq("portfolio value", p.value, 101 * 24 + 20);
+eq("portfolio payouts", p.payouts, 45.2);
+eq("portfolio total return $", p.tr, 101 * 24 + 20 + 45.2 - 2544);
+eq("portfolio price return $", p.priceRet, 101 * 24 + 20 - 2544);
+
+// "Already reflected" reinvestment must not change holdings
+const d3 = { id: "d3", ticker: "AMDW", date: "2026-12-18", ps: 0.2, shares: 101, reinv: { ticker: "AMDW", shares: 5, price: 24, included: true } };
+T.applyReinvest(st, d3, 1); eq("already-reflected reinvest ignored", st.holdings[0].shares, 101);
+
+// Undo a reinvestment (delete/edit)
+T.applyReinvest(st, d2, -1); eq("undo cross-fund reinvest", st.holdings[1].shares, 0); T.applyReinvest(st, d2, 1);
+
+// ROC floor at zero
+const st2 = { holdings: [{ id: "c", ticker: "X", shares: 10, cost: 50, price: 4 }], dists: [{ id: "e", ticker: "X", date: "2026-12-01", ps: 10, shares: 10, roc: 100 }] };
+eq("ROC-adjusted basis floored at 0", T.fundMetrics(st2, st2.holdings[0]).adjCost, 0);
+
+// Yield estimate: last 4 payouts/share avg annualized / price
+const st3 = { holdings: [{ id: "y", ticker: "Y", shares: 10, cost: 100, price: 10 }], dists: [0.10, 0.10, 0.10, 0.10, 0.50].map((ps, i) => ({ id: "y" + i, ticker: "Y", date: "2026-11-0" + (i + 1), ps, shares: 10 })) };
+eq("yield uses last 4 payouts", T.fundMetrics(st3, st3.holdings[0]).yld, (0.1 * 3 + 0.5) * 13 / 10);
+
+// Weekly grouping + projection
+eq("week key Monday", T.weekKey("2026-12-17"), "2026-12-14");
+const wk = T.weeklySeries(st); eq("weekly series weeks", wk.length, 2); eq("weekly cumulative", wk[1].cum, 45.2);
+const pr = T.project(st, 3); console.log("  projection weeks:", pr.map(x => x.toFixed(2)).join(", "));
+eq("projection grows with reinvestment", pr[2] > pr[0] ? 1 : 0, 1);
+
+// Backup validation
+eq("bad backup rejected", T.validateBackup({ foo: 1 }) === null ? 1 : 0, 1);
+eq("backup keeps tier", T.validateBackup({ holdings: [], dists: [], tier: { funds: [{ ticker: "zz", tr: "3" }], weights: { tr: 50 }, mode: "band" } }).tier.funds[0].ticker, "ZZ");
+
+// ---- Tier list: CV, score, tier ----
+eq("CV of [1,1,1]", T.cvOf([1, 1, 1]), 0);
+eq("CV of [1,2,3] (sample sd)", T.cvOf([1, 2, 3]), 1 / 2);
+const rows = [
+  { ticker: "A", tr: 10, nav: 5, cv: 2, yld: 20 },   // best on all
+  { ticker: "B", tr: 0, nav: 0, cv: 6, yld: 40 },
+  { ticker: "C", tr: -10, nav: -5, cv: 10, yld: 60 }, // worst on all
+];
+let sc = T.scoreRows(rows, { tr: 35, nav: 25, cv: 25, yld: 15 });
+const by = t => sc.find(r => r.ticker === t);
+eq("best on 3 of 4 metrics score 85", by("A").score, 85); eq("worst on 3 of 4 metrics score 15", by("C").score, 15);
+eq("middle fund scaled 50", by("B").score, 50);
+eq("rank of best", by("A").rank, 1);
+sc = T.scoreRows(rows, { tr: 0, nav: 0, cv: 0, yld: 100 });
+eq("weights respected (yield only flips order)", sc.find(r => r.ticker === "C").score, 100);
+const miss = T.scoreRows([{ ticker: "A", tr: 10, nav: null, cv: 2, yld: 20 }, { ticker: "C", tr: -10, nav: -5, cv: 10, yld: 60 }], T.DEFAULT_W);
+eq("missing metric: weights renormalized (40/20/10)", miss.find(r => r.ticker === "A").score, 6000 / 70);
+eq("no metrics = unranked", T.scoreRows([{ ticker: "Q", tr: null, nav: null, cv: null, yld: null }], T.DEFAULT_W)[0].score === null ? 1 : 0, 1);
+eq("percentile tier rank 1/10", T.tierOf(90, 1, 10, "pct"), "S");
+eq("percentile tier rank 3/10", T.tierOf(80, 3, 10, "pct"), "A");
+eq("percentile tier rank 5/10", T.tierOf(60, 5, 10, "pct"), "B");
+eq("percentile tier rank 8/10", T.tierOf(40, 8, 10, "pct"), "C");
+eq("percentile tier rank 10/10", T.tierOf(10, 10, 10, "pct"), "D");
+eq("band tier 80", T.tierOf(80, 1, 10, "band"), "S");
+eq("band tier 64.9", T.tierOf(64.9, 1, 10, "band"), "B");
+eq("band tier 20", T.tierOf(20, 1, 10, "band"), "D");
+eq("unranked tier", T.tierOf(null, null, 10, "pct"), "-");
+
+// Portfolio funds feed the tier list automatically
+const st4 = { holdings: [{ id: "a", ticker: "AMDW", shares: 100, cost: 2500, price: 2400 / 100 }], dists: [0.25, 0.24, 0.26, 0.23].map((ps, i) => ({ id: "p" + i, ticker: "AMDW", date: "2026-11-" + (10 + i * 7), ps, shares: 100 })),
+  tier: { funds: [{ id: "s", ticker: "SMPL-A", name: "s", tr: 5, nav: 1, cv: 5, yld: 30, source: "sample" }, { id: "m", ticker: "AMDW", name: "manual", tr: 1, nav: 1, cv: 1, yld: 1, source: "manual" }] } };
+let tr = T.tierRows(st4);
+eq("manual row overrides portfolio feed", tr.filter(r => r.ticker === "AMDW").length, 1);
+eq("manual row kept", tr.find(r => r.ticker === "AMDW").source, "manual");
+st4.tier.funds.pop(); tr = T.tierRows(st4);
+const pa = tr.find(r => r.ticker === "AMDW");
+eq("portfolio row auto-added", pa.source, "portfolio");
+eq("portfolio total return %", pa.tr, (2400 + 98 - 2500) / 2500 * 100);
+eq("portfolio CV %", pa.cv, T.cvOf([0.25, 0.24, 0.26, 0.23]) * 100);
+eq("portfolio yield %", pa.yld, (0.25 + 0.24 + 0.26 + 0.23) * 13 / 24 * 100);
+const bl = T.buildTierList(st4, T.DEFAULT_W, "pct");
+console.log("  tier list:", bl.map(r => r.ticker + " " + r.score.toFixed(1) + " " + r.tier).join(", "));
+
+
+// ---- v5: default weights 40/30/20/10, yield cap, trend ----
+eq("default weight total return", T.DEFAULT_W.tr, 40); eq("default weight NAV durability", T.DEFAULT_W.nav, 30);
+eq("default weight payout consistency", T.DEFAULT_W.cv, 20); eq("default weight yield", T.DEFAULT_W.yld, 10);
+eq("yield cap value", T.YIELD_CAP, 100);
+eq("metricValue caps yield at 100", T.metricValue("yld", 180), 100);
+eq("metricValue leaves yield under 100", T.metricValue("yld", 45), 45);
+eq("metricValue leaves other metrics", T.metricValue("tr", 180), 180);
+// Without a cap, D's 300% yield would stretch the scale and push E down; with the cap, yields at/above 100 tie at the top.
+const capRows = [{ ticker: "D", tr: 0, nav: 0, cv: 5, yld: 300 }, { ticker: "E", tr: 0, nav: 0, cv: 5, yld: 100 }, { ticker: "F", tr: 0, nav: 0, cv: 5, yld: 20 }];
+const capSc = T.scoreRows(capRows, { tr: 0, nav: 0, cv: 0, yld: 100 });
+eq("capped: 300% yield scores same as 100%", capSc.find(r => r.ticker === "D").score, capSc.find(r => r.ticker === "E").score);
+eq("capped: top yield score 100", capSc.find(r => r.ticker === "D").score, 100);
+eq("capped: 20% yield scales against 100 cap", capSc.find(r => r.ticker === "F").score, 0);
+eq("displayed yield stays uncapped", capSc.find(r => r.ticker === "D").yld, 300);
+// Trend helper
+const trSt = { dists: [
+  { ticker: "UP", date: "2026-12-04", ps: 0.20 }, { ticker: "UP", date: "2026-12-11", ps: 0.25 },
+  { ticker: "DN", date: "2026-12-11", ps: 0.18 }, { ticker: "DN", date: "2026-12-04", ps: 0.22 },
+  { ticker: "FL", date: "2026-12-04", ps: 0.2 }, { ticker: "FL", date: "2026-12-11", ps: 0.2 },
+  { ticker: "ONE", date: "2026-12-11", ps: 0.2 }] };
+eq("trend up when latest payout higher", T.payoutTrend(trSt, "UP"), "up");
+eq("trend down when latest payout lower (unsorted input)", T.payoutTrend(trSt, "DN"), "down");
+eq("trend flat when equal", T.payoutTrend(trSt, "FL"), "flat");
+eq("trend neutral with fewer than 2 payouts", T.payoutTrend(trSt, "ONE"), "flat");
+eq("trend neutral with no payouts", T.payoutTrend(trSt, "NONE"), "flat");
+const trRows = T.tierRows({ holdings: [{ id: "h", ticker: "UP", shares: 10, cost: 100, price: 10 }], dists: trSt.dists.map((d, i) => ({ ...d, id: "t" + i, shares: 10 })), tier: { funds: [{ id: "s1", ticker: "SMPL-X", tr: 1, nav: 1, cv: 1, yld: 1, trend: "down", source: "sample" }, { id: "m1", ticker: "MAN", tr: 1, nav: 1, cv: 1, yld: 1, trend: "up", source: "manual" }] } });
+eq("roster row gets derived trend", trRows.find(r => r.ticker === "UP").trend, "up");
+eq("sample trend kept", trRows.find(r => r.ticker === "SMPL-X").trend, "down");
+eq("manual trend kept", trRows.find(r => r.ticker === "MAN").trend, "up");
+eq("backup keeps trend", T.validateBackup({ holdings: [], dists: [], tier: { funds: [{ ticker: "q", trend: "up" }, { ticker: "r", trend: "sideways" }] } }).tier.funds.map(f => String(f.trend)).join(","), "up,null");
+eq("old default weights migrate to 40/30/20/10", JSON.stringify(T.validateBackup({ holdings: [], dists: [], tier: { funds: [], weights: { tr: 35, nav: 25, cv: 25, yld: 15 } } }).tier.weights), JSON.stringify({ tr: 40, nav: 30, cv: 20, yld: 10 }));
+eq("custom weights kept", T.validateBackup({ holdings: [], dists: [], tier: { funds: [], weights: { tr: 50, nav: 25, cv: 25, yld: 15 } } }).tier.weights.tr, 50);
+
+// ---- PayRank v14: full verified weekly-pay ETF universe ----
+const vf = T.verifiedFunds();
+const meta = T.PAYRANK_META;
+eq("verified universe has at least 140 weekly-pay ETFs", vf.length >= 140 ? 1 : 0, 1);
+eq("PAYRANK_META.fundCount matches verifiedFunds().length", meta.fundCount, vf.length);
+eq("DATA_VERSION tied to PAYRANK_META.dataVersion", T.DATA_VERSION, meta.dataVersion);
+eq("verified universe includes core weekly payers (IWMY, WDTE, XDTE, AMDW, NVDW)", ["IWMY","WDTE","XDTE","AMDW","NVDW"].every(t => vf.some(f => f.ticker === t)) ? 1 : 0, 1);
+eq("zero blank issuers across full universe", vf.filter(f => !f.issuer || !f.issuer.trim()).length, 0);
+eq("verified rows all sourced verified with 4 numeric metrics and valid trend", vf.every(f => f.source === "verified" && ["tr","nav","cv","yld"].every(k => typeof f[k] === "number" && isFinite(f[k])) && ["up","down","flat"].includes(f.trend)) ? 1 : 0, 1);
+eq("twice-weekly QLDY excluded from weekly universe", vf.some(f => f.ticker === "QLDY") ? 1 : 0, 0);
+const vlist = T.buildTierList({ holdings: [], dists: [], tier: { funds: vf } }, T.DEFAULT_W, "pct");
+eq("verified list ranks every fund", vlist.filter(r => r.rank != null).length, vf.length);
+console.log("  PayRank top 5:", vlist.filter(r => r.rank && r.rank <= 5).sort((a, b) => a.rank - b.rank).map(r => r.rank + "." + r.ticker + " " + r.tier + " " + r.score.toFixed(1)).join(", "));
+
+// ---- PayRank v7: production clean ----
+const htmlSrc = fs.readFileSync(__dirname + "/index.html", "utf8");
+eq("no ad slot markup", /data-ad-slot|AD SLOT|class="ad"/.test(htmlSrc) ? 1 : 0, 0);
+eq("no ad CSS rule", /(^|\n)\.ad\{/.test(htmlSrc) ? 1 : 0, 0);
+eq("no affiliate section", /affH|sponsored|Affiliate/.test(htmlSrc) ? 1 : 0, 0);
+eq("no EXWKB", /EXWKB/.test(htmlSrc) ? 1 : 0, 0);
+eq("no SMPL-", /SMPL-/.test(htmlSrc) ? 1 : 0, 0);
+eq("no example roster code", /example roster/i.test(htmlSrc) ? 1 : 0, 0);
+
+// ---- PayRank v8: Payout Stability ----
+eq("stability of 4.23% CV is 95.77", T.stabilityOf(4.23), 95.77, 0.001);
+eq("stability floors at 0", T.stabilityOf(140), 0);
+eq("metricValue maps CV to stability", T.metricValue("cv", 4.23), 95.77, 0.001);
+const stabSc = T.scoreRows([{ ticker: "LO", tr: 0, nav: 0, cv: 5, yld: 10 }, { ticker: "HI", tr: 0, nav: 0, cv: 30, yld: 10 }], { tr: 0, nav: 0, cv: 100, yld: 0 });
+eq("lower CV (steadier) scores higher on stability", stabSc.find(r => r.ticker === "LO").score > stabSc.find(r => r.ticker === "HI").score ? 1 : 0, 1);
+
+// ---- PayRank v9: personas + podium ----
+const P = (f, sc) => T.PERSONAS[T.getPersona(f, sc)] || null;
+eq("persona Glass Cannon", P({ yld: 60, nav: -30, tr: -20, cv: 10, trend: "down" }, 50) === "Glass Cannon" ? 1 : 0, 1);
+eq("persona Heavy Hitter", P({ yld: 55, nav: -12, tr: -2, cv: 35, trend: "up" }, 80) === "Heavy Hitter" ? 1 : 0, 1);
+eq("persona High Voltage", P({ yld: 42, nav: -20, tr: -12, cv: 35, trend: "flat" }, 60) === "High Voltage" ? 1 : 0, 1);
+eq("persona Steady Anchor", P({ yld: 25, nav: -10, tr: -6, cv: 5, trend: "down" }, 84) === "Steady Anchor" ? 1 : 0, 1);
+eq("persona Hidden OP", P({ yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat" }, 40) === "Hidden OP" ? 1 : 0, 1);
+eq("persona Rising Contender", P({ yld: 30, nav: -20, tr: -12, cv: 22, trend: "up" }, 70) === "Rising Contender" ? 1 : 0, 1);
+eq("persona Rising Contender at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "up" }, 50) === "Rising Contender" ? 1 : 0, 1);
+eq("persona All-Rounder", P({ yld: 25, nav: -17, tr: -10, cv: 12, trend: "down" }, 75) === "All-Rounder" ? 1 : 0, 1);
+eq("persona All-Rounder at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "down" }, 50) === "All-Rounder" ? 1 : 0, 1);
+eq("persona Cold Streak", P({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "Cold Streak" ? 1 : 0, 1);
+eq("persona Cold Streak at -10% total return", P({ yld: 15, nav: -12, tr: -10, cv: 20, trend: "down" }, 48) === "Cold Streak" ? 1 : 0, 1);
+eq("persona Middle of the Pack", P({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Middle of the Pack" ? 1 : 0, 1);
+eq("persona Underdog is gone", !Object.values(T.PERSONAS).includes("Underdog") && !/Underdog/.test(htmlSrc) ? 1 : 0, 1);
+eq("persona is null without a score", T.getPersona({ yld: 25 }, null) === null ? 1 : 0, 1);
+eq("persona deterministic (same input, same output)", T.getPersona({ yld: 60, nav: -30, tr: -20, cv: 10 }, 50) === T.getPersona({ yld: 60, nav: -30, tr: -20, cv: 10 }, 50) ? 1 : 0, 1);
+eq("every verified fund receives a valid persona", vlist.every(r => !!P(r, r.score)) ? 1 : 0, 1);
+eq("verified personas use at least 4 distinct types", new Set(vlist.map(r => P(r, r.score))).size >= 4 ? 1 : 0, 1);
+const t3 = T.topThree(vlist);
+eq("topThree returns ranks 1,2,3 in order", t3.map(r => r.rank).join(","), "1,2,3");
+eq("topThree scores are descending", t3[0].score >= t3[1].score && t3[1].score >= t3[2].score ? 1 : 0, 1);
+const stabOnly = T.buildTierList({ holdings: [], dists: [], tier: { funds: vf } }, { tr: 0, nav: 0, cv: 100, yld: 0 }, "pct");
+eq("topThree updates when weights change", T.topThree(stabOnly)[0].ticker !== t3[0].ticker ? 1 : 0, 1);
+eq("podium sits above On the Come Up, which sits above the filter toolbar and rankings table", (() => { const a = htmlSrc.search(/id="podium"/), b = htmlSrc.search(/id="comeUpSection"/), c = htmlSrc.search(/class="row lbTools"/), d = htmlSrc.search(/<table id="tierTable"/); return a > 0 && a < b && b < c && c < d ? 1 : 0; })(), 1);
+eq("methodology documents persona rules", /Persona<\/strong> badges describe each fund's numbers in the last 12 weeks, checked in this order/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank v10: player card persona explanations ----
+const W = (f, sc) => T.personaWhy(f, sc);
+eq("why Glass Cannon", W({ yld: 61.64, nav: -26.62, tr: -14.71, cv: 12.39, trend: "down" }, 70.1) === "Earned Glass Cannon with a 61.6% yearly yield and a steep -26.6% price change over the last 12 weeks." ? 1 : 0, 1);
+eq("why Heavy Hitter", W({ yld: 57.26, nav: -12.63, tr: -2.55, cv: 35.86, trend: "up" }, 79.8) === "Earned Heavy Hitter with a -2.5% total return and a 57.3% yearly yield over the last 12 weeks." ? 1 : 0, 1);
+eq("why High Voltage", W({ yld: 42, nav: -20, tr: -12, cv: 35, trend: "flat" }, 60) === "Earned High Voltage with a 42.0% yearly yield and 65.0% payout stability over the last 12 weeks." ? 1 : 0, 1);
+eq("why Steady Anchor", W({ yld: 31.21, nav: -12.75, tr: -6.74, cv: 4.23, trend: "down" }, 84.9) === "Earned Steady Anchor with 95.8% payout stability and a moderate -12.8% price change over the last 12 weeks." ? 1 : 0, 1);
+eq("why Rising Contender", W({ yld: 41.08, nav: -20.92, tr: -13.2, cv: 19.38, trend: "up" }, 67.8) === "Earned Rising Contender with payouts trending up and a PayRank score of 67.8 over the last 12 weeks." ? 1 : 0, 1);
+eq("why All-Rounder", W({ yld: 23.37, nav: -10.27, tr: -5.47, cv: 20.68, trend: "down" }, 78.4) === "Earned All-Rounder with a balanced PayRank score of 78.4 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Hidden OP", W({ yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat" }, 40) === "Earned Hidden OP with a quiet 22.0% yearly yield, +12.0% total return, and +3.0% price change over the last 12 weeks." ? 1 : 0, 1);
+eq("why Cold Streak", W({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "In a Cold Streak with a -15.0% total return and a PayRank score of 40.0 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Middle of the Pack", W({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Sitting Middle of the Pack with a PayRank score of 45.0 over the last 12 weeks." ? 1 : 0, 1);
+eq("why is empty without a score", W({ yld: 20 }, null) === "" ? 1 : 0, 1);
+eq("every verified fund explanation names its own persona", vlist.filter(r => T.personaWhy(r, r.score).indexOf(T.PERSONAS[T.getPersona(r, r.score)]) > 0).length, vf.length);
+eq("verified explanations avoid abbreviations", vlist.some(r => /\b(12W|CV|NAV|ROC|avg|n\/a)\b/.test(T.personaWhy(r, r.score))) ? 1 : 0, 0);
+eq("Weekly Rankings has no Edit column, add/edit form or Restore button", /data-edit-t|data-del-t|tierFormWrap|btnTierReset/.test(htmlSrc) ? 1 : 0, 0);
+eq("stat sheet container present", /id="fundView" class="statSheet"/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank v14: header tagline + pill, no top Why 12 weeks?, concise tooltips, Price label, Friday close schedule ----
+const pos = (re) => htmlSrc.search(re);
+eq("v14 DOM order: header(tagline + windowPill) < podHead < podium < toolbar < table < dataNote", (() => {
+  const a = pos(/<header>/), b = pos(/id="tagline"/), c = pos(/id="windowPill"/), d = pos(/<\/header>/), e = pos(/class="podHead"/), f = pos(/id="podium"/), g = pos(/class="row lbTools"/), h = pos(/<table id="tierTable"/), i = pos(/id="dataNote"/);
+  return a > 0 && a < b && b < c && c < d && d < e && e < f && f < g && g < h && h < i ? 1 : 0;
+})(), 1);
+eq("hero tagline is Making dividends REALLY pay.", /id="tagline">Making dividends <em>REALLY<\/em> pay\.</.test(htmlSrc) ? 1 : 0, 1);
+eq("header pill shows the date range and not Last 12 Weeks", /id="windowPill">September 24 – December 17, 2026</.test(htmlSrc) && /"windowLabel":"September 24 – December 17, 2026"/.test(htmlSrc) && !/id="windowPill">[^<]*Last 12 Weeks/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 no top Why 12 weeks? link (kept in FAQ)", !/id="why12Link"|class="whyLink"/.test(htmlSrc) && /<details id="why12w"><summary>Why does PayRank use the last 12 weeks\?<\/summary>/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 no tab bar and no roster-only UI", !/<nav class="tabs"|id="tabTracker"|id="trackerView"|ssAddRoster/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 brand is a home link", /id="brandHome" href="#"/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 no trend pill markup rendered on podium or leaderboard rows", /trendPill\(r\)/.test(htmlSrc) ? 1 : 0, 0);
+eq("v14 stat sheet key stats label is 4-Week Payout Trend with exact % versus prior 4 weeks", /stat\("4-Week Payout Trend"/.test(htmlSrc) && /% versus prior 4 weeks/.test(htmlSrc) ? 1 : 0, 1);
+const theadSrc = (htmlSrc.match(/<table id="tierTable"><thead>[\s\S]*?<\/thead>/) || [""])[0];
+eq("v14 column headings have zero ? icons and no .thInfo buttons", theadSrc.length > 0 && !theadSrc.includes("?") && !/thInfo/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 column header labels carry the tooltip trigger", (theadSrc.match(/class="thTip"/g) || []).length, 12);
+eq("v14 column header tooltip hover delay about 450 ms", /HOVER_DELAY = 450/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 Persona tooltips are crisp one-liners (<= 100 chars each)", Object.values(T.PERSONA_MEANS).every(s => s.length <= 100 && !/\b(12W|CV|NAV|ROC|avg|vs\.)\b/.test(s)) ? 1 : 0, 1);
+eq("v14 Price label used instead of Current Price in visible UI", !/Current Price/.test(htmlSrc.replace(/\/\/.*/g, "")) ? 1 : 0, 1);
+eq("v14 dataNote states Updated every Friday after market close", /Updated every Friday after market close/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 dynamic tierCount element present in toolbar", /id="tierCount"/.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 no vs. abbreviation in visible UI text", /\bvs\./.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 0);
+eq("v14 quiet one-line footer", /<footer class="footNote">Data tool only — not financial advice\.<\/footer>/.test(htmlSrc) ? 1 : 0, 1);
+
+
+// ---- PayRank v15: 12-week daily price series & performance chart ----
+const dates = T.PAYRANK_DATES;
+eq("v15 PAYRANK_DATES exists and has >= 50 trading days", Array.isArray(dates) && dates.length >= 50 ? 1 : 0, 1);
+eq("v15 PAYRANK_DATES starts on windowStart and ends on windowEnd", dates[0] === meta.windowStart && dates[dates.length - 1] === meta.windowEnd ? 1 : 0, 1);
+eq("v15 every fund has valid prices array matching PAYRANK_DATES length", vf.every(f => Array.isArray(f.prices) && f.prices.length === dates.length && f.prices.every(p => typeof p === "number" && isFinite(p) && p > 0)) ? 1 : 0, 1);
+eq("v15 every fund prices[0] matches start and prices[last] matches price", vf.every(f => Math.abs(f.prices[0] - f.start) < 0.001 && Math.abs(f.prices[f.prices.length - 1] - f.price) < 0.001) ? 1 : 0, 1);
+let perfMatchOk = true;
+for (const f of vf) {
+  const s = T.perfSeries(f, dates);
+  if (!s || s.points.length !== dates.length) { perfMatchOk = false; break; }
+  const first = s.points[0], last = s.points[s.points.length - 1];
+  if (Math.abs(first.dollarTotal - 1000) > 0.01 || Math.abs(first.dollarPrice - 1000) > 0.01 || Math.abs(first.dollarPayouts) > 0.01) { perfMatchOk = false; break; }
+  if (Math.abs(last.pctTotal - f.tr) > 0.05 || Math.abs(last.pctPrice - f.nav) > 0.05) { perfMatchOk = false; break; }
+}
+eq("v15 perfSeries end-of-window Total Return and Price Change match tr and nav within 0.05% across all funds", perfMatchOk ? 1 : 0, 1);
+eq("v15 performance chart card and toggle present with zero abbreviations", /id="ssPerfSection"/.test(htmlSrc) && /\$1,000 Invested/.test(htmlSrc) && /Percent Change/.test(htmlSrc) && /Cumulative Payouts/.test(htmlSrc) ? 1 : 0, 1);
+
+
+// ---- PayRank v16: simulated weekly payout reinvestment ----
+// Synthetic rising-price fund: start $10 (100 shares), day 2 $10 with $1 payout -> buys 10 shares (110 sh), day 3 $12 -> $1,320 reinvested vs $1,300 cash
+const synDates = ["2026-10-01", "2026-10-08", "2026-10-15"];
+const synRise = T.perfSeries({ start: 10, prices: [10, 10, 12], hist: [["2026-10-08", 1]], winDates: ["2026-10-08"] }, synDates);
+eq("v16 reinvested starts at $1,000, 0%, and 1000/startPrice shares", Math.abs(synRise.points[0].dollarReinvTotal - 1000) < 0.001 && Math.abs(synRise.points[0].pctReinvTotal) < 0.001 && Math.abs(synRise.points[0].reinvShares - 100) < 0.001 ? 1 : 0, 1);
+eq("v16 rising-price exact share accumulation (100 -> 110 shares)", synRise.points[2].reinvShares, 110, 0.001);
+eq("v16 rising-price reinvested total ($1,320) beats cash total ($1,300)", synRise.points[2].dollarReinvTotal > synRise.points[2].dollarTotal && Math.abs(synRise.points[2].dollarReinvTotal - 1320) < 0.01 ? 1 : 0, 1);
+eq("v16 rising-price reinvested % (+32.0%) matches exact math", synRise.points[2].pctReinvTotal, 32, 0.01);
+
+// Synthetic falling-price fund: start $10 (100 shares), day 2 $10 with $1 payout -> buys 10 shares (110 sh), day 3 $8 -> $880 reinvested vs $900 cash
+const synFall = T.perfSeries({ start: 10, prices: [10, 10, 8], hist: [["2026-10-08", 1]], winDates: ["2026-10-08"] }, synDates);
+eq("v16 falling-price reinvested total ($880) trails cash total ($900)", synFall.points[2].dollarReinvTotal < synFall.points[2].dollarTotal && Math.abs(synFall.points[2].dollarReinvTotal - 880) < 0.01 ? 1 : 0, 1);
+eq("v16 falling-price reinvested % (-12.0%) matches exact math", synFall.points[2].pctReinvTotal, -12, 0.01);
+
+// All 151 real funds: reinvShares > startShares, all reinvested fields finite
+let reinvAllOk = true;
+for (const f of vf) {
+  const s = T.perfSeries(f, dates);
+  const first = s.points[0], last = s.points[s.points.length - 1];
+  if (!(last.reinvShares > first.reinvShares)) { reinvAllOk = false; break; }
+  if (![last.reinvShares, last.dollarReinvTotal, last.dollarReinvPayouts, last.pctReinvTotal, last.pctReinvPayouts].every(v => typeof v === "number" && isFinite(v))) { reinvAllOk = false; break; }
+}
+eq("v16 all 151 funds accumulate shares and produce finite reinvested series", reinvAllOk ? 1 : 0, 1);
+eq("v16 Reinvest Payouts toggle & simulation note present with zero DRIP abbreviation", /id="perfReinvBtn"/.test(htmlSrc) && /Reinvest Payouts/.test(htmlSrc) && /Simulated weekly reinvestment at each payment date's closing price \(payouts not yet paid by the end date stay as cash\); taxes and fees not included\./.test(htmlSrc) && !/\bDRIP\b/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank v17: payment-date reinvestment ----
+eq("v20 dataVersion", meta.dataVersion, "2026-12-17-v20-151");
+const sourcesDoc = JSON.parse(fs.readFileSync(__dirname + "/data-sources.json", "utf8"));
+let distN = 0, badPay = 0, srcMismatch = 0;
+const dec17Pay18 = new Set();
+const srcByTicker = new Map((sourcesDoc.funds || []).map(f => [f.ticker, f]));
+for (const f of vf) {
+  const src = srcByTicker.get(f.ticker);
+  const srcHist = src && Array.isArray(src.hist) ? src.hist : null;
+  const srcPays = src && Array.isArray(src.payouts) ? src.payouts : null;
+  if (!srcHist || !srcPays || srcHist.length !== (f.hist || []).length || srcPays.length !== srcHist.length) srcMismatch++;
+  (f.hist || []).forEach((h, i) => {
+    distN++;
+    const ex = h[0], pay = h[2];
+    if (typeof pay !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(pay) || pay < ex) badPay++;
+    if (ex === "2026-12-17" && pay === "2026-12-18") dec17Pay18.add(f.ticker);
+    const sh = srcHist && srcHist[i];
+    const sp = srcPays && srcPays[i];
+    if (!sh || sh[0] !== ex || sh[1] !== h[1] || sh[2] !== pay) srcMismatch++;
+    if (!sp || sp.d !== ex || sp.a !== h[1] || sp.pay !== pay) srcMismatch++;
+  });
+}
+eq("v17 every distribution has a payment date on or after its ex-dividend date", badPay === 0 && distN > 0 ? 1 : 0, 1);
+eq("v17 data-sources hist and payouts match embedded payment dates", srcMismatch, 0);
+eq("v17 distribution count", distN, 1809);
+eq("v17 funds with a Dec 17 ex-dividend date paying Dec 18", dec17Pay18.size, 45);
+
+// Payment date after the ex-dividend date buys shares at the later close, so the share count diverges from ex-date reinvestment.
+const payLag = T.perfSeries({ start: 10, prices: [10, 10, 12], hist: [["2026-10-08", 1, "2026-10-15"]], winDates: ["2026-10-08"] }, synDates);
+eq("v17 payment-date reinvestment diverges from ex-date share count", Math.abs(payLag.points[1].reinvShares - 100) < 0.001 && Math.abs(synRise.points[1].reinvShares - 110) < 0.001 && Math.abs(payLag.points[2].reinvShares - (100 + 100 / 12)) < 0.001 && Math.abs(synRise.points[2].reinvShares - 110) < 0.001 ? 1 : 0, 1);
+eq("v17 payment-date terminal value diverges from ex-date reinvestment", Math.abs(payLag.points[2].dollarReinvTotal - 1300) < 0.01 && Math.abs(synRise.points[2].dollarReinvTotal - 1320) < 0.01 ? 1 : 0, 1);
+
+// Ex-date price drop is offset by cash still waiting for the payment date, so total value does not dip.
+const dip = T.perfSeries({ start: 10, prices: [10, 9, 9], hist: [["2026-10-08", 1, "2026-10-15"]], winDates: ["2026-10-08"] }, synDates);
+eq("v17 ex-date pending cash keeps value smooth", Math.abs(dip.points[1].pendingCash - 100) < 0.01 && Math.abs(dip.points[1].reinvShares - 100) < 0.001 && Math.abs(dip.points[1].dollarReinvTotal - 1000) < 0.01 ? 1 : 0, 1);
+
+// A payment date after the last trading day stays as cash and does not buy shares.
+const held = T.perfSeries({ start: 10, prices: [10, 10, 12], hist: [["2026-10-08", 1, "2026-10-20"]], winDates: ["2026-10-08"] }, synDates);
+eq("v17 payout after window end stays as pending cash", Math.abs(held.points[2].reinvShares - 100) < 0.001 && Math.abs(held.points[2].pendingCash - 100) < 0.01 && Math.abs(held.points[2].dollarReinvTotal - 1300) < 0.01 && Math.abs(held.points[2].dollarReinvPayouts - 100) < 0.01 ? 1 : 0, 1);
+
+// ---- PayRank v18: additional shares purchased while reinvesting ----
+eq("v18 day 1 additional shares are +0.00", Math.abs(synRise.points[0].reinvAddedShares) < 0.001 && Math.abs(synRise.points[0].reinvAddedPct) < 0.001 && Math.abs(synRise.points[0].pendingCash) < 0.001 ? 1 : 0, 1);
+eq("v18 rising-price additional shares are +10.00 (+10.0%)", Math.abs(synRise.points[2].reinvAddedShares - 10) < 0.001 && Math.abs(synRise.points[2].reinvAddedPct - 10) < 0.001 ? 1 : 0, 1);
+eq("v18 payment-date delay keeps additional shares at zero until the payout is reinvested", Math.abs(payLag.points[1].reinvAddedShares) < 0.001 && Math.abs(payLag.points[2].reinvAddedShares - (100 / 12)) < 0.001 && Math.abs(payLag.points[2].reinvAddedPct - (100 / 12)) < 0.001 ? 1 : 0, 1);
+eq("v18 unpaid payout adds no shares and keeps pending cash", Math.abs(held.points[2].reinvAddedShares) < 0.001 && Math.abs(held.points[2].pendingCash - 100) < 0.01 ? 1 : 0, 1);
+let addedOk = true;
+for (const f of vf) {
+  const s = T.perfSeries(f, dates);
+  if (!s) { addedOk = false; break; }
+  for (let i = 0; i < s.points.length; i++) {
+    const pt = s.points[i];
+    const added = pt.reinvShares - s.startShares;
+    const pct = (pt.reinvShares / s.startShares - 1) * 100;
+    if (Math.abs(pt.reinvAddedShares - added) > 1e-6 || Math.abs(pt.reinvAddedPct - pct) > 1e-6 || !isFinite(pt.pendingCash)) { addedOk = false; break; }
+    if (i === 0 && (Math.abs(pt.reinvAddedShares) > 1e-6 || Math.abs(pt.pendingCash) > 1e-6)) { addedOk = false; break; }
+  }
+  if (!addedOk) break;
+}
+eq("v18 every fund exposes additional shares, share increase, and pending cash", addedOk ? 1 : 0, 1);
+eq("v18 share growth copy labels Starting Shares and Ending Shares", /Starting Shares:/.test(htmlSrc) && /Ending Shares:/.test(htmlSrc) && /Additional Shares:/.test(htmlSrc) && /id="perfShareGrowth"/.test(htmlSrc) && /pending payout cash/.test(htmlSrc) && !/\bvs\./.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 1);
+
+const mapped = vf.filter(f => f.u);
+const baskets = vf.filter(f => f.u == null);
+const uKeys = Object.keys(T.PAYRANK_UNDERLYING || {});
+eq("v18 114 funds map to an underlying ticker", mapped.length, 114);
+eq("v18 37 basket funds have no underlying", baskets.length, 37);
+eq("v18 60 unique underlying price series", uKeys.length, 60);
+eq("v18 known mappings", vf.find(f => f.ticker === "AMDW").u + "," + vf.find(f => f.ticker === "WNTR").u + "," + vf.find(f => f.ticker === "IWMY").u + "," + String(vf.find(f => f.ticker === "YMAX").u) + "," + String(vf.find(f => f.ticker === "ULTY").u), "AMD,MSTR,IWM,null,null");
+let uOk = mapped.every(f => Array.isArray(T.PAYRANK_UNDERLYING[f.u]) && T.PAYRANK_UNDERLYING[f.u].length === dates.length && T.PAYRANK_UNDERLYING[f.u].every(p => typeof p === "number" && p > 0));
+uOk = uOk && uKeys.every(k => T.PAYRANK_UNDERLYING[k].length === dates.length);
+const srcU = sourcesDoc.underlyingPrices || {};
+uOk = uOk && uKeys.every(k => JSON.stringify(srcU[k]) === JSON.stringify(T.PAYRANK_UNDERLYING[k]));
+eq("v18 underlying prices match the 60 trading days in both files", uOk ? 1 : 0, 1);
+const uDivs = T.PAYRANK_UNDERLYING_DIVS || {};
+for (const t of ["COST", "XOM", "JPM", "TLT", "AAPL", "NVDA"]) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
+let divBad = 0, divN = 0;
+for (const rows of Object.values(uDivs)) {
+  for (const h of rows) {
+    divN++;
+    if (!(h[0] >= meta.windowStartNext && h[0] <= meta.windowEnd && h[1] > 0 && typeof h[2] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h[2]) && h[2] >= h[0])) divBad++;
+  }
+}
+eq("v19 underlying dividends have payment dates on or after the ex-date", divBad === 0 && divN > 0 ? 1 : 0, 1);
+eq("v19 sources match embedded underlying dividends", JSON.stringify(sourcesDoc.underlyingDividends) === JSON.stringify(uDivs) ? 1 : 0, 1);
+const costPx = T.PAYRANK_UNDERLYING.COST;
+const costCash = T.underlyingTotalSeries(costPx, uDivs.COST, dates, false);
+const costPrice = T.normalizeUnderlying(costPx);
+eq("v19 COST total return exceeds its price-only return", costCash[costCash.length - 1].dollar > costPrice[costPrice.length - 1].dollar + 1 ? 1 : 0, 1);
+const uDates = ["2026-10-01", "2026-10-08", "2026-10-15"];
+const uPx = [100, 100, 110];
+const uSame = [["2026-10-08", 1, "2026-10-08"]];
+const uCash = T.underlyingTotalSeries(uPx, uSame, uDates, false);
+const uReinv = T.underlyingTotalSeries(uPx, uSame, uDates, true);
+const uPrice = T.normalizeUnderlying(uPx);
+eq("v19 cash underlying total return adds the dividend", Math.abs(uCash[2].dollar - 1110) < 0.01 && uCash[2].dollar > uPrice[2].dollar ? 1 : 0, 1);
+eq("v19 same-day reinvestment buys shares before a later price rise", Math.abs(uReinv[2].shares - 10.1) < 0.001 && Math.abs(uReinv[2].dollar - 1111) < 0.01 && uReinv[2].dollar > uCash[2].dollar ? 1 : 0, 1);
+const uLag = T.underlyingTotalSeries(uPx, [["2026-10-08", 1, "2026-10-15"]], uDates, true);
+eq("v19 payment-date reinvestment holds underlying cash until the pay date", Math.abs(uLag[1].pendingCash - 10) < 0.01 && Math.abs(uLag[1].shares - 10) < 0.001 && Math.abs(uLag[1].dollar - 1010) < 0.01 ? 1 : 0, 1);
+eq("v19 payment-date reinvestment settles on the pay date", Math.abs(uLag[2].pendingCash) < 0.01 && Math.abs(uLag[2].dollar - 1110) < 0.01 ? 1 : 0, 1);
+const uHeld = T.underlyingTotalSeries(uPx, [["2026-10-08", 1, "2026-10-20"]], uDates, true);
+eq("v19 unpaid underlying dividend stays pending cash", Math.abs(uHeld[2].shares - 10) < 0.001 && Math.abs(uHeld[2].pendingCash - 10) < 0.01 && Math.abs(uHeld[2].dollar - 1110) < 0.01 ? 1 : 0, 1);
+eq("v19 comparison note counts dividends and drops the price-only disclaimer", /Underlying comparison includes dividends paid during the window \(cash or reinvested to match your toggle\)\./.test(htmlSrc) && !/Dividends paid by the underlying stock are not included/.test(htmlSrc) && /Total Return/.test(htmlSrc) ? 1 : 0, 1);
+const norm = T.normalizeUnderlying([100, 80.599]);
+eq("v18 underlying normalization starts at $1,000 and 0%", Math.abs(norm[0].dollar - 1000) < 0.001 && Math.abs(norm[0].pct) < 0.001 ? 1 : 0, 1);
+eq("v18 underlying normalization scales price change", Math.abs(norm[1].dollar - 805.99) < 0.01 && Math.abs(norm[1].pct - (-19.401)) < 0.01 ? 1 : 0, 1);
+const spreadEx = T.compareSpread(747.57, 805.99);
+eq("v18 beat or trail spread", Math.abs(spreadEx.diff - (-58.42)) < 0.001 && Math.abs(spreadEx.pct - (-5.842)) < 0.001 ? 1 : 0, 1);
+const trendHist = [["2026-01-01", 1], ["2026-01-08", 1], ["2026-01-15", 1], ["2026-01-22", 1], ["2026-01-29", 1.184], ["2026-02-05", 1.184], ["2026-02-12", 1.184], ["2026-02-19", 1.184]];
+eq("v18 payout trend from first 4 to last 4", T.windowPayoutTrend(trendHist, null), 18.4, 0.001);
+eq("v18 payout trend ignores payouts outside the window", T.windowPayoutTrend(trendHist.concat([["2026-03-01", 9]]), trendHist.map(h => h[0])), 18.4, 0.001);
+eq("v18 payout trend is null with fewer than 8 payouts", T.windowPayoutTrend(trendHist.slice(0, 7), null) === null ? 1 : 0, 1);
+eq("v18 payout trend is null when the first 4 average is 0", T.windowPayoutTrend([["2026-01-01", 0], ["2026-01-08", 0], ["2026-01-15", 0], ["2026-01-22", 0], ["2026-01-29", 1], ["2026-02-05", 1], ["2026-02-12", 1], ["2026-02-19", 1]], null) === null ? 1 : 0, 1);
+eq("v18 payout trend labels", T.payoutTrendText(18.4) + "|" + T.payoutTrendText(-12.3) + "|" + T.payoutTrendText(1.2) + "|" + T.payoutTrendText(5) + "|" + T.payoutTrendText(-5), "+18.4% · Rising|-12.3% · Shrinking|+1.2% · Steady|+5.0% · Rising|-5.0% · Shrinking");
+eq("v18 every verified fund has a payout trend", vf.every(f => { const p = T.windowPayoutTrend(f.hist, f.winDates); return typeof p === "number" && isFinite(p); }) ? 1 : 0, 1);
+
+const uSet = [...new Set(vf.map(f => f.u).filter(Boolean))];
+eq("v19 every mapped underlying has a company name", uSet.length === 60 && uSet.every(u => typeof T.UNDERLYING_NAMES[u] === "string" && T.UNDERLYING_NAMES[u].trim().length > 0) ? 1 : 0, 1);
+const searchHit = (q) => vf.filter(f => T.fundMatchesQuery(f, q)).map(f => f.ticker);
+eq("v19 search Roblox finds RBLY", searchHit("Roblox").includes("RBLY") ? 1 : 0, 1);
+eq("v19 search Costco finds COSW", searchHit("Costco").includes("COSW") ? 1 : 0, 1);
+eq("v19 search Robinhood finds HOOW", searchHit("Robinhood").includes("HOOW") ? 1 : 0, 1);
+eq("v19 search MicroStrategy finds WNTR", searchHit("MicroStrategy").includes("WNTR") ? 1 : 0, 1);
+eq("v19 search RBLX finds RBLY", searchHit("RBLX").includes("RBLY") ? 1 : 0, 1);
+eq("v19 search placeholder", /placeholder="Search ticker, company, or issuer…"/.test(htmlSrc) ? 1 : 0, 1);
+eq("v19 search ignores browser autofill", /id="tierSearch"[^>]*autocomplete="off"/.test(htmlSrc) && /id="tierSearch"[^>]*autocorrect="off"/.test(htmlSrc) && /id="tierSearch"[^>]*autocapitalize="off"/.test(htmlSrc) && /id="tierSearch"[^>]*spellcheck="false"/.test(htmlSrc) ? 1 : 0, 1);
+const keptU = T.validateBackup({ holdings: [], dists: [], tier: { dataVersion: T.DATA_VERSION, funds: [{ ticker: "RBLY", name: "Weekly pay fund", source: "verified", issuer: "Roundhill", u: "RBLX", tr: 1, nav: 1, cv: 1, yld: 1 }] } });
+eq("validateBackup preserves u", keptU.tier.funds[0].u, "RBLX");
+const strippedU = T.validateBackup({ holdings: [], dists: [], tier: { dataVersion: T.DATA_VERSION, funds: [{ ticker: "RBLY", name: "Weekly pay fund", source: "verified", issuer: "Roundhill", tr: 1, nav: 1, cv: 1, yld: 1 }] } });
+eq("validateBackup leaves a missing underlying null", strippedU.tier.funds[0].u, null);
+eq("search still matches Roblox when u was stripped", T.fundMatchesQuery(strippedU.tier.funds[0], "Roblox") ? 1 : 0, 1);
+eq("search still matches RBLX when u was stripped", T.fundMatchesQuery(strippedU.tier.funds[0], "RBLX") ? 1 : 0, 1);
+const profiles = T.PAYRANK_PROFILES || {};
+const underlyings = [...new Set(vf.map(f => f.u).filter(Boolean))];
+eq("v20 all 60 underlyings have a profile", underlyings.length === 60 && underlyings.every(t => profiles[t] && (profiles[t].name || profiles[t].summary)) ? 1 : 0, 1);
+eq("stat sheet has no news section", !T.PAYRANK_NEWS && !/function payrankNews|PAYRANK_NEWS|This Week's News|Weekly Brief|Drunk Uncle|Neighbor Karen|News Sentiment|id="ssNews"|fetchYahooSearchNews|fetchNews\(/.test(htmlSrc + "\n" + fs.readFileSync(__dirname + "/scripts/refresh-data.mjs", "utf8")) ? 1 : 0, 1);
+eq("page has no external anchors", !/<a\b[^>]*href="https?:/.test(htmlSrc) ? 1 : 0, 1);
+eq("v20 full month date", T.fullDate("2026-12-16"), "December 16, 2026");
+eq("v20 profiles match the source file", JSON.stringify(sourcesDoc.underlyingProfiles) === JSON.stringify(profiles) ? 1 : 0, 1);
+eq("source file does not store a news feed", sourcesDoc.underlyingNews == null ? 1 : 0, 1);
+
+
+// ---- PayRank v16: On the Come Up turnaround spotlight ----
+const cuDates = Array.from({ length: 45 }, (_, i) => "2026-10-" + String(i + 1).padStart(2, "0"));
+const mkPrices = (pEarly, pMid, pEnd) => cuDates.map((_, i) => i <= 4 ? pEarly : i <= 24 ? pMid : pEnd);
+const synCuRows = [
+  // Rank 1 podium leader with huge turnaround -> must be excluded
+  { ticker: "TOP1", rank: 1, tier: "S", prices: mkPrices(10, 5, 10), hist: [] },
+  // Rank 10 negative recent 4w -> must be excluded even if accel > 0
+  { ticker: "NEG4", rank: 10, tier: "C", prices: mkPrices(10, 5, 4.9), hist: [] },
+  // Rank 15 non-turnaround accelerator: prior +10% (10->11), recent +50% (11->16.5) => accel +40, NOT a turnaround
+  { ticker: "ACCL", rank: 15, tier: "A", prices: mkPrices(10, 11, 16.5), hist: [] },
+  // Rank 20 true turnaround: prior -20% (10->8), recent +25% (8->10) => swing +45, IS a turnaround
+  { ticker: "TRN1", rank: 20, tier: "B", prices: mkPrices(10, 8, 10), hist: [] },
+  // Rank 25 true turnaround with smaller swing (+20) than ACCL (+40): prior -10% (10->9), recent +10% via payout => MUST rank ahead of ACCL!
+  { ticker: "TRN2", rank: 25, tier: "B", prices: mkPrices(10, 9, 9), hist: [["2026-10-40", 0.9]] },
+];
+const synCu = T.comeUpFunds(synCuRows, cuDates);
+eq("v16 comeUpFunds prioritizes true turnarounds (prior < 0 -> recent > 0) ahead of non-turnaround accelerators, then fills remaining slot", synCu.map(x => x.fund.ticker).join(","), "TRN1,TRN2,ACCL");
+eq("v16 comeUpFunds flags isTurnaround accurately", synCu.map(x => x.isTurnaround ? "1" : "0").join(","), "1,1,0");
+eq("v16 comeUpFunds exact swing math for TRN1 (+45.0) and TRN2 (+20.0)", Math.abs(synCu[0].accel - 45) < 0.01 && Math.abs(synCu[1].accel - 20) < 0.01 ? 1 : 0, 1);
+const realCu = T.comeUpFunds(vlist, dates);
+eq("v16 real universe On the Come Up returns 3 non-podium turnaround climbers (prior < 0, recent > 0)", realCu.length === 3 && realCu.every(x => x.fund.rank > 3 && x.isTurnaround && x.prior4wTr < 0 && x.recent4wTr > 0 && x.accel > 0) ? 1 : 0, 1);
+eq("v16 On the Come Up turnaround subtitle present with zero abbreviations", /id="comeUpSection"/.test(htmlSrc) && /Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks/.test(htmlSrc) && !/\b(4W|pts)\b/.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 1);
+
+// ---- PayRank v21: styles, scout notes, pillar cards ----
+const coswRow = vlist.find(r => r.ticker === "COSW");
+const ymaxRow = vlist.find(r => r.ticker === "YMAX");
+const styleCounts = T.styleCounts(vlist);
+eq("v21 every style has a mentor guide", T.STYLE_ORDER.length === Object.keys(T.PERSONAS).length && T.STYLE_ORDER.every(k => { const g = T.PERSONA_GUIDE[k]; return g && g.means && g.earns && g.watch && !/\b(vs\.|12W|NAV|CV|DRIP)\b/.test(g.means + g.earns + g.watch); }) ? 1 : 0, 1);
+eq("v21 Hidden OP earn rule", T.PERSONA_GUIDE.hidden.earns, "Yearly Yield under 40%, Total Return of +10% or better, and positive Price Change over the last 12 weeks.");
+eq("v21 style counts cover every fund", Object.values(styleCounts).reduce((a, b) => a + b, 0), vf.length);
+eq("v21 Hidden OP filter is COSW and BRKW", vlist.filter(r => T.styleMatch(r, "hidden")).map(r => r.ticker).sort().join(","), "BRKW,COSW");
+eq("v21 style filter stacks with a ticker match", vlist.filter(r => T.styleMatch(r, "hidden") && T.fundMatchesQuery(r, "COSW")).map(r => r.ticker).join(","), "COSW");
+const coswNote = T.scoutNote(coswRow, coswRow);
+const uCost = T.underlyingTotalSeries(T.PAYRANK_UNDERLYING.COST, T.PAYRANK_UNDERLYING_DIVS.COST || [], T.PAYRANK_DATES, false);
+const costGap = coswRow.tr - uCost[uCost.length - 1].pct;
+const costSentence = costGap > 0
+  ? "Over these 12 weeks, COSW beat holding COST (including dividends) by +" + costGap.toFixed(2) + "%."
+  : "Over these 12 weeks, simply holding COST beat COSW by " + Math.abs(costGap).toFixed(2) + "%.";
+eq("v21 COSW scout note includes the underlying comparison", coswNote.includes("paid weekly cash") && coswNote.includes(costSentence) && !/\b(buy|sell|vs\.|12W|NAV|CV|DRIP)\b/.test(coswNote) ? 1 : 0, 1);
+const ymaxNote = T.scoutNote(ymaxRow, ymaxRow);
+eq("v21 unmapped fund scout note has no underlying comparison", !/including dividends|simply holding/.test(ymaxNote) && ymaxNote.length > 20 ? 1 : 0, 1);
+const bareHidden = { ticker: "ZZZ", yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat", score: 40 };
+eq("v21 scout note without an underlying ticker", /paid weekly cash/.test(T.scoutNote(bareHidden)) && !/including dividends/.test(T.scoutNote(bareHidden)) ? 1 : 0, 1);
+const pillars = T.pillarStats(coswRow, vlist, T.DEFAULT_W);
+eq("v21 four pillar cards", pillars.cards.map(c => c.label).join("|"), "Total Return|Price Change|Payout Stability|Yearly Yield");
+eq("v21 pillar weights are 40, 30, 20, and 10", pillars.cards.map(c => Math.round(c.maxPts)).join(","), "40,30,20,10");
+eq("v21 pillar points sum to the PayRank score", Math.round(pillars.cards.reduce((s, c) => s + c.shown, 0) * 10) / 10, Math.round(coswRow.score * 10) / 10);
+eq("v21 pillar ranks and medians stay on the 0 to 100 bar", pillars.cards.every(c => c.rank >= 1 && c.rank <= c.of && c.of === vf.length && c.median >= 0 && c.median <= 100 && (c.norm >= 70 ? c.band === "g70" : c.norm >= 50 ? c.band === "g50" : c.norm >= 30 ? c.band === "g30" : c.band === "g0")) ? 1 : 0, 1);
+eq("v21 style filter, style page, and score header are in the page", /id="styleFilter"/.test(htmlSrc) && /id="styleView"/.test(htmlSrc) && !/id="fieldGuide"/.test(htmlSrc) && !/Field Guide/.test(htmlSrc) && /Total Score:/.test(htmlSrc) && /Median/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank v23: Beat the Underlying ----
+const cashEdges = vlist.map(r => T.fundEdge(r, false)).filter(Boolean);
+const reinvEdges = vlist.map(r => T.fundEdge(r, true)).filter(Boolean);
+const cashBeat = cashEdges.filter(e => e.edge > 0);
+const reinvBeat = reinvEdges.filter(e => e.edge > 0);
+eq("v23 cash edge covers every mapped fund", cashEdges.length, 114);
+eq("v23 reinvested edge covers every mapped fund", reinvEdges.length, 114);
+eq("v23 cash beaters are truly ahead of the underlying", cashBeat.every(e => e.fundPct > e.underlyingPct) ? 1 : 0, 1);
+eq("v23 reinvested beaters are truly ahead of the underlying", reinvBeat.every(e => e.fundPct > e.underlyingPct) ? 1 : 0, 1);
+eq("v23 baskets have no underlying edge", vlist.filter(r => !r.u).every(r => T.fundEdge(r, false) === null) ? 1 : 0, 1);
+eq("v23 edge label uses versus", cashBeat.length && cashBeat.every(e => ("+" + e.edge.toFixed(1) + "% versus " + e.u).indexOf("versus ") > 0 && !/vs\./.test("+" + e.edge.toFixed(1) + "% versus " + e.u)) ? 1 : 0, 1);
+eq("v23 screener markup is on the page", /id="beatBtn"/.test(htmlSrc) && /id="beatSummary"/.test(htmlSrc) && /beat-underlying/.test(htmlSrc) && /Edge versus Underlying/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) && /id="perfReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
+eq("v23 page has no external anchor tags", /<a\s[^>]*href\s*=\s*["']https?:/i.test(htmlSrc) ? 1 : 0, 0);
+const strippedCosw = T.validateBackup({ holdings: [], dists: [], tier: { dataVersion: T.DATA_VERSION, funds: [{ ticker: "COSW", name: "Roundhill COST WeeklyPay ETF", source: "verified", issuer: "Roundhill", price: 40, tr: 1, nav: 1, cv: 1, yld: 1, u: "COST" }] } });
+eq("validateBackup drops saved price history", strippedCosw.tier.funds[0].prices == null && strippedCosw.tier.funds[0].hist == null ? 1 : 0, 1);
+const recoveredEdge = T.fundEdge(strippedCosw.tier.funds[0], false);
+const recoveredTrend = T.payoutTrendOf(strippedCosw.tier.funds[0]);
+eq("fundEdge recovers a stripped verified fund", recoveredEdge && recoveredEdge.u === "COST" && recoveredEdge.edge > 0 ? 1 : 0, 1);
+eq("payoutTrendOf recovers a stripped verified fund", recoveredTrend && typeof recoveredTrend.pct === "number" && recoveredTrend.text.indexOf("%") > 0 ? 1 : 0, 1);
+
+// ---- PayRank v24: Rising Payouts screener ----
+const risingRows = vlist.filter(r => { const p = T.payoutTrendOf(r); return p && p.rising; });
+const steadyRows = vlist.filter(r => { const p = T.payoutTrendOf(r); return p && !p.rising; });
+eq("v24 rising matches the stat-sheet Rising label", risingRows.length > 0 && risingRows.every(r => { const p = T.payoutTrendOf(r); return p.pct >= 5 && p.text.indexOf("Rising") > 0; }) ? 1 : 0, 1);
+eq("v24 other payout trends are not Rising", steadyRows.every(r => T.payoutTrendOf(r).text.indexOf("Rising") < 0) ? 1 : 0, 1);
+const cashBoth = vlist.filter(r => { const e = T.fundEdge(r, false); const p = T.payoutTrendOf(r); return e && e.edge > 0 && p && p.rising; });
+const reinvBoth = vlist.filter(r => { const e = T.fundEdge(r, true); const p = T.payoutTrendOf(r); return e && e.edge > 0 && p && p.rising; });
+eq("v24 combined cash beaters are rising and ahead", cashBoth.every(r => T.fundEdge(r, false).edge > 0 && T.payoutTrendOf(r).rising) ? 1 : 0, 1);
+eq("v24 combined reinvested beaters are rising and ahead", reinvBoth.every(r => T.fundEdge(r, true).edge > 0 && T.payoutTrendOf(r).rising) ? 1 : 0, 1);
+eq("v24 rising screener markup", /id="riseBtn"/.test(htmlSrc) && /rising-payouts/.test(htmlSrc) && /payout trend/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank Edge Meter ----
+const meterTable = T.edgeMeterTable();
+const meterRows = meterTable.rows;
+eq("edge meter covers 114 mapped funds", meterRows.length, 114);
+eq("edge meter baskets are null", vlist.filter(r => !r.u).every(r => T.edgeMeterOf(r) === null) ? 1 : 0, 1);
+eq("edge meter scores stay inside 0 to 100", meterRows.every(r => r.score >= 0 && r.score <= 100 && r.band === T.edgeMeterBand(r.score)) ? 1 : 0, 1);
+const meterTop = meterRows[0];
+const meterCheck = Math.round((0.3 * meterTop.volN + 0.3 * meterTop.cushionN + 0.2 * meterTop.stabN + 0.2 * meterTop.edgeN) * 10) / 10;
+eq("edge meter weighted sum matches the published score", meterTop.score, meterCheck);
+eq("edge meter ranks are 1 through 114", meterRows.every((r, i) => r.rank === i + 1 && r.of === 114) ? 1 : 0, 1);
+eq("edge meter strong setups are 65 or higher", meterRows.filter(r => r.score >= 65).every(r => r.band === "Loaded" || r.band === "Strong Setup") ? 1 : 0, 1);
+eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === "COSW" ? 1 : 0, 1);
+eq("edge meter markup and disclaimer", /id="meterBtn"/.test(htmlSrc) && /edge-meter/.test(htmlSrc) && /Structural setup only — not a prediction or financial advice/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- Weekly Cash Hose ----
+const hoseDates = ["2026-10-01", "2026-10-08", "2026-10-15"];
+const hoseFund = { ticker: "HOSE", name: "Hose Test Fund", issuer: "Test", price: 8, start: 10, tr: 0, nav: -20, hist: [["2026-10-08", 1, "2026-10-08"], ["2026-10-15", 1, "2026-10-15"]], winDates: ["2026-10-08", "2026-10-15"], prices: [10, 10, 8] };
+const hoseAvg = T.hoseAvgWeekly(hoseFund);
+eq("hose average weekly payout is the mean of the window distributions", hoseAvg.avg, 1);
+eq("hose average weekly count", hoseAvg.count, 2);
+const hoseSpend = T.hosePosition([hoseFund], 1000, "spend", hoseDates);
+eq("hose weekly estimate uses the latest price", hoseSpend.weekly, 125);
+eq("hose spend cash is the actual window distributions", hoseSpend.cash, 200);
+eq("hose spend share value is the ending price", hoseSpend.shareValue, 800);
+eq("hose price change dollars", hoseSpend.navDollar, -200);
+eq("hose total dollars", hoseSpend.totalDollar, 0);
+eq("hose shows the published total return", hoseSpend.trShow, 0);
+eq("hose shows the published price change", hoseSpend.navShow, -20);
+eq("hose spend mode label", hoseSpend.modeLabel, "Spend Every Friday");
+eq("hose milestone at $125", hoseSpend.milestone.label, "Friday drinks");
+eq("hose covered verdict when payouts offset a price drop", hoseSpend.verdict.id, "covered");
+const hoseSeries = T.perfSeries(hoseFund, hoseDates);
+const hoseReinv = T.hosePosition([hoseFund], 1000, "reinvest", hoseDates);
+eq("hose reinvest matches perfSeries ending value", hoseReinv.reinvValue, hoseSeries.points[2].dollarReinvTotal);
+eq("hose reinvest ending shares", hoseReinv.funds[0].endShares, 123.75);
+eq("hose reinvest payouts folded back in", hoseReinv.reinvPayouts, 210);
+const hoseHeld = T.hosePosition([Object.assign({}, hoseFund, { hist: [["2026-10-08", 1, "2026-10-20"]], winDates: ["2026-10-08"] })], 1000, "reinvest", hoseDates);
+eq("hose unpaid payout stays pending and buys no shares", Math.abs(hoseHeld.pendingCash - 100) < 0.01 && Math.abs(hoseHeld.funds[0].endShares - 100) < 0.001 && Math.abs(hoseHeld.reinvValue - 900) < 0.01 ? 1 : 0, 1);
+const hoseCore = T.hosePosition([hoseFund], 1000, "core", hoseDates);
+eq("hose core pile equals the cash collected", hoseCore.cash, 200);
+eq("hose core leaves the share value in the hose", hoseCore.shareValue, 800);
+eq("hose core mode label", hoseCore.modeLabel, "Water the Boring Core (VTI)");
+const hoseUp = T.hosePosition([Object.assign({}, hoseFund, { price: 12, nav: 20, tr: 40, prices: [10, 10, 12] })], 1000, "spend", hoseDates);
+eq("hose machine verdict when price and total return are up", hoseUp.verdict.id, "machine");
+const hoseDrop = T.hosePosition([Object.assign({}, hoseFund, { price: 5, nav: -50, tr: -30, prices: [10, 10, 5] })], 1000, "spend", hoseDates);
+eq("hose principal verdict when cash does not cover the drop", hoseDrop.verdict.id, "principal");
+eq("hose principal total dollars", hoseDrop.totalDollar, -300);
+const hoseB = { ticker: "CORE", name: "Core Test Fund", price: 10, start: 10, tr: 10, nav: 0, hist: [["2026-10-08", 0.5, "2026-10-08"], ["2026-10-15", 0.5, "2026-10-15"]], winDates: ["2026-10-08", "2026-10-15"], prices: [10, 10, 10] };
+const hoseBlend = T.hosePosition([hoseFund, hoseB], 2000, "spend", hoseDates);
+eq("hose equal split sums to the starting stack", hoseBlend.funds[0].stack + hoseBlend.funds[1].stack, 2000);
+eq("hose blend weekly payout is the sum of the sleeves", hoseBlend.weekly, 175);
+eq("hose blend cash collected", hoseBlend.cash, 300);
+eq("hose blend share value", hoseBlend.shareValue, 1800);
+eq("hose blend total return percent", hoseBlend.trPct, 5);
+const hoseSplits = T.hoseSplits(10000, 3);
+eq("hose cent split sums to the stack", hoseSplits[0] + hoseSplits[1] + hoseSplits[2], 10000);
+eq("hose cent split gives the extra cent to the first sleeve", Math.abs(hoseSplits[0] - 3333.34) < 0.001 && Math.abs(hoseSplits[1] - 3333.33) < 0.001 && Math.abs(hoseSplits[2] - 3333.33) < 0.001 ? 1 : 0, 1);
+eq("hose stack clamps low", T.hoseClampStack(50), 1000);
+eq("hose stack clamps high", T.hoseClampStack(250000), 100000);
+eq("hose stack falls back to the default", T.hoseClampStack("nope"), 10000);
+eq("hose milestones", [24.99, 25, 59.99, 60, 149.99, 150, 399.99, 400, 1199.99, 1200, 5000].map(n => T.fridayMilestone(n).label).join("|"), "Still filling the cup|Coffee all week|Coffee all week|Friday drinks|Friday drinks|Weekend dinner & drinks|Weekend dinner & drinks|Full weekend fund|Full weekend fund|Rent relief|Rent relief");
+const hosePresets = T.hosePresets(vlist);
+const hosePool = vlist.filter(r => r.nav > -10 && r.yld >= 20 && r.yld <= 50).sort((a, b) => b.score - a.score || (a.ticker < b.ticker ? -1 : a.ticker > b.ticker ? 1 : 0));
+eq("hose leader is the rank 1 S-tier fund", hosePresets.leader.length === 1 && hosePresets.leader[0].rank === 1 && hosePresets.leader[0].tier === "S" ? 1 : 0, 1);
+eq("hose balanced preset is three funds from the price-and-yield rule", hosePool.length >= 3 && hosePresets.balanced.map(f => f.ticker).join(",") === hosePool.slice(0, 3).map(f => f.ticker).join(",") ? 1 : 0, 1);
+let hoseMaxRate = -Infinity, hoseMaxTicker = "";
+vlist.forEach(r => {
+  const avg = T.hoseAvgWeekly(r);
+  const rate = avg.avg / r.price;
+  if (rate > hoseMaxRate + 1e-12 || (Math.abs(rate - hoseMaxRate) <= 1e-12 && r.ticker < hoseMaxTicker)) { hoseMaxRate = rate; hoseMaxTicker = r.ticker; }
+});
+eq("hose degenerate preset is the fattest weekly payout rate", hosePresets.degenerate[0].ticker, hoseMaxTicker);
+const hoseLeader = T.hosePosition(hosePresets.leader, 10000, "reinvest");
+const hoseLeaderSeries = T.perfSeries(hosePresets.leader[0], T.PAYRANK_DATES);
+const hoseLeaderEnd = hoseLeaderSeries.points[hoseLeaderSeries.points.length - 1];
+eq("hose leader weekly payout uses the verified 12-week average", Math.abs(hoseLeader.weekly - (10000 / hosePresets.leader[0].price) * T.hoseAvgWeekly(hosePresets.leader[0]).avg) < 0.001 ? 1 : 0, 1);
+eq("hose leader reinvest scales the verified series", Math.abs(hoseLeader.reinvValue - hoseLeaderEnd.dollarReinvTotal * 10) < 0.05 && Math.abs(hoseLeader.cash - hoseLeaderEnd.dollarPayouts * 10) < 0.05 ? 1 : 0, 1);
+let hoseAllOk = true;
+for (const f of vf) {
+  const spent = T.hosePosition([f], 10000, "spend");
+  const compounded = T.hosePosition([f], 10000, "reinvest");
+  const watered = T.hosePosition([f], 10000, "core");
+  const series = T.perfSeries(f, T.PAYRANK_DATES);
+  if (!spent || !compounded || !watered || !series) { hoseAllOk = false; break; }
+  const end = series.points[series.points.length - 1];
+  if (Math.abs(spent.trShow - f.tr) > 0.001 || Math.abs(spent.navShow - f.nav) > 0.001) { hoseAllOk = false; break; }
+  if (Math.abs(spent.cash - end.dollarPayouts * 10) > 0.05 || Math.abs(spent.shareValue - end.dollarPrice * 10) > 0.05) { hoseAllOk = false; break; }
+  if (Math.abs(compounded.reinvValue - end.dollarReinvTotal * 10) > 0.05 || Math.abs(compounded.pendingCash - end.pendingCash * 10) > 0.05) { hoseAllOk = false; break; }
+  if (Math.abs(watered.cash - spent.cash) > 0.001 || Math.abs(watered.shareValue - spent.shareValue) > 0.001) { hoseAllOk = false; break; }
+  if (!(spent.weekly > 0) || spent.funds[0].payoutCount < 10) { hoseAllOk = false; break; }
+}
+eq("hose replay matches the verified 12-week series for every fund", hoseAllOk ? 1 : 0, 1);
+const hoseBalanced = T.hosePosition(hosePresets.balanced, 10000, "core");
+eq("hose balanced sleeves sum to one Friday payout", Math.abs(hoseBalanced.weekly - hoseBalanced.funds.reduce((s, f) => s + f.weekly, 0)) < 0.001 && Math.abs(hoseBalanced.funds.reduce((s, f) => s + f.stack, 0) - 10000) < 0.001 ? 1 : 0, 1);
+const hoseReceipt = T.hoseReceipt(hoseLeader, "Top S-Tier Leader");
+eq("hose receipt names the fund, stack, Friday payout, milestone, return, and site", hoseReceipt.includes("Top S-Tier Leader") && hoseReceipt.includes(hosePresets.leader[0].ticker) && hoseReceipt.includes("Starting stack: $10,000.00") && hoseReceipt.includes("Weekly Friday payout: " + T.hoseMoney(hoseLeader.weekly)) && hoseReceipt.includes("Friday milestone: " + hoseLeader.milestone.label) && hoseReceipt.includes("12-week total return: " + T.hosePct(hosePresets.leader[0].tr)) && hoseReceipt.includes("Not financial advice.") && hoseReceipt.endsWith(T.HOSE_URL) && !/<a\b/i.test(hoseReceipt) ? 1 : 0, 1);
+const hoseCoreReceipt = T.hoseReceipt(hoseCore, "");
+eq("hose core receipt records harvested cash and does not invent a VTI return", hoseCoreReceipt.includes("Core pile harvested: $200.00") && hoseCoreReceipt.includes("Hose share value left: $800.00") && hoseCoreReceipt.includes("Not financial advice.") && !/VTI total return|VTI \+/.test(hoseCoreReceipt) ? 1 : 0, 1);
+eq("hose simulator markup is on the page", /id="hoseView"/.test(htmlSrc) && /id="openHose"/.test(htmlSrc) && /id="hoseCopy"/.test(htmlSrc) && /Copy My Weekly Hose/.test(htmlSrc) && /Spend Every Friday/.test(htmlSrc) && /Reinvest Back In/.test(htmlSrc) && /Water the Boring Core \(VTI\)/.test(htmlSrc) && /Top S-Tier Leader/.test(htmlSrc) && /Balanced 3-Fund Hose/.test(htmlSrc) && /Max Payout Degenerate/.test(htmlSrc) && /Not financial advice/.test(htmlSrc) ? 1 : 0, 1);
+eq("hose keeps zero outbound links and zero news", !/<a\b[^>]*href\s*=\s*["']https?:/i.test(htmlSrc) && !/href=["']https:\/\/maxhopium\.github\.io\/payrank/.test(htmlSrc) && htmlSrc.includes(T.HOSE_URL) && !/PAYRANK_NEWS|This Week's News|News Sentiment|id="ssNews"|fetchYahooSearchNews/.test(htmlSrc) ? 1 : 0, 1);
+const pagesHosts = [...htmlSrc.matchAll(/https?:\/\/([a-z0-9.-]*github\.io)\b/gi)].map(m => m[1].toLowerCase());
+eq("index.html github.io urls point only to maxhopium.github.io", pagesHosts.length > 0 && pagesHosts.every(h => h === "maxhopium.github.io") && htmlSrc.includes("maxhopium.github.io/payrank") ? 1 : 0, 1);
+eq("hose share url falls back off the web", T.hoseShareUrl(), T.HOSE_URL);
+window.location = { protocol: "https:", origin: "https://maxhopium.github.io", pathname: "/payrank/" };
+eq("hose share url uses the live https page", T.hoseShareUrl(), "https://maxhopium.github.io/payrank/");
+eq("hose receipt uses the live page url", T.hoseReceipt(hoseLeader, "Top S-Tier Leader").endsWith("https://maxhopium.github.io/payrank/") ? 1 : 0, 1);
+window.location = { protocol: "http:", origin: "http://127.0.0.1:8000", pathname: "/payrank/index.html" };
+eq("hose share url uses the live http page", T.hoseShareUrl(), "http://127.0.0.1:8000/payrank/index.html");
+window.location = { protocol: "file:", origin: "null", pathname: "/tmp/index.html" };
+eq("hose share url falls back for a local file", T.hoseShareUrl(), "https://maxhopium.github.io/payrank/");
+delete window.location;
+
+console.log("\n" + passes + " passed, " + fails + " failed");
+process.exit(fails ? 1 : 0);
