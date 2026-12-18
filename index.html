@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0e1420">
+<meta name="theme-color" content="#0b0e14">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%226%22%20fill=%22%230e1420%22/%3E%3Crect%20x=%225%22%20y=%2219%22%20width=%226%22%20height=%228%22%20fill=%22%232dd4bf%22/%3E%3Crect%20x=%2213%22%20y=%2212%22%20width=%226%22%20height=%2215%22%20fill=%22%235fb3ff%22/%3E%3Crect%20x=%2221%22%20y=%225%22%20width=%226%22%20height=%2222%22%20fill=%22%23ffc53d%22/%3E%3C/svg%3E">
 <title>PayRank — Weekly-Pay ETF Rankings</title>
 <meta name="description" content="PayRank: free weekly-pay ETF rankings and roster tracker for funds like Roundhill WeeklyPay and YieldMax. See an S-to-D PayRank leaderboard built from verified data, Log holdings and weekly distributions, see total return, cost basis adjusted for return of capital, your payout snowball, and a transparent S-to-D tier ranking. Saved in your browser.">
@@ -496,6 +496,172 @@ body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;f
  .comeUpSec{padding:9px 10px}
 }
 .cuTurn{font-size:.66rem;font-weight:800;color:#ffe08a;background:rgba(255,197,61,.14);border:1px solid rgba(255,197,61,.45);border-radius:999px;padding:1px 7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+/* ===== Terminal redesign: sharp, dense stats-terminal skin ===== */
+:root{--bg:#0b0e14;--card:#111622;--card2:#161b22;--top:#1a2230;--ink:#e6edf3;--muted:#8b949e;--line:#1f2937;--line2:#263042;--accent:#38bdf8;--btn:#1d6fb8;--pos:#34d399;--neg:#f87171;--border:#30394a;--mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html{background:var(--bg)}
+body{font:13.5px/1.5 var(--sans);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1280px;padding:0 16px 36px}
+h1,h2,h3,h4{font-family:var(--sans)}
+h2{font-size:.82rem;letter-spacing:.08em;color:#c9d1d9}
+h3{font-size:.86rem}
+/* flatten: sharp corners, no glow, no plush shadows, no decorative gradients */
+body *,body *::before,body *::after{border-radius:3px!important;box-shadow:none!important;text-shadow:none!important}
+body *::before,body *::after{background-image:none}
+.srOnly{border-radius:0!important}
+/* monospace tabular numerals for every number */
+td,#tierTable td,.scoreval,.stat b,.podScore b,.podStats b,.cuStat b,.cuRk,.cuAccel,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.pillarRank,.emScore b,.emRank,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.winPill,.timePill,.lbCount,.tier,.medal,.wrow span,.pcTick,.rosterTick,.podTk,.cuTk,.ssTk,.pcTk,svg text,canvas{font-variant-numeric:tabular-nums}
+td,.scoreval,.stat b,.podScore b,.podStats b,.cuStat b,.cuAccel,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.emScore b,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.lbCount,.medal,svg text{font-family:var(--mono)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+/* compact utility header */
+body>main>header{padding:7px 0;margin-bottom:10px;gap:10px;border-bottom:1px solid var(--line2);align-items:center}
+body>main>header .mark{width:22px;height:22px}
+body>main>header .mark rect:first-child{rx:2;fill:#111622;stroke:#263042}
+body>main>header h1{font-size:1.05rem;letter-spacing:-.01em;font-weight:800}
+.brandLink{color:var(--ink);text-decoration:none}
+.brandSep{color:#3b4556}
+.tagline{font-size:.82rem;color:var(--muted);font-weight:500}
+.winPill,.timePill,.headerPill{font-family:var(--mono);font-size:.72rem!important;font-weight:600!important;color:var(--muted)!important;background:#111622!important;border:1px solid var(--line2)!important;padding:2px 8px!important;letter-spacing:0}
+body>main>header .headerPill{margin-left:auto}
+/* panels */
+.card{background:var(--card);border:1px solid var(--line2);padding:12px 14px;margin:10px 0}
+#tierView>.card{padding-top:10px}
+.stat{background:#0d1117;border:1px solid var(--line);border-top:2px solid #1f6feb}
+.stat b{font-size:1rem}
+.fund{background:#0d1117;border-color:var(--line2)}
+.banner{background:#0d1117;border-color:var(--line2);color:#c9d1d9}
+/* controls */
+input,select{background:#0b0e14;border:1px solid var(--border);color:var(--ink);min-height:32px;padding:5px 9px;font-size:.84rem}
+::placeholder{color:#6e7681}
+button{border-radius:3px;min-height:32px;padding:5px 12px;font-size:.84rem;font-weight:600}
+button.small{min-height:26px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+.lbTools{gap:6px 8px;margin:4px 0 8px;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lbTools label{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.lbCount{font-size:.74rem;letter-spacing:0}
+.beatBtn,.beatBtn.riseBtn,.beatBtn.meterBtn{background:#0d1117;border:1px solid var(--border);color:#c9d1d9;font-weight:600;font-size:.76rem;min-height:30px;padding:4px 10px;font-family:var(--mono)}
+.beatBtn:hover,.beatBtn.riseBtn:hover,.beatBtn.meterBtn:hover{border-color:var(--accent);filter:none}
+.beatBtn.active,.beatBtn.riseBtn.active,.beatBtn.meterBtn.active{background:rgba(56,189,248,.12);border-color:var(--accent);color:var(--accent)}
+.beatClear{background:transparent;border:1px solid var(--line2);color:var(--muted);min-height:30px;font-size:.76rem}
+.beatSummary{background:#0d1117;border:1px solid var(--line2);border-left:2px solid var(--accent);color:#c9d1d9;font-weight:600;font-size:.82rem;padding:6px 10px}
+/* leaderboard table */
+.tbl{border:1px solid var(--line2);background:#0d1117}
+table{font-size:.82rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px}
+th{background:#111622;color:#8b949e;font-size:.66rem;letter-spacing:.07em;border-bottom:1px solid var(--line2)}
+th .th-sub,.th-sub{font-size:.62rem;color:#6e7681;font-weight:500;letter-spacing:0}
+#tierTable thead th{position:sticky;top:0;z-index:2;background:#111622}
+#tierTable td{padding-top:4px;padding-bottom:4px;font-size:.82rem}
+#tierTable tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
+#tierTable tbody tr:hover,#tierTable tr.top3:hover{background:rgba(56,189,248,.07)}
+#tierTable tr.top3{background:transparent}
+#tierTable tbody tr.top3:nth-child(even){background:rgba(255,255,255,.018)}
+#tierTable td:first-child{font-family:var(--mono);font-weight:600;color:#8b949e;text-align:right;padding-right:10px}
+#tierTable th:first-child{text-align:right;padding-right:10px}
+#tierTable tr.top3 td:first-child{color:#e6edf3;font-weight:700}
+#tierTable tr.rk1 td:first-child{font-size:.86rem;color:#f0c14b}
+#tierTable th[aria-sort=ascending],#tierTable th[aria-sort=descending]{background:#13202e;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)!important}
+#tierTable th[aria-sort=ascending] button,#tierTable th[aria-sort=descending] button{color:var(--accent)}
+#tierTable th[aria-sort=ascending] button::after,#tierTable th[aria-sort=descending] button::after{color:var(--accent);font-size:.6rem}
+.pcTick{font-family:var(--mono);font-weight:700;color:#e6edf3;letter-spacing:.01em}
+#tierTable .iss,#tierTable .nm{font-family:var(--sans)}
+#tierTable .iss{font-size:.7rem;color:#6e7681}
+.scoretrack{height:5px;background:#1c2330;border-radius:1px!important}
+.scorebar{background:#38bdf8;border-radius:1px!important;opacity:.85}
+.scoreval{font-weight:700;color:#e6edf3}
+/* tier + persona + badges: squared 2px tags */
+.tier,.medal,.persona,.trend,.winPill,.podPill,.meterBadge,.edgeBadge,.trendBadge,.cuTurn,.cuAccel,.emBand,.pillarWt,.pillarRank,a.stylePill,.aboutPill{border-radius:2px!important;box-shadow:none!important;letter-spacing:.03em}
+.tier{font-family:var(--mono);font-weight:700;font-size:.76rem;min-width:22px;padding:0 5px;line-height:1.55;border:1px solid transparent}
+.tS{background:rgba(240,193,75,.14);color:#f0c14b;border-color:rgba(240,193,75,.45)}
+.tA{background:rgba(167,139,250,.14);color:#b9a6fb;border-color:rgba(167,139,250,.42)}
+.tB{background:rgba(56,189,248,.12);color:#5cc8f7;border-color:rgba(56,189,248,.4)}
+.tC{background:rgba(139,148,158,.12);color:#a8b1bb;border-color:rgba(139,148,158,.38)}
+.tD{background:rgba(248,113,113,.12);color:#f0938f;border-color:rgba(248,113,113,.4)}
+.tN{background:#161b22;color:#8b949e;border-color:var(--line2)}
+.persona{font-size:.62rem;font-weight:700;padding:0 5px;background:#161b22;border-color:#30394a;color:#a8b1bb}
+.meterBadge,.edgeBadge,.trendBadge{font-weight:600;font-size:.72rem;padding:1px 6px}
+/* top 3: dense terminal strip, no podium glow */
+.podHead{margin:0 0 6px}
+.podHead h3,.comeUpHead h3{font-size:.72rem;letter-spacing:.09em;font-weight:700}
+.podHead h3{color:#c9d1d9}
+.comeUpHead h3{color:var(--pos)}
+.podSub,.comeUpSub{font-size:.74rem}
+.podium{gap:8px;margin:2px 0 10px;padding-top:0;align-items:stretch}
+.pod,.pod.p1,.pod.p2,.pod.p3{background:#0d1117!important;border:1px solid var(--line2)!important;padding:9px 11px 10px!important;transition:border-color .1s}
+.pod::before,.pod.p1::before{height:2px;background:var(--pc)!important;opacity:.8}
+.pod.p1::before{background:#f0c14b!important}
+.pod.p2::before{background:#a8b1bb!important}
+.pod.p3::before{background:#b08d6a!important}
+.pod:hover{transform:none;border-color:var(--accent)!important}
+.pod .medal,.pod.p1 .medal,.pod.p2 .medal,.pod.p3 .medal{min-width:0;height:20px;padding:0 6px;font-size:.74rem;font-weight:700;background:transparent!important;border:1px solid var(--line2)!important;color:#c9d1d9!important}
+.pod.p1 .medal{color:#f0c14b!important;border-color:rgba(240,193,75,.5)!important}
+.podTk,.pod.p1 .podTk,.pod.p2 .podTk,.pod.p3 .podTk{font-family:var(--mono);font-size:1.3rem!important;font-weight:700;margin-top:4px!important;letter-spacing:0}
+.podIss{font-size:.74rem}
+.podScore b,.pod.p1 .podScore b{font-family:var(--mono);font-size:1.35rem!important;font-weight:700;color:#e6edf3!important;letter-spacing:-.01em}
+.podStats div{background:#111622;border-color:var(--line);padding:4px 8px}
+.podStats b{font-family:var(--mono)}
+/* come up */
+.comeUpSec{background:#0d1117;border-color:var(--line2);padding:8px 10px;margin:8px 0}
+.comeUpGrid{gap:8px}
+.cuCard{background:#111622!important;border:1px solid var(--line2);border-left:2px solid var(--pos);padding:7px 10px;transition:border-color .1s}
+.cuCard:hover{transform:none;border-color:var(--accent)}
+.cuTk{font-family:var(--mono);font-weight:700;font-size:1rem}
+.cuAccel{background:rgba(52,211,153,.12);color:var(--pos);border:1px solid rgba(52,211,153,.4);font-weight:600}
+.cuTurn{font-weight:700}
+.cuStats{border-top-color:var(--line)}
+/* notes, details */
+.dataNote,.scoutNote,.pcWhy{background:#0d1117;border-radius:3px}
+.styleGuide{background:#0d1117;border-color:var(--line2)}
+a.stylePill{background:#111622;border-color:#30394a}
+details summary{font-size:.88rem}
+.footNote{font-family:var(--mono);font-size:.7rem;border-top-color:var(--line2)}
+/* stat sheet / cards / edge meter */
+.pcCard{background:var(--card)}
+.pillarCard{background:#0d1117!important;border-color:var(--line2)}
+.pillarTrack,.pillarFill,.emTrack{border-radius:1px!important}
+.pillarFill{background-image:none!important}
+.edgeMeterCard{background:#0d1117!important;border-color:var(--line2)}
+.emTrack{background:linear-gradient(90deg,#f87171 0%,#f0c14b 45%,#34d399 100%)!important;height:6px}
+.emPin{background:#e6edf3}
+.emPills span{background:#111622;border-color:var(--line2)}
+.timeCallout{background:#0f2230!important;color:#cfe8f7;border:1px solid #1f4a63;font-weight:700;font-size:.88rem}
+.timeCallout .tcWhy{color:var(--accent)}
+.tcDot{background:var(--accent);border-radius:50%!important}
+.podPill{background:rgba(56,189,248,.12);color:var(--accent);border-color:rgba(56,189,248,.4)}
+#tipPop{background:#111622;border:1px solid #30394a}
+@media(max-width:699px){
+ main{padding:0 10px 28px}
+ body>main>header{gap:4px 8px}
+ .tagline{font-size:.8rem}
+ body>main>header .headerPill{margin-left:0}
+ .card{padding:10px}
+ .pod,.pod.p1,.pod.p2,.pod.p3{padding:8px 10px 9px!important}
+ .podTk,.pod.p1 .podTk{font-size:1.2rem!important}
+ #tierTable th,#tierTable td{padding-left:5px;padding-right:5px}
+}
+/* pass 2 */
+#tipPop{background:#111622!important;color:#e6edf3!important;border:1px solid #30394a!important;font-weight:500}
+.ssHero{background:#111622!important;border-color:var(--line2)}
+.ssSection,.ssStat,.ssRank,.perfReadout,.perfToggle,.perfReinvBtn{background-color:#0d1117;border-color:var(--line2)}
+.ssSection{background:#111622}
+.ssTk,.ssBig,.ssRank{font-family:var(--mono)}
+.ssRank,.pcRank{background:#0d1117;border-color:var(--line2)}
+a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.pillarFill.g70{background-color:#34d399}.pillarFill.g50{background-color:#38bdf8}.pillarFill.g30{background-color:#f0c14b}.pillarFill.g0{background-color:#f87171}
+.pillarRank.top10{background:rgba(52,211,153,.14);color:#34d399;border-color:rgba(52,211,153,.45)}
+.pillarRank.top25{background:rgba(56,189,248,.12);color:#38bdf8;border-color:rgba(56,189,248,.4)}
+.emBand.loaded{background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.45)}
+.emBand.strong{background:rgba(167,139,250,.14);color:#c4b5fd;border:1px solid rgba(167,139,250,.45)}
+.emBand.mixed{background:rgba(240,193,75,.14);color:#f0c14b;border:1px solid rgba(240,193,75,.45)}
+.emBand.uphill{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.45)}
+.persona.pHidden{box-shadow:none!important}
+.perfDot{border-radius:1px!important}
+@media(min-width:700px){.tbl{overflow:visible}#tierTable thead th{position:sticky;top:0;z-index:3}}
+@media(max-width:699px){
+ .podium{gap:6px}
+ .podStats{margin-top:4px}
+ .podStats div{padding:3px 7px}
+}
+@media(min-width:900px){#tierSearch{min-width:230px!important;flex:1 1 230px!important}}
 </style>
 </head>
 <body>
