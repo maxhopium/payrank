@@ -215,7 +215,7 @@ eq("v14 DOM order: header(tagline + windowPill) < podHead < podium < toolbar < t
   const a = pos(/<header>/), b = pos(/id="tagline"/), c = pos(/id="windowPill"/), d = pos(/<\/header>/), e = pos(/class="podHead"/), f = pos(/id="podium"/), g = pos(/class="row lbTools"/), h = pos(/<table id="tierTable"/), i = pos(/id="dataNote"/);
   return a > 0 && a < b && b < c && c < d && d < e && e < f && f < g && g < h && h < i ? 1 : 0;
 })(), 1);
-eq("hero tagline is Making dividends REALLY pay.", /id="tagline">Making dividends <em>REALLY<\/em> pay\.</.test(htmlSrc) ? 1 : 0, 1);
+eq("v14 header includes tagline Weekly-pay ETFs, ranked every Friday.", /id="tagline">Weekly-pay ETFs, ranked every Friday\.</.test(htmlSrc) ? 1 : 0, 1);
 eq("header pill shows the date range and not Last 12 Weeks", /id="windowPill">September 24 – December 17, 2026</.test(htmlSrc) && /"windowLabel":"September 24 – December 17, 2026"/.test(htmlSrc) && !/id="windowPill">[^<]*Last 12 Weeks/.test(htmlSrc) ? 1 : 0, 1);
 eq("v14 no top Why 12 weeks? link (kept in FAQ)", !/id="why12Link"|class="whyLink"/.test(htmlSrc) && /<details id="why12w"><summary>Why does PayRank use the last 12 weeks\?<\/summary>/.test(htmlSrc) ? 1 : 0, 1);
 eq("v14 no tab bar and no roster-only UI", !/<nav class="tabs"|id="tabTracker"|id="trackerView"|ssAddRoster/.test(htmlSrc) ? 1 : 0, 1);
@@ -512,104 +512,6 @@ eq("edge meter ranks are 1 through 114", meterRows.every((r, i) => r.rank === i 
 eq("edge meter strong setups are 65 or higher", meterRows.filter(r => r.score >= 65).every(r => r.band === "Loaded" || r.band === "Strong Setup") ? 1 : 0, 1);
 eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === "COSW" ? 1 : 0, 1);
 eq("edge meter markup and disclaimer", /id="meterBtn"/.test(htmlSrc) && /edge-meter/.test(htmlSrc) && /Structural setup only — not a prediction or financial advice/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
-
-// ---- Weekly Cash Hose ----
-const hoseDates = ["2026-10-01", "2026-10-08", "2026-10-15"];
-const hoseFund = { ticker: "HOSE", name: "Hose Test Fund", issuer: "Test", price: 8, start: 10, tr: 0, nav: -20, hist: [["2026-10-08", 1, "2026-10-08"], ["2026-10-15", 1, "2026-10-15"]], winDates: ["2026-10-08", "2026-10-15"], prices: [10, 10, 8] };
-const hoseAvg = T.hoseAvgWeekly(hoseFund);
-eq("hose average weekly payout is the mean of the window distributions", hoseAvg.avg, 1);
-eq("hose average weekly count", hoseAvg.count, 2);
-const hoseSpend = T.hosePosition([hoseFund], 1000, "spend", hoseDates);
-eq("hose weekly estimate uses the latest price", hoseSpend.weekly, 125);
-eq("hose spend cash is the actual window distributions", hoseSpend.cash, 200);
-eq("hose spend share value is the ending price", hoseSpend.shareValue, 800);
-eq("hose price change dollars", hoseSpend.navDollar, -200);
-eq("hose total dollars", hoseSpend.totalDollar, 0);
-eq("hose shows the published total return", hoseSpend.trShow, 0);
-eq("hose shows the published price change", hoseSpend.navShow, -20);
-eq("hose spend mode label", hoseSpend.modeLabel, "Spend Every Friday");
-eq("hose milestone at $125", hoseSpend.milestone.label, "Friday drinks");
-eq("hose covered verdict when payouts offset a price drop", hoseSpend.verdict.id, "covered");
-const hoseSeries = T.perfSeries(hoseFund, hoseDates);
-const hoseReinv = T.hosePosition([hoseFund], 1000, "reinvest", hoseDates);
-eq("hose reinvest matches perfSeries ending value", hoseReinv.reinvValue, hoseSeries.points[2].dollarReinvTotal);
-eq("hose reinvest ending shares", hoseReinv.funds[0].endShares, 123.75);
-eq("hose reinvest payouts folded back in", hoseReinv.reinvPayouts, 210);
-const hoseHeld = T.hosePosition([Object.assign({}, hoseFund, { hist: [["2026-10-08", 1, "2026-10-20"]], winDates: ["2026-10-08"] })], 1000, "reinvest", hoseDates);
-eq("hose unpaid payout stays pending and buys no shares", Math.abs(hoseHeld.pendingCash - 100) < 0.01 && Math.abs(hoseHeld.funds[0].endShares - 100) < 0.001 && Math.abs(hoseHeld.reinvValue - 900) < 0.01 ? 1 : 0, 1);
-const hoseCore = T.hosePosition([hoseFund], 1000, "core", hoseDates);
-eq("hose core pile equals the cash collected", hoseCore.cash, 200);
-eq("hose core leaves the share value in the hose", hoseCore.shareValue, 800);
-eq("hose core mode label", hoseCore.modeLabel, "Water the Boring Core (VTI)");
-const hoseUp = T.hosePosition([Object.assign({}, hoseFund, { price: 12, nav: 20, tr: 40, prices: [10, 10, 12] })], 1000, "spend", hoseDates);
-eq("hose machine verdict when price and total return are up", hoseUp.verdict.id, "machine");
-const hoseDrop = T.hosePosition([Object.assign({}, hoseFund, { price: 5, nav: -50, tr: -30, prices: [10, 10, 5] })], 1000, "spend", hoseDates);
-eq("hose principal verdict when cash does not cover the drop", hoseDrop.verdict.id, "principal");
-eq("hose principal total dollars", hoseDrop.totalDollar, -300);
-const hoseB = { ticker: "CORE", name: "Core Test Fund", price: 10, start: 10, tr: 10, nav: 0, hist: [["2026-10-08", 0.5, "2026-10-08"], ["2026-10-15", 0.5, "2026-10-15"]], winDates: ["2026-10-08", "2026-10-15"], prices: [10, 10, 10] };
-const hoseBlend = T.hosePosition([hoseFund, hoseB], 2000, "spend", hoseDates);
-eq("hose equal split sums to the starting stack", hoseBlend.funds[0].stack + hoseBlend.funds[1].stack, 2000);
-eq("hose blend weekly payout is the sum of the sleeves", hoseBlend.weekly, 175);
-eq("hose blend cash collected", hoseBlend.cash, 300);
-eq("hose blend share value", hoseBlend.shareValue, 1800);
-eq("hose blend total return percent", hoseBlend.trPct, 5);
-const hoseSplits = T.hoseSplits(10000, 3);
-eq("hose cent split sums to the stack", hoseSplits[0] + hoseSplits[1] + hoseSplits[2], 10000);
-eq("hose cent split gives the extra cent to the first sleeve", Math.abs(hoseSplits[0] - 3333.34) < 0.001 && Math.abs(hoseSplits[1] - 3333.33) < 0.001 && Math.abs(hoseSplits[2] - 3333.33) < 0.001 ? 1 : 0, 1);
-eq("hose stack clamps low", T.hoseClampStack(50), 1000);
-eq("hose stack clamps high", T.hoseClampStack(250000), 100000);
-eq("hose stack falls back to the default", T.hoseClampStack("nope"), 10000);
-eq("hose milestones", [24.99, 25, 59.99, 60, 149.99, 150, 399.99, 400, 1199.99, 1200, 5000].map(n => T.fridayMilestone(n).label).join("|"), "Still filling the cup|Coffee all week|Coffee all week|Friday drinks|Friday drinks|Weekend dinner & drinks|Weekend dinner & drinks|Full weekend fund|Full weekend fund|Rent relief|Rent relief");
-const hosePresets = T.hosePresets(vlist);
-const hosePool = vlist.filter(r => r.nav > -10 && r.yld >= 20 && r.yld <= 50).sort((a, b) => b.score - a.score || (a.ticker < b.ticker ? -1 : a.ticker > b.ticker ? 1 : 0));
-eq("hose leader is the rank 1 S-tier fund", hosePresets.leader.length === 1 && hosePresets.leader[0].rank === 1 && hosePresets.leader[0].tier === "S" ? 1 : 0, 1);
-eq("hose balanced preset is three funds from the price-and-yield rule", hosePool.length >= 3 && hosePresets.balanced.map(f => f.ticker).join(",") === hosePool.slice(0, 3).map(f => f.ticker).join(",") ? 1 : 0, 1);
-let hoseMaxRate = -Infinity, hoseMaxTicker = "";
-vlist.forEach(r => {
-  const avg = T.hoseAvgWeekly(r);
-  const rate = avg.avg / r.price;
-  if (rate > hoseMaxRate + 1e-12 || (Math.abs(rate - hoseMaxRate) <= 1e-12 && r.ticker < hoseMaxTicker)) { hoseMaxRate = rate; hoseMaxTicker = r.ticker; }
-});
-eq("hose degenerate preset is the fattest weekly payout rate", hosePresets.degenerate[0].ticker, hoseMaxTicker);
-const hoseLeader = T.hosePosition(hosePresets.leader, 10000, "reinvest");
-const hoseLeaderSeries = T.perfSeries(hosePresets.leader[0], T.PAYRANK_DATES);
-const hoseLeaderEnd = hoseLeaderSeries.points[hoseLeaderSeries.points.length - 1];
-eq("hose leader weekly payout uses the verified 12-week average", Math.abs(hoseLeader.weekly - (10000 / hosePresets.leader[0].price) * T.hoseAvgWeekly(hosePresets.leader[0]).avg) < 0.001 ? 1 : 0, 1);
-eq("hose leader reinvest scales the verified series", Math.abs(hoseLeader.reinvValue - hoseLeaderEnd.dollarReinvTotal * 10) < 0.05 && Math.abs(hoseLeader.cash - hoseLeaderEnd.dollarPayouts * 10) < 0.05 ? 1 : 0, 1);
-let hoseAllOk = true;
-for (const f of vf) {
-  const spent = T.hosePosition([f], 10000, "spend");
-  const compounded = T.hosePosition([f], 10000, "reinvest");
-  const watered = T.hosePosition([f], 10000, "core");
-  const series = T.perfSeries(f, T.PAYRANK_DATES);
-  if (!spent || !compounded || !watered || !series) { hoseAllOk = false; break; }
-  const end = series.points[series.points.length - 1];
-  if (Math.abs(spent.trShow - f.tr) > 0.001 || Math.abs(spent.navShow - f.nav) > 0.001) { hoseAllOk = false; break; }
-  if (Math.abs(spent.cash - end.dollarPayouts * 10) > 0.05 || Math.abs(spent.shareValue - end.dollarPrice * 10) > 0.05) { hoseAllOk = false; break; }
-  if (Math.abs(compounded.reinvValue - end.dollarReinvTotal * 10) > 0.05 || Math.abs(compounded.pendingCash - end.pendingCash * 10) > 0.05) { hoseAllOk = false; break; }
-  if (Math.abs(watered.cash - spent.cash) > 0.001 || Math.abs(watered.shareValue - spent.shareValue) > 0.001) { hoseAllOk = false; break; }
-  if (!(spent.weekly > 0) || spent.funds[0].payoutCount < 10) { hoseAllOk = false; break; }
-}
-eq("hose replay matches the verified 12-week series for every fund", hoseAllOk ? 1 : 0, 1);
-const hoseBalanced = T.hosePosition(hosePresets.balanced, 10000, "core");
-eq("hose balanced sleeves sum to one Friday payout", Math.abs(hoseBalanced.weekly - hoseBalanced.funds.reduce((s, f) => s + f.weekly, 0)) < 0.001 && Math.abs(hoseBalanced.funds.reduce((s, f) => s + f.stack, 0) - 10000) < 0.001 ? 1 : 0, 1);
-const hoseReceipt = T.hoseReceipt(hoseLeader, "Top S-Tier Leader");
-eq("hose receipt names the fund, stack, Friday payout, milestone, return, and site", hoseReceipt.includes("Top S-Tier Leader") && hoseReceipt.includes(hosePresets.leader[0].ticker) && hoseReceipt.includes("Starting stack: $10,000.00") && hoseReceipt.includes("Weekly Friday payout: " + T.hoseMoney(hoseLeader.weekly)) && hoseReceipt.includes("Friday milestone: " + hoseLeader.milestone.label) && hoseReceipt.includes("12-week total return: " + T.hosePct(hosePresets.leader[0].tr)) && hoseReceipt.includes("Not financial advice.") && hoseReceipt.endsWith(T.HOSE_URL) && !/<a\b/i.test(hoseReceipt) ? 1 : 0, 1);
-const hoseCoreReceipt = T.hoseReceipt(hoseCore, "");
-eq("hose core receipt records harvested cash and does not invent a VTI return", hoseCoreReceipt.includes("Core pile harvested: $200.00") && hoseCoreReceipt.includes("Hose share value left: $800.00") && hoseCoreReceipt.includes("Not financial advice.") && !/VTI total return|VTI \+/.test(hoseCoreReceipt) ? 1 : 0, 1);
-eq("hose simulator markup is on the page", /id="hoseView"/.test(htmlSrc) && /id="openHose"/.test(htmlSrc) && /id="hoseCopy"/.test(htmlSrc) && /Copy My Weekly Hose/.test(htmlSrc) && /Spend Every Friday/.test(htmlSrc) && /Reinvest Back In/.test(htmlSrc) && /Water the Boring Core \(VTI\)/.test(htmlSrc) && /Top S-Tier Leader/.test(htmlSrc) && /Balanced 3-Fund Hose/.test(htmlSrc) && /Max Payout Degenerate/.test(htmlSrc) && /Not financial advice/.test(htmlSrc) ? 1 : 0, 1);
-eq("hose keeps zero outbound links and zero news", !/<a\b[^>]*href\s*=\s*["']https?:/i.test(htmlSrc) && !/href=["']https:\/\/maxhopium\.github\.io\/payrank/.test(htmlSrc) && htmlSrc.includes(T.HOSE_URL) && !/PAYRANK_NEWS|This Week's News|News Sentiment|id="ssNews"|fetchYahooSearchNews/.test(htmlSrc) ? 1 : 0, 1);
-const pagesHosts = [...htmlSrc.matchAll(/https?:\/\/([a-z0-9.-]*github\.io)\b/gi)].map(m => m[1].toLowerCase());
-eq("index.html github.io urls point only to maxhopium.github.io", pagesHosts.length > 0 && pagesHosts.every(h => h === "maxhopium.github.io") && htmlSrc.includes("maxhopium.github.io/payrank") ? 1 : 0, 1);
-eq("hose share url falls back off the web", T.hoseShareUrl(), T.HOSE_URL);
-window.location = { protocol: "https:", origin: "https://maxhopium.github.io", pathname: "/payrank/" };
-eq("hose share url uses the live https page", T.hoseShareUrl(), "https://maxhopium.github.io/payrank/");
-eq("hose receipt uses the live page url", T.hoseReceipt(hoseLeader, "Top S-Tier Leader").endsWith("https://maxhopium.github.io/payrank/") ? 1 : 0, 1);
-window.location = { protocol: "http:", origin: "http://127.0.0.1:8000", pathname: "/payrank/index.html" };
-eq("hose share url uses the live http page", T.hoseShareUrl(), "http://127.0.0.1:8000/payrank/index.html");
-window.location = { protocol: "file:", origin: "null", pathname: "/tmp/index.html" };
-eq("hose share url falls back for a local file", T.hoseShareUrl(), "https://maxhopium.github.io/payrank/");
-delete window.location;
 
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

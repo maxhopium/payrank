@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0e1420">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%226%22%20fill=%22%230e1420%22/%3E%3Crect%20x=%225%22%20y=%2219%22%20width=%226%22%20height=%228%22%20fill=%22%232dd4bf%22/%3E%3Crect%20x=%2213%22%20y=%2212%22%20width=%226%22%20height=%2215%22%20fill=%22%235fb3ff%22/%3E%3Crect%20x=%2221%22%20y=%225%22%20width=%226%22%20height=%2222%22%20fill=%22%23ffc53d%22/%3E%3C/svg%3E">
 <title>PayRank — Weekly-Pay ETF Rankings</title>
-<meta name="description" content="PayRank: Making dividends REALLY pay. Weekly-pay ETFs ranked every Friday, plus a Weekly Cash Hose that turns a stack into a real Friday payout from verified 12-week data. Total return, price change, and the Edge Meter stay on the page. Not financial advice.">
+<meta name="description" content="PayRank: free weekly-pay ETF rankings and roster tracker for funds like Roundhill WeeklyPay and YieldMax. See an S-to-D PayRank leaderboard built from verified data, Log holdings and weekly distributions, see total return, cost basis adjusted for return of capital, your payout snowball, and a transparent S-to-D tier ranking. Saved in your browser.">
 <style>
 :root{--bg:#0e1420;--card:#161e2e;--card2:#1b2538;--top:#1f2a40;--ink:#e8edf5;--muted:#9aa7bd;--line:#28344a;--accent:#5fb3ff;--btn:#2563eb;--pos:#3ddc84;--neg:#ff6b6b;--border:#64748b}
 *{box-sizing:border-box}
@@ -407,8 +407,7 @@ body>main>header{justify-content:flex-start}
 body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:10px 0;margin-bottom:10px}
 .brandGroup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .brandSep{color:var(--border);font-weight:400;user-select:none}
-.tagline{color:var(--muted);font-size:.88rem;font-weight:600;letter-spacing:-.005em}
-.tagline em{font-style:normal;font-weight:900;color:#ffe08a;letter-spacing:.01em}
+.tagline{color:var(--muted);font-size:.88rem;font-weight:500;letter-spacing:-.005em}
 .headerPill{margin-left:auto;font-size:.78rem;font-weight:700;color:#cfe3ff;background:#14243d;border:1px solid #2c4a75;padding:4px 12px;border-radius:999px;box-shadow:none;white-space:nowrap}
 .podSub{font-size:.82rem;margin-left:auto}
 .lbCount{margin-left:auto;font-size:.82rem;white-space:nowrap}
@@ -497,60 +496,6 @@ body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;f
  .comeUpSec{padding:9px 10px}
 }
 .cuTurn{font-size:.66rem;font-weight:800;color:#ffe08a;background:rgba(255,197,61,.14);border:1px solid rgba(255,197,61,.45);border-radius:999px;padding:1px 7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
-.hoseHero{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid #4a3d1d;border-left:3px solid #ffc53d;background:radial-gradient(90% 140% at 0% 0%,rgba(255,197,61,.16),rgba(20,28,44,0) 55%),linear-gradient(180deg,#1a2436,#141c2c)}
-.hoseHero h2{margin:0;font-size:1rem;letter-spacing:-.02em;text-transform:none;color:#ffe08a}
-.hoseHero p{margin:3px 0 0;font-size:.82rem;color:#d5deea;line-height:1.4}
-.hoseHeroFine{color:#9aa7bd}
-.hoseTeaser{color:#f3f6fb;font-weight:700}
-#openHose{background:#ffc53d;color:#1a1200;border-color:#e8b931;font-weight:900;white-space:nowrap}
-#openHose:hover{filter:brightness(1.06)}
-.hoseSheet{background:linear-gradient(180deg,#182234,#121a28);border:1px solid #34435f;border-top:4px solid #ffc53d;border-radius:12px;padding:16px}
-.hoseKicker{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a}
-.hoseSheet h2{margin:2px 0 8px;font-size:1.45rem;letter-spacing:-.03em;text-transform:none;color:#f8fafc}
-.hoseLead{margin:0;color:#d5deea}
-.hoseFine{margin:8px 0 0;color:#9aa7bd;font-size:.82rem}
-.hoseRule{margin:8px 0 0;color:#9aa7bd;font-size:.78rem}
-.hosePresets,.hoseModes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.hosePresets button,.hoseModes button{background:#121a29;color:#d6deea;border:1px solid #3b4a66;font-weight:800}
-.hosePresets button{font-size:.8rem}
-.hosePresets button[aria-pressed=true]{background:#2563eb;color:#fff;border-color:#3b82f6}
-.hoseModes button{flex:1 1 200px}
-.hoseModes button[aria-pressed=true]{background:linear-gradient(90deg,#ffc53d,#ffe08a);color:#1a1200;border-color:#ffe9a3}
-.hosePickRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
-.hosePicked{margin:8px 0 0;font-weight:800;color:#f8fafc}
-.hoseStackRow{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center}
-#hoseStack{padding:0;border:none;min-height:32px;accent-color:#ffc53d}
-.hoseFriday{margin-top:14px;padding:14px;border-radius:10px;background:#101826;border:1px solid #3a4d2a}
-.hoseFriday span{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#9aa7bd}
-.hoseFriday b{display:block;margin-top:2px;font-size:2.5rem;font-weight:900;letter-spacing:-.04em;line-height:1;color:#ffe08a}
-.hoseFriday p{margin:6px 0 0}
-.hoseLadder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 0;padding:0;list-style:none}
-.hoseLadder li{background:#121a29;border:1px solid #28344a;border-radius:8px;padding:6px 8px;font-size:.7rem;color:#8b98ad}
-.hoseLadder li.on{border-color:#6b5a24;color:#ffe08a;background:rgba(255,197,61,.08)}
-.hoseLadder li.now{border-color:#ffc53d;box-shadow:0 0 12px rgba(255,197,61,.28);color:#fff4cc}
-.hoseLadder b{display:block;font-size:.74rem;line-height:1.25;font-weight:800}
-.hoseModeBox,.hoseTruth{border-radius:10px;padding:12px 14px;margin-top:10px;border:1px solid #28344a;background:#121a29}
-.hoseTruth.machine{border-color:#2f6f63;background:#10241f}
-.hoseTruth.covered{border-color:#6b5a24;background:#241c10}
-.hoseTruth.principal{border-color:#7a3a3a;background:#2a1518}
-.hoseTruth h3{margin:0 0 4px;font-size:1rem;text-transform:none;letter-spacing:0;color:#f8fafc}
-.hoseStats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-.hoseStats div{background:#0f1726;border:1px solid #28344a;border-radius:8px;padding:8px 10px}
-.hoseStats span{display:block;font-size:.68rem;color:#9aa7bd;text-transform:uppercase;letter-spacing:.04em}
-.hoseStats b{display:block;font-size:1.05rem;font-weight:800}
-.hoseHits{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.hoseHits button{text-align:left;background:#121a29;color:#e8edf5;border:1px solid #28344a;font-weight:700}
-.hoseHits b{margin-right:6px}
-#hoseCopy{background:#ffc53d;color:#1a1200;border-color:#e8b931;font-weight:900;margin-top:12px}
-#hoseReceipt{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0c121d;border:1px solid #28344a;border-radius:8px;padding:12px;color:#d6deea;margin:8px 0 0}
-@media(max-width:699px){
- .hoseHero{grid-template-columns:1fr}
- #openHose,.hosePresets button,.hoseModes button{width:100%}
- .hosePickRow,.hoseStackRow,.hoseStats,.hoseLadder{grid-template-columns:1fr 1fr}
- .hoseSheet{padding:12px}
- .hoseSheet h2{font-size:1.25rem}
- .hoseFriday b{font-size:2.1rem}
-}
 </style>
 </head>
 <body>
@@ -560,19 +505,11 @@ body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;f
 <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1b2538" stroke="#28344a"/><rect x="5" y="19" width="6" height="8" fill="#2dd4bf"/><rect x="13" y="12" width="6" height="15" fill="#5fb3ff"/><rect x="21" y="5" width="6" height="22" fill="#ffc53d"/></svg>
 <h1><a class="brandLink" id="brandHome" href="#" aria-label="PayRank, back to Weekly Rankings">PayRank</a></h1>
 <span class="brandSep" aria-hidden="true">·</span>
-<span class="tagline" id="tagline">Making dividends <em>REALLY</em> pay.</span>
+<span class="tagline" id="tagline">Weekly-pay ETFs, ranked every Friday.</span>
 </div>
 <span class="winPill timePill headerPill" id="windowPill">September 24 – December 17, 2026</span>
 </header>
 <div id="tierView">
-<section class="hoseHero" id="hoseHero" aria-labelledby="hoseHeroH">
-<div class="hoseHeroCopy">
-<h2 id="hoseHeroH">Weekly Cash Hose</h2>
-<p>Making dividends <strong>REALLY</strong> pay. Point a stack at a weekly-pay ETF and fund real Friday fun — coffee, drinks, dinner, a weekend, rent, or a boring VTI core. The real 12-week total return and price change sit beside the fun. <span class="hoseHeroFine">Not financial advice.</span></p>
-<p id="hoseTeaser" class="hoseTeaser"></p>
-</div>
-<button type="button" id="openHose">Open the hose</button>
-</section>
 <section class="card" aria-labelledby="tierH">
 <h2 id="tierH" class="srOnly">Weekly Rankings</h2>
 <div class="podHead"><h3 id="podH">Top 3 Leaders</h3><span class="podSub muted" id="podSub">Ranked across 151 weekly-pay ETFs</span></div>
@@ -616,66 +553,10 @@ body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;f
 <details><summary>Total return versus yield: what's the difference?</summary><p>A distribution rate or yield only describes payouts. Total return also counts what happened to the share price: total return = current value + all payouts received − total cost. A high payout can come with a falling share price, so total return gives the fuller picture.</p></details>
 <details><summary>How is Yearly Yield calculated?</summary><p>It averages each fund's last 4 weekly payouts per share, multiplies by 52 for a year of weekly payouts, and divides by the <span data-meta="windowEndNoYear">December 17</span> price. It is a backward-looking estimate, not a forecast, and not the fund's 30-Day SEC yield.</p></details>
 <details><summary>How do the Weekly Rankings rank funds?</summary><p>PayRank scales four metrics (Total Return, Price Change, Payout Stability, Yearly Yield capped at 100%) across the listed funds, combines them with the weights shown on the page, and assigns S to D tiers by rank percentile or fixed score bands.</p></details>
-<details id="hoseFaq"><summary>What is the Weekly Cash Hose?</summary><p>Pick any of the 151 weekly-pay ETFs, or a one-click preset, and set a starting stack. The Friday check is that stack at the latest price, times the fund's trailing 12-week average weekly payout. Spend Every Friday pockets the cash. Reinvest Back In buys more shares at each payment date's closing price. Water the Boring Core pipes the cash into a separate pile. PayRank does not invent a VTI price path, so that pile is the cash harvested, not a VTI total return. Price change stays next to the cash, so you can see a machine versus a fund handing you your own principal. Not financial advice.</p></details>
 </section>
 </div>
 <div id="styleView" hidden></div>
 <div id="fundView" class="statSheet" hidden></div>
-<div id="hoseView" hidden>
-<div class="ssTop"><button type="button" class="ssBack" id="hoseBack">← Back to Rankings</button></div>
-<section class="hoseSheet" aria-labelledby="hoseH">
-<p class="hoseKicker">Weekly Cash Hose</p>
-<h2 id="hoseH">Making dividends REALLY pay</h2>
-<p class="hoseLead">Pick any weekly-pay ETF, or hit a preset. The Friday check comes straight from that fund's verified trailing 12-week average weekly payout. Then point the hose: pocket it, compound it, or water a boring VTI core. The price change sits next to the cash so a sustainable machine and a principal giveback do not look the same.</p>
-<p class="hoseFine">Not financial advice. Distributions are not guaranteed. Taxes and fees are not included.</p>
-<div class="hosePresets" role="group" aria-label="One-click hose presets">
-<button type="button" id="hosePresetLeader" data-hose-preset="leader" aria-pressed="true">Top S-Tier Leader</button>
-<button type="button" id="hosePresetBalanced" data-hose-preset="balanced" aria-pressed="false">Balanced 3-Fund Hose</button>
-<button type="button" id="hosePresetDegenerate" data-hose-preset="degenerate" aria-pressed="false">Max Payout Degenerate</button>
-</div>
-<p class="hoseRule" id="hoseRule">Top S-Tier Leader is rank 1 on Weekly Rankings. Balanced 3-Fund Hose splits the stack across the three highest PayRank scores whose price change is better than −10% and whose yearly yield is 20% to 50%. Max Payout Degenerate is the highest trailing 12-week average weekly payout per dollar of the latest price.</p>
-<div class="hosePickRow">
-<div>
-<label for="hoseSelect">Select a fund</label>
-<select id="hoseSelect"><option value="">Use a preset</option></select>
-</div>
-<div>
-<label for="hoseSearch">Search</label>
-<input id="hoseSearch" type="search" placeholder="Search ticker, company, or issuer…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-</div>
-</div>
-<div id="hoseHits" class="hoseHits" hidden></div>
-<p id="hosePicked" class="hosePicked"></p>
-<div class="hoseStackRow">
-<div>
-<label for="hoseStack">Starting stack <span id="hoseStackRead">$10,000.00</span></label>
-<input id="hoseStack" type="range" min="1000" max="100000" step="100" value="10000" aria-valuemin="1000" aria-valuemax="100000" aria-valuenow="10000">
-</div>
-<div>
-<label for="hoseStackNum">Dollars</label>
-<input id="hoseStackNum" type="number" inputmode="numeric" min="1000" max="100000" step="1" value="10000">
-</div>
-</div>
-<div class="hoseFriday" id="hoseFriday">
-<span>Estimated weekly Friday payout</span>
-<b id="hoseWeekly">$0.00</b>
-<p id="hoseMilestone"></p>
-<p id="hoseNext" class="hoseFine"></p>
-<ol id="hoseLadder" class="hoseLadder"></ol>
-</div>
-<p id="hoseWindowNote" class="hoseFine">The Friday check uses the latest price times the trailing 12-week average weekly payout. The three modes replay the verified window, bought at the first close. Taxes and fees are not included.</p>
-<div class="hoseModes" role="group" aria-label="Point the hose">
-<button type="button" id="hoseModeSpend" data-hose-mode="spend" aria-pressed="true">Spend Every Friday</button>
-<button type="button" id="hoseModeReinvest" data-hose-mode="reinvest" aria-pressed="false">Reinvest Back In</button>
-<button type="button" id="hoseModeCore" data-hose-mode="core" aria-pressed="false">Water the Boring Core (VTI)</button>
-</div>
-<div id="hoseModeResult" class="hoseModeBox"></div>
-<div id="hoseTruth" class="hoseTruth"></div>
-<button type="button" id="hoseCopy">Copy My Weekly Hose</button>
-<p id="hoseCopyStatus" class="muted" aria-live="polite"></p>
-<pre id="hoseReceipt"></pre>
-</section>
-</div>
 <div id="tipPop" role="tooltip" hidden></div>
 <footer class="footNote">Data tool only — not financial advice.</footer>
 </main>
@@ -1353,237 +1234,7 @@ function pillarStats(row, rows, weights) {
   }
   return { cards: cards, total: row && row.score != null ? row.score : null };
 }
-var HOSE_URL = "https://maxhopium.github.io/payrank/";
-function hoseShareUrl() {
-  var loc = typeof window !== "undefined" ? window.location : null;
-  if (loc && /^https?:$/i.test(String(loc.protocol || "")) && loc.origin && loc.pathname != null) return String(loc.origin) + String(loc.pathname);
-  return HOSE_URL;
-}
-var HOSE_STACK_MIN = 1000, HOSE_STACK_MAX = 100000, HOSE_STACK_DEFAULT = 10000;
-var HOSE_MILESTONES = [
-  { id: "coffee", label: "Coffee all week", min: 25 },
-  { id: "drinks", label: "Friday drinks", min: 60 },
-  { id: "dinner", label: "Weekend dinner & drinks", min: 150 },
-  { id: "weekend", label: "Full weekend fund", min: 400 },
-  { id: "rent", label: "Rent relief", min: 1200 }
-];
-var HOSE_MODES = { spend: "Spend Every Friday", reinvest: "Reinvest Back In", core: "Water the Boring Core (VTI)" };
-var HOSE_PRESET_LABELS = { leader: "Top S-Tier Leader", balanced: "Balanced 3-Fund Hose", degenerate: "Max Payout Degenerate" };
-function hoseMoney(n) {
-  var v = Number(n);
-  if (!isFinite(v)) return "$0.00";
-  var sign = v < 0 ? "-" : "";
-  var parts = Math.abs(v).toFixed(2).split(".");
-  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return sign + "$" + parts[0] + "." + parts[1];
-}
-function hosePct(n) {
-  if (n == null || !isFinite(Number(n))) return "—";
-  var v = Number(n);
-  return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-}
-function hoseClampStack(n) {
-  var x = Math.round(Number(n));
-  if (!isFinite(x)) return HOSE_STACK_DEFAULT;
-  if (x < HOSE_STACK_MIN) return HOSE_STACK_MIN;
-  if (x > HOSE_STACK_MAX) return HOSE_STACK_MAX;
-  return x;
-}
-function hoseSplits(stack, n) {
-  var count = Math.round(Number(n));
-  var cents = Math.round(Number(stack) * 100);
-  if (!(count > 0) || !isFinite(cents)) return [];
-  var base = Math.floor(cents / count), rem = cents - base * count, out = [];
-  for (var i = 0; i < count; i++) out.push((base + (i < rem ? 1 : 0)) / 100);
-  return out;
-}
-function hoseWindowPayouts(fund) {
-  fund = withVerifiedSeries(fund);
-  if (!fund || !Array.isArray(fund.hist)) return [];
-  var winSet = null;
-  if (Array.isArray(fund.winDates)) {
-    winSet = {};
-    fund.winDates.forEach(function (d) { winSet[d] = true; });
-  }
-  var rows = [];
-  fund.hist.forEach(function (h) {
-    if (!h || !h[0]) return;
-    if (winSet && !winSet[h[0]]) return;
-    rows.push({ date: h[0], amount: Number(h[1]) || 0, pay: (typeof h[2] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h[2])) ? h[2] : null });
-  });
-  rows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-  return rows;
-}
-function hoseAvgWeekly(fund) {
-  var rows = hoseWindowPayouts(fund);
-  if (!rows.length) return null;
-  var total = rows.reduce(function (s, r) { return s + r.amount; }, 0);
-  return { avg: total / rows.length, count: rows.length, total: total };
-}
-function fridayMilestone(weekly) {
-  var w = Number(weekly);
-  if (!isFinite(w)) w = 0;
-  var unlocked = null, next = null;
-  for (var i = 0; i < HOSE_MILESTONES.length; i++) {
-    if (w + 1e-9 >= HOSE_MILESTONES[i].min) unlocked = HOSE_MILESTONES[i];
-    else if (!next) next = HOSE_MILESTONES[i];
-  }
-  return { id: unlocked ? unlocked.id : "filling", label: unlocked ? unlocked.label : "Still filling the cup", min: unlocked ? unlocked.min : 0, next: next, weekly: w };
-}
-function hoseVerdict(navPct, trPct) {
-  if (navPct >= 0 && trPct >= 0) return { id: "machine", label: "Sustainable machine", line: "Share price finished up. The Friday cash landed on top of a stack that grew." };
-  if (trPct >= 0) return { id: "covered", label: "Payouts covered the price drop", line: "The share price fell, and the cash collected still left the stack ahead on total return." };
-  return { id: "principal", label: "Paying you back your own principal", line: "The cash collected did not cover the drop in share value. Part of that Friday money was your own principal." };
-}
-function hoseRanked(rows) {
-  var list = (rows || []).filter(function (r) { return r && r.score != null && r.rank != null; });
-  if (list.length) return list.slice().sort(function (a, b) { return a.rank - b.rank || (a.ticker < b.ticker ? -1 : 1); });
-  return buildTierList({ holdings: [], dists: [], tier: { funds: rows || [] } }, DEFAULT_W, "pct");
-}
-function hosePresets(rows) {
-  var ranked = hoseRanked(rows);
-  var leader = null;
-  for (var i = 0; i < ranked.length; i++) if (ranked[i].rank === 1) { leader = ranked[i]; break; }
-  if (!leader) leader = ranked[0] || null;
-  var degenerate = null, degRate = -Infinity;
-  ranked.forEach(function (r) {
-    var avg = hoseAvgWeekly(r), price = Number(r.price);
-    if (!avg || !(avg.count > 0) || !(price > 0)) return;
-    var rate = avg.avg / price;
-    if (!degenerate || rate > degRate + 1e-12 || (Math.abs(rate - degRate) <= 1e-12 && r.ticker < degenerate.ticker)) {
-      degRate = rate;
-      degenerate = r;
-    }
-  });
-  var pool = ranked.filter(function (r) {
-    return typeof r.nav === "number" && isFinite(r.nav) && typeof r.yld === "number" && isFinite(r.yld) && r.nav > -10 && r.yld >= 20 && r.yld <= 50;
-  }).sort(function (a, b) { return b.score - a.score || (a.ticker < b.ticker ? -1 : a.ticker > b.ticker ? 1 : 0); });
-  var balanced = pool.slice(0, 3);
-  var used = {};
-  balanced.forEach(function (r) { used[r.ticker] = true; });
-  if (balanced.length < 3) {
-    var fill = ranked.filter(function (r) { return !used[r.ticker] && typeof r.nav === "number" && r.nav > -15; })
-      .sort(function (a, b) { return a.cv - b.cv || b.score - a.score || (a.ticker < b.ticker ? -1 : 1); });
-    for (var j = 0; j < fill.length && balanced.length < 3; j++) { balanced.push(fill[j]); used[fill[j].ticker] = true; }
-  }
-  if (balanced.length < 3) {
-    for (var k = 0; k < ranked.length && balanced.length < 3; k++) {
-      if (!used[ranked[k].ticker]) { balanced.push(ranked[k]); used[ranked[k].ticker] = true; }
-    }
-  }
-  return { leader: leader ? [leader] : [], balanced: balanced, degenerate: degenerate ? [degenerate] : [], degenerateRate: degenerate ? degRate : null };
-}
-function hoseSleeve(fund, stack, dates) {
-  var dollars = Number(stack);
-  if (!(dollars > 0)) return null;
-  fund = withVerifiedSeries(fund);
-  var avg = hoseAvgWeekly(fund);
-  var ds = (dates && dates.length) ? dates : PAYRANK_DATES;
-  var series = perfSeries(fund, ds);
-  var price = fund ? Number(fund.price) : NaN;
-  if (!fund || !avg || !series || !(price > 0) || !(series.start > 0)) return null;
-  var scale = dollars / 1000;
-  var last = series.points[series.points.length - 1];
-  var cash = last.dollarPayouts * scale;
-  var shareValue = last.dollarPrice * scale;
-  return {
-    ticker: fund.ticker,
-    name: fund.name || fund.ticker,
-    issuer: fund.issuer || "",
-    stack: dollars,
-    price: price,
-    start: series.start,
-    tr: Number(fund.tr),
-    nav: Number(fund.nav),
-    weekly: (dollars / price) * avg.avg,
-    avgPerShare: avg.avg,
-    payoutCount: avg.count,
-    sharesNow: dollars / price,
-    startShares: dollars / series.start,
-    cash: cash,
-    shareValue: shareValue,
-    navDollar: shareValue - dollars,
-    totalDollar: shareValue + cash - dollars,
-    reinvValue: last.dollarReinvTotal * scale,
-    reinvPayouts: last.dollarReinvPayouts * scale,
-    pendingCash: last.pendingCash * scale,
-    addedShares: last.reinvAddedShares * scale,
-    endShares: last.reinvShares * scale
-  };
-}
-function hosePosition(funds, stack, mode, dates) {
-  var list = (funds || []).filter(Boolean);
-  var clean = hoseClampStack(stack);
-  if (!list.length) return null;
-  var splits = hoseSplits(clean, list.length), sleeves = [];
-  for (var i = 0; i < list.length; i++) {
-    var sleeve = hoseSleeve(list[i], splits[i], dates);
-    if (!sleeve) return null;
-    sleeves.push(sleeve);
-  }
-  var sum = function (k) { return sleeves.reduce(function (s, x) { return s + x[k]; }, 0); };
-  var cash = sum("cash"), shareValue = sum("shareValue");
-  var navDollar = shareValue - clean, totalDollar = shareValue + cash - clean;
-  var navPct = navDollar / clean * 100, trPct = totalDollar / clean * 100;
-  var trShow = sleeves.length === 1 && isFinite(sleeves[0].tr) ? sleeves[0].tr : trPct;
-  var navShow = sleeves.length === 1 && isFinite(sleeves[0].nav) ? sleeves[0].nav : navPct;
-  var modeKey = HOSE_MODES[mode] ? mode : "spend";
-  var weekly = sum("weekly");
-  return {
-    funds: sleeves,
-    stack: clean,
-    mode: modeKey,
-    modeLabel: HOSE_MODES[modeKey],
-    weekly: weekly,
-    milestone: fridayMilestone(weekly),
-    cash: cash,
-    shareValue: shareValue,
-    navDollar: navDollar,
-    navPct: navPct,
-    totalDollar: totalDollar,
-    trPct: trPct,
-    trShow: trShow,
-    navShow: navShow,
-    reinvValue: sum("reinvValue"),
-    reinvPayouts: sum("reinvPayouts"),
-    pendingCash: sum("pendingCash"),
-    verdict: hoseVerdict(navShow, trShow)
-  };
-}
-function hoseReceipt(pos, presetLabel) {
-  if (!pos) return "";
-  var lines = ["WEEKLY CASH HOSE", "Making dividends REALLY pay", ""];
-  if (presetLabel) lines.push(presetLabel);
-  pos.funds.forEach(function (f) {
-    lines.push(f.ticker + " · " + f.name + (pos.funds.length > 1 ? " · " + hoseMoney(f.stack) : ""));
-  });
-  lines.push("Starting stack: " + hoseMoney(pos.stack));
-  lines.push("Weekly Friday payout: " + hoseMoney(pos.weekly));
-  lines.push("Friday milestone: " + pos.milestone.label);
-  lines.push("12-week total return: " + hosePct(pos.trShow));
-  lines.push("12-week price change: " + hosePct(pos.navShow));
-  lines.push("Point the hose: " + pos.modeLabel);
-  if (pos.mode === "reinvest") {
-    lines.push("Ending value: " + hoseMoney(pos.reinvValue));
-    lines.push("Payouts folded back in: " + hoseMoney(pos.reinvPayouts));
-    if (pos.pendingCash > 0.005) lines.push("Pending payout cash: " + hoseMoney(pos.pendingCash));
-    if (pos.funds.length === 1) lines.push("Ending shares: " + pos.funds[0].endShares.toFixed(2));
-  } else if (pos.mode === "core") {
-    lines.push("Core pile harvested: " + hoseMoney(pos.cash));
-    lines.push("Hose share value left: " + hoseMoney(pos.shareValue));
-  } else {
-    lines.push("Fun cash pocketed: " + hoseMoney(pos.cash));
-    lines.push("Share value left: " + hoseMoney(pos.shareValue));
-  }
-  lines.push("Cash collected: " + hoseMoney(pos.cash));
-  lines.push("Price change on the starting shares: " + hoseMoney(pos.navDollar));
-  lines.push(pos.verdict.label + ". " + pos.verdict.line);
-  lines.push("");
-  lines.push("Not financial advice.");
-  lines.push(hoseShareUrl());
-  return lines.join("\n");
-}
-var api = { hoseAvgWeekly: hoseAvgWeekly, hoseWindowPayouts: hoseWindowPayouts, hoseSleeve: hoseSleeve, hosePosition: hosePosition, hosePresets: hosePresets, hoseSplits: hoseSplits, hoseClampStack: hoseClampStack, fridayMilestone: fridayMilestone, hoseReceipt: hoseReceipt, hoseVerdict: hoseVerdict, hoseMoney: hoseMoney, hosePct: hosePct, HOSE_MILESTONES: HOSE_MILESTONES, HOSE_STACK_MIN: HOSE_STACK_MIN, HOSE_STACK_MAX: HOSE_STACK_MAX, HOSE_STACK_DEFAULT: HOSE_STACK_DEFAULT, HOSE_URL: HOSE_URL, hoseShareUrl: hoseShareUrl, HOSE_MODES: HOSE_MODES, HOSE_PRESET_LABELS: HOSE_PRESET_LABELS, comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
+var api = { comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
 if (typeof window !== "undefined") window.EtfTracker = api;
 if (typeof document === "undefined" || !document.getElementById) return;
 // ---------- Storage ----------
@@ -1852,7 +1503,7 @@ function parseScreenHash(hash) {
   var h = hash || "";
   if (h.charAt(0) === "#") h = h.slice(1);
   if (!h) return { beat: false, rising: false, meter: false };
-  if (h === "why12w" || h === "hose" || h.indexOf("fund/") === 0 || h.indexOf("style/") === 0) return null;
+  if (h === "why12w" || h.indexOf("fund/") === 0 || h.indexOf("style/") === 0) return null;
   var parts = h.split("+"), out = { beat: false, rising: false, meter: false };
   for (var i = 0; i < parts.length; i++) {
     var key = SCREEN_PARTS[parts[i]];
@@ -2020,7 +1671,6 @@ function renderTiers() {
     return '<div class="wrow"><label for="w_' + m.k + '">' + m.label + '</label><input type="range" id="w_' + m.k + '" data-w="' + m.k + '" min="0" max="100" step="5" value="' + w + '"><span>' + (tot ? Math.round(w / tot * 100) : 0) + "%</span></div>"; }).join("");
   $("tierMode").value = t.mode;
   $("cutoffText").innerHTML = t.mode === "band" ? "<li>Using fixed score bands: S 80+, A 65+, B 50+, C 35+, D below 35.</li>" : "<li>Using rank percentiles of the " + rows.filter(function (r) { return r.score != null; }).length + " ranked funds.</li>";
-  renderHoseTeaser(rows);
 }
 function showTab() { $("tierView").hidden = false; }
 $("tierTable").querySelector("thead").addEventListener("click", function (e) { var b = e.target.closest("button[data-sort]"); if (!b) return; var k = b.getAttribute("data-sort");
@@ -2583,7 +2233,6 @@ function renderStylePage(key) {
     (list.length ? "" : '<p class="muted" id="styleEmpty">No funds are in this style right now.</p>');
   document.title = PERSONAS[key] + " — PayRank";
 }
-function routeHose() { return (location.hash || "") === "#hose"; }
 function applyRoute() {
   if (typeof hideTip === "function") hideTip();
   var tk = routeTicker();
@@ -2591,28 +2240,18 @@ function applyRoute() {
   if (tk) {
     $("tierView").hidden = true;
     $("styleView").hidden = true; $("styleView").innerHTML = "";
-    $("hoseView").hidden = true;
     $("fundView").hidden = false;
     renderStatSheet(tk);
     window.scrollTo(0, 0);
   } else if (sk) {
     $("tierView").hidden = true;
     $("fundView").hidden = true; $("fundView").innerHTML = "";
-    $("hoseView").hidden = true;
     $("styleView").hidden = false;
     renderStylePage(sk);
-    window.scrollTo(0, 0);
-  } else if (routeHose()) {
-    $("tierView").hidden = true;
-    $("fundView").hidden = true; $("fundView").innerHTML = "";
-    $("styleView").hidden = true; $("styleView").innerHTML = "";
-    $("hoseView").hidden = false;
-    renderHose();
     window.scrollTo(0, 0);
   } else {
     $("fundView").hidden = true; $("fundView").innerHTML = "";
     $("styleView").hidden = true; $("styleView").innerHTML = "";
-    $("hoseView").hidden = true;
     document.title = "PayRank — Weekly-Pay ETF Rankings";
     $("tierView").hidden = false;
     var parsed = parseScreenHash(location.hash || "");
@@ -2649,7 +2288,6 @@ function showLeaderboard() {
   }
   $("fundView").hidden = true; $("fundView").innerHTML = "";
   $("styleView").hidden = true; $("styleView").innerHTML = "";
-  $("hoseView").hidden = true;
   document.title = "PayRank — Weekly-Pay ETF Rankings";
   $("tierView").hidden = false;
   renderTiers();
@@ -2657,234 +2295,6 @@ function showLeaderboard() {
 function leaveStatSheet(which) {
   sheetReturnTab = which || "tiers";
   showLeaderboard();
-}
-var hosePreset = "leader", hoseCustom = null, hoseStack = HOSE_STACK_DEFAULT, hoseMode = "spend", hoseSelectReady = false;
-function hoseStatGrid(pairs) {
-  return '<div class="hoseStats">' + pairs.map(function (p) {
-    return "<div><span>" + esc(p[0]) + "</span><b>" + esc(p[1]) + "</b></div>";
-  }).join("") + "</div>";
-}
-function hoseDirty() {
-  var status = $("hoseCopyStatus"), btn = $("hoseCopy");
-  if (status) status.textContent = "";
-  if (btn) btn.removeAttribute("data-copied");
-}
-function hoseActive(rows) {
-  var presets = hosePresets(rows);
-  if (hosePreset === "custom" && hoseCustom) {
-    var one = null;
-    for (var i = 0; i < rows.length; i++) if (rows[i].ticker === hoseCustom) one = rows[i];
-    if (one) return { key: "custom", label: "", funds: [one] };
-  }
-  if (hosePreset === "balanced" && presets.balanced.length) return { key: "balanced", label: HOSE_PRESET_LABELS.balanced, funds: presets.balanced };
-  if (hosePreset === "degenerate" && presets.degenerate.length) return { key: "degenerate", label: HOSE_PRESET_LABELS.degenerate, funds: presets.degenerate };
-  return { key: "leader", label: HOSE_PRESET_LABELS.leader, funds: presets.leader };
-}
-function renderHoseTeaser(rows) {
-  var el = $("hoseTeaser");
-  if (!el) return;
-  var leader = hosePresets(rows || currentTierRows()).leader;
-  var pos = hosePosition(leader, HOSE_STACK_DEFAULT, "spend");
-  if (!pos || !pos.funds.length) { el.textContent = ""; return; }
-  var f = pos.funds[0];
-  el.textContent = hoseMoney(HOSE_STACK_DEFAULT) + " in " + f.ticker + " estimates " + hoseMoney(pos.weekly) + " every Friday — " + pos.milestone.label + ". 12-week total return " + hosePct(pos.trShow) + ". Price change " + hosePct(pos.navShow) + ".";
-}
-function renderHoseMode(pos) {
-  var box = $("hoseModeResult");
-  if (!box) return;
-  var intro, pairs = [];
-  if (pos.mode === "reinvest") {
-    intro = "Reinvest Back In folds each payout into more shares of the same fund at that payment date's closing price. Payouts not yet paid by the end of the window stay as cash.";
-    pairs = [["Ending value", hoseMoney(pos.reinvValue)], ["Payouts folded back in", hoseMoney(pos.reinvPayouts)]];
-    if (pos.pendingCash > 0.005) pairs.push(["Pending payout cash", hoseMoney(pos.pendingCash)]);
-    if (pos.funds.length === 1) {
-      pairs.push(["Starting shares", pos.funds[0].startShares.toFixed(2)]);
-      pairs.push(["Ending shares", pos.funds[0].endShares.toFixed(2)]);
-    }
-  } else if (pos.mode === "core") {
-    intro = "Water the Boring Core keeps the shares in the hose and pipes each weekly payout into a separate pile. PayRank has no VTI price series, so this pile is the cash harvested, not a VTI total return.";
-    pairs = [["Core pile harvested", hoseMoney(pos.cash)], ["Hose share value left", hoseMoney(pos.shareValue)]];
-  } else {
-    intro = "Spend Every Friday pockets each distribution and leaves the shares alone. The fun cash is spent. The share value is what is still in the hose.";
-    pairs = [["Fun cash pocketed", hoseMoney(pos.cash)], ["Share value left", hoseMoney(pos.shareValue)]];
-  }
-  var extra = "";
-  if (pos.mode === "reinvest" && pos.funds.length > 1) {
-    extra = "<p>" + pos.funds.map(function (f) {
-      return esc(f.ticker) + ": ending value " + esc(hoseMoney(f.reinvValue)) + ", ending shares " + f.endShares.toFixed(2);
-    }).join("<br>") + "</p>";
-  }
-  box.innerHTML = "<p>" + esc(intro) + "</p>" + hoseStatGrid(pairs) + extra;
-}
-function renderHoseTruth(pos) {
-  var box = $("hoseTruth");
-  if (!box) return;
-  box.className = "hoseTruth " + pos.verdict.id;
-  box.innerHTML = "<h3>" + esc(pos.verdict.label) + "</h3><p>" + esc(pos.verdict.line) + "</p>" + hoseStatGrid([
-    ["12-week price change", hosePct(pos.navShow) + " · " + hoseMoney(pos.navDollar)],
-    ["Cash collected", hoseMoney(pos.cash)],
-    ["12-week total return", hosePct(pos.trShow) + " · " + hoseMoney(pos.totalDollar)]
-  ]);
-}
-function ensureHoseSelect(rows) {
-  var sel = $("hoseSelect");
-  if (!sel || hoseSelectReady) return;
-  var list = rows.slice().filter(function (r) { return r && r.ticker; }).sort(function (a, b) { return a.ticker < b.ticker ? -1 : 1; });
-  sel.innerHTML = '<option value="">Use a preset</option>' + list.map(function (r) {
-    return '<option value="' + esc(r.ticker) + '">' + esc(r.ticker) + " — " + esc(r.name || "") + "</option>";
-  }).join("");
-  hoseSelectReady = true;
-}
-function renderHose() {
-  if (!$("hoseView")) return;
-  var rows = currentTierRows();
-  ensureHoseSelect(rows);
-  var active = hoseActive(rows);
-  var pos = hosePosition(active.funds, hoseStack, hoseMode);
-  ["leader", "balanced", "degenerate"].forEach(function (k) {
-    var b = document.querySelector('[data-hose-preset="' + k + '"]');
-    if (b) b.setAttribute("aria-pressed", active.key === k ? "true" : "false");
-  });
-  ["spend", "reinvest", "core"].forEach(function (k) {
-    var b = document.querySelector('[data-hose-mode="' + k + '"]');
-    if (b) b.setAttribute("aria-pressed", hoseMode === k ? "true" : "false");
-  });
-  var select = $("hoseSelect");
-  if (select && document.activeElement !== select) select.value = active.key === "custom" && hoseCustom ? hoseCustom : "";
-  var range = $("hoseStack"), num = $("hoseStackNum");
-  if (range && document.activeElement !== range) range.value = String(hoseStack);
-  if (range) range.setAttribute("aria-valuenow", String(hoseStack));
-  if (num && document.activeElement !== num) num.value = String(hoseStack);
-  var read = $("hoseStackRead");
-  if (read) read.textContent = hoseMoney(hoseStack);
-  if (!pos) return;
-  var picked = $("hosePicked");
-  if (picked) {
-    picked.textContent = (active.label ? active.label + " — " : "") + pos.funds.map(function (f) {
-      return f.ticker + " · " + f.name + (pos.funds.length > 1 ? " (" + hoseMoney(f.stack) + ")" : "");
-    }).join(" · ");
-  }
-  if ($("hoseWeekly")) $("hoseWeekly").textContent = hoseMoney(pos.weekly);
-  if ($("hoseMilestone")) $("hoseMilestone").textContent = pos.milestone.label + (pos.milestone.id === "filling" ? ". Not quite coffee yet." : ".");
-  if ($("hoseNext")) $("hoseNext").textContent = pos.milestone.next ? ("Next: " + pos.milestone.next.label + " at " + hoseMoney(pos.milestone.next.min) + " a week.") : "Top of the ladder. Rent relief is already unlocked.";
-  var ladder = $("hoseLadder");
-  if (ladder) {
-    ladder.innerHTML = HOSE_MILESTONES.map(function (m) {
-      var on = pos.weekly + 1e-9 >= m.min, now = pos.milestone.id === m.id;
-      return '<li class="' + (on ? "on" : "") + (now ? " now" : "") + '"><b>' + esc(m.label) + "</b><span>" + esc(hoseMoney(m.min)) + "+</span></li>";
-    }).join("");
-  }
-  var note = $("hoseWindowNote"), meta = PAYRANK_META || {};
-  if (note) note.textContent = "Estimated Friday payout uses the latest price times the trailing 12-week average weekly payout. The three modes replay " + (meta.windowLabel || "the verified window") + ", bought at the first close. Taxes and fees are not included.";
-  renderHoseMode(pos);
-  renderHoseTruth(pos);
-  if ($("hoseReceipt")) $("hoseReceipt").textContent = hoseReceipt(pos, active.label);
-  document.title = "Weekly Cash Hose — PayRank";
-}
-function copyHoseReceipt() {
-  var text = ($("hoseReceipt") && $("hoseReceipt").textContent) || "";
-  var status = $("hoseCopyStatus"), btn = $("hoseCopy");
-  if (status) status.textContent = "Copying…";
-  var mark = function (ok) {
-    if (btn) btn.setAttribute("data-copied", ok ? "yes" : "no");
-    if (status) status.textContent = ok ? "Copied. Paste it into the debate." : "Receipt is selected. Copy it from the card.";
-  };
-  var fallback = function () {
-    var pre = $("hoseReceipt");
-    if (pre && window.getSelection && document.createRange) {
-      var range = document.createRange();
-      range.selectNodeContents(pre);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.left = "-9999px";
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-    document.body.removeChild(ta);
-    mark(!!ok);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { navigator.clipboard.writeText(text).then(function () { mark(true); }, fallback); }
-    catch (err) { fallback(); }
-  } else fallback();
-}
-function hoseSearchRender() {
-  var input = $("hoseSearch"), box = $("hoseHits");
-  if (!input || !box) return;
-  var q = input.value.trim();
-  if (!q) { box.hidden = true; box.innerHTML = ""; return; }
-  var hits = currentTierRows().filter(function (r) { return fundMatchesQuery(r, q); }).slice(0, 8);
-  if (!hits.length) { box.hidden = false; box.innerHTML = '<p class="muted">No fund matches.</p>'; return; }
-  box.hidden = false;
-  box.innerHTML = hits.map(function (r) {
-    return '<button type="button" data-hose-ticker="' + esc(r.ticker) + '"><b>' + esc(r.ticker) + "</b>" + esc(r.name || "") + (r.issuer ? " · " + esc(r.issuer) : "") + "</button>";
-  }).join("");
-}
-var openHoseBtn = $("openHose");
-if (openHoseBtn) openHoseBtn.addEventListener("click", function () {
-  if ((location.hash || "") === "#hose") applyRoute();
-  else location.hash = "#hose";
-});
-var hoseRoot = $("hoseView");
-if (hoseRoot) hoseRoot.addEventListener("click", function (e) {
-  if (e.target.closest("#hoseBack")) { showLeaderboard(); return; }
-  var preset = e.target.closest("[data-hose-preset]");
-  if (preset) { hosePreset = preset.getAttribute("data-hose-preset"); hoseCustom = null; hoseDirty(); renderHose(); return; }
-  var modeBtn = e.target.closest("[data-hose-mode]");
-  if (modeBtn) { hoseMode = modeBtn.getAttribute("data-hose-mode") || "spend"; hoseDirty(); renderHose(); return; }
-  var hit = e.target.closest("[data-hose-ticker]");
-  if (hit) {
-    hosePreset = "custom";
-    hoseCustom = hit.getAttribute("data-hose-ticker");
-    if ($("hoseSearch")) $("hoseSearch").value = "";
-    if ($("hoseHits")) { $("hoseHits").hidden = true; $("hoseHits").innerHTML = ""; }
-    hoseDirty();
-    renderHose();
-    return;
-  }
-  if (e.target.closest("#hoseCopy")) copyHoseReceipt();
-});
-if ($("hoseSearch")) {
-  $("hoseSearch").addEventListener("input", hoseSearchRender);
-  $("hoseSearch").addEventListener("keydown", function (e) {
-    if (e.key !== "Enter") return;
-    var btn = $("hoseHits") && $("hoseHits").querySelector("[data-hose-ticker]");
-    if (!btn) return;
-    e.preventDefault();
-    btn.click();
-  });
-}
-if ($("hoseSelect")) $("hoseSelect").addEventListener("change", function () {
-  if (!this.value) { hosePreset = "leader"; hoseCustom = null; }
-  else { hosePreset = "custom"; hoseCustom = this.value; }
-  hoseDirty();
-  renderHose();
-});
-if ($("hoseStack")) $("hoseStack").addEventListener("input", function () {
-  hoseStack = hoseClampStack(this.value);
-  hoseDirty();
-  renderHose();
-});
-if ($("hoseStackNum")) {
-  $("hoseStackNum").addEventListener("input", function () {
-    var n = Number(this.value);
-    if (!isFinite(n) || n < HOSE_STACK_MIN || n > HOSE_STACK_MAX) return;
-    hoseStack = Math.round(n);
-    hoseDirty();
-    renderHose();
-  });
-  $("hoseStackNum").addEventListener("change", function () {
-    hoseStack = hoseClampStack(this.value);
-    hoseDirty();
-    renderHose();
-  });
 }
 window.addEventListener("hashchange", applyRoute);
 $("fundView").addEventListener("click", function (e) {

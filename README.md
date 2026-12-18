@@ -6,10 +6,6 @@
 
 **PayRank is active.** Every Friday after the U.S. market close, a GitHub Actions workflow refreshes the data, so the rankings track the latest trailing 12 weeks. GitHub Pages serves `index.html` from the repository root at [https://maxhopium.github.io/payrank/](https://maxhopium.github.io/payrank/). The current window covers closing prices for September 24 – December 17, 2026 (60 trading days).
 
-## Weekly Cash Hose
-
-The **Weekly Cash Hose** simulator turns a starting stack into the real Friday payout it would have produced from verified 12-week data. Pick a starting amount and a preset — **Top S-Tier Leader**, **Balanced 3-Fund Hose**, or **Max Payout Degenerate** — or build your own mix of funds. The hose shows the weekly Friday payout, the next Friday milestone, and a plain-language readout of what the stack paid. Then choose what happens to each payout: **Spend Every Friday**, **Reinvest Back In**, or **Water the Boring Core (VTI)**, which moves the harvested cash into VTI. **Copy My Weekly Hose** copies a text receipt of the setup that ends with the site URL and "Not financial advice."
-
 ## What's on the site
 
 The rankings currently include **151 verified weekly-pay ETFs**. `scripts/refresh-data.mjs` discovers candidates from the StockAnalysis weekly dividend ETF list (158 listed). A fund is included when StockAnalysis lists its payout frequency as weekly and it has 10 to 14 distributions with ex-dividend dates in the trailing 12-week window (after the window-start close through the window end), with a median gap of 4 to 10 days between those dates. Twice-weekly funds and funds that are too new — fewer than 10 distributions in the window, or a first trade after the window start — are left out. The current list excludes 7 funds. Every exclusion, with the reason, is logged in `data-sources.json`.
