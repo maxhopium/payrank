@@ -535,5 +535,19 @@ eq("edge meter strong setups are 65 or higher", meterRows.filter(r => r.score >=
 eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === stripSrc.ticker ? 1 : 0, 1);
 eq("edge meter markup and disclaimer", /id="meterBtn"/.test(htmlSrc) && /edge-meter/.test(htmlSrc) && /Structural setup only — not a prediction or financial advice/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
 
+// ---- PayRank Closure Risk: fund size and trading volume ----
+const crPos = v => typeof v === "number" && Number.isFinite(v) && v > 0;
+const crAumOk = vf.filter(f => crPos(f.aum)).length, crAdvOk = vf.filter(f => crPos(f.avgDailyDollarVol)).length;
+eq("closure risk: Assets Under Management coverage >= 90% finite positive (" + crAumOk + "/" + vf.length + ")", vf.length > 0 && crAumOk >= vf.length * 0.9 ? 1 : 0, 1);
+eq("closure risk: Average Daily Volume coverage >= 90% finite positive (" + crAdvOk + "/" + vf.length + ")", vf.length > 0 && crAdvOk >= vf.length * 0.9 ? 1 : 0, 1);
+const crRule = f => (f.aum !== null && f.aum < 15_000_000) || (f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 150_000);
+const crBad = vf.filter(f => typeof f.closureRisk !== "boolean" || f.closureRisk !== crRule(f)).map(f => f.ticker);
+const crFlagged = vf.filter(f => f.closureRisk === true).length;
+eq("closure risk flag matches the $15 million / $150,000 rule for every fund (" + crFlagged + " flagged)", crBad.length === 0 ? 1 : 0, 1);
+if (crBad.length) console.log("  mismatched:", crBad.join(", "));
+eq("closure risk: tier rows carry aum, average daily volume, and the flag", vlist.length > 0 && vlist.filter(r => r.source === "verified").every(r => "aum" in r && "avgDailyDollarVol" in r && typeof r.closureRisk === "boolean") ? 1 : 0, 1);
+eq("closure risk markup: badge, tooltip hook, stat sheet facts, and rule note are in the page", /class="riskTag"/.test(htmlSrc) && />Closure Risk<\/span>/.test(htmlSrc) && /\.riskTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /id="ssRiskCallout"/.test(htmlSrc) && /Assets Under Management/.test(htmlSrc) && /Average Daily Volume \(Last 20 Trading Days\)/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
+eq("closure risk tag uses squared 2px corners and amber styling", /\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.riskTag\{[^}]*#f0c14b/.test(htmlSrc) ? 1 : 0, 1);
+
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

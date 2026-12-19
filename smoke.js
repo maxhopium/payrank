@@ -322,6 +322,40 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const mobileStyle = JSON.parse(await ev("(() => { const ticks = [...document.querySelectorAll('#styleTable .pcTick')].map(e => e.textContent.trim()); return JSON.stringify({ ok: location.hash === '#style/hidden' && ticks.join(',') === " + JSON.stringify(UNI.hiddenTicks.join(",")) + " && (" + UNI.hiddenCount + " > 0 || !!document.getElementById('styleEmpty')) && !!document.getElementById('styleGuide') && document.documentElement.scrollWidth <= window.innerWidth, ticks: ticks.join(','), scroll: document.documentElement.scrollWidth, inner: window.innerWidth }); })()"));
   check("390px #style/hidden fits with " + (UNI.hiddenCount ? UNI.hiddenTicks.join(", ") : "the empty Hidden OP state") + " and zero overflow", mobileStyle.ok, JSON.stringify(mobileStyle));
 
+  // ---------- Closure Risk badge, fund size and trading volume ----------
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await ev("location.hash = ''"); await send("Page.navigate", { url }); await sleep(900);
+  const crData = JSON.parse(await ev("(() => { const vf = window.EtfTracker.verifiedFunds(); const pos = v => typeof v === 'number' && isFinite(v) && v > 0; const rule = f => (f.aum !== null && f.aum < 15000000) || (f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 150000); return JSON.stringify({ n: vf.length, aum: vf.filter(f => pos(f.aum)).length, adv: vf.filter(f => pos(f.avgDailyDollarVol)).length, flagged: vf.filter(f => f.closureRisk === true).map(f => f.ticker), mismatch: vf.filter(f => f.closureRisk !== rule(f)).map(f => f.ticker) }); })()"));
+  check("closure risk: Assets Under Management coverage >= 90% (" + crData.aum + "/" + crData.n + ")", crData.n > 0 && crData.aum >= crData.n * 0.9);
+  check("closure risk: Average Daily Volume coverage >= 90% (" + crData.adv + "/" + crData.n + ")", crData.n > 0 && crData.adv >= crData.n * 0.9);
+  check("closure risk flag matches the $15 million / $150,000 rule for every fund (" + crData.flagged.length + " flagged)", crData.mismatch.length === 0 && crData.flagged.length > 0, crData.mismatch.join(","));
+  const crTable = JSON.parse(await ev("(() => { const flagged = " + JSON.stringify(crData.flagged) + "; const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; let good = 0, bad = [], style = null; rows.forEach(r => { const t = r.querySelector('.pcTick').textContent.trim(); const tag = r.querySelector('.riskTag'); const want = flagged.includes(t); if (!!tag === want && (!tag || tag.textContent.trim() === 'Closure Risk')) good++; else bad.push(t); if (tag && !style) { const cs = getComputedStyle(tag); style = { radius: cs.borderTopLeftRadius, color: cs.color, font: cs.fontFamily, tip: (tag.getAttribute('data-ptip') || '').slice(0, 400) }; } }); return JSON.stringify({ rows: rows.length, good, bad: bad.slice(0, 8), style, overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("closure risk: table renders the Closure Risk badge on exactly the flagged funds", crTable.rows === crData.n && crTable.good === crTable.rows && !crTable.overflow, JSON.stringify({ rows: crTable.rows, good: crTable.good, bad: crTable.bad, overflow: crTable.overflow }));
+  check("closure risk: badge is amber, square-cornered, monospace, with a hover tooltip", !!crTable.style && crTable.style.radius === "2px" && crTable.style.color === "rgb(240, 193, 75)" && /mono|Menlo|Consolas|monospace/i.test(crTable.style.font) && /^Closure Risk: assets under management \$/.test(crTable.style.tip), JSON.stringify(crTable.style));
+  const crFlag = crData.flagged[0];
+  const [crX, crY] = await center('#tierTable tr[data-pc] .riskTag');
+  await mouse("mouseMoved", 5, 5); await sleep(80);
+  await mouse("mouseMoved", crX, crY); await sleep(800);
+  const crTip = JSON.parse(await ev(TIP));
+  check("closure risk: hovering the badge shows its tooltip", crTip.shown && /^Closure Risk:/.test(crTip.text) && crTip.inside, JSON.stringify(crTip).slice(0, 300));
+  await mouse("mouseMoved", 5, 5); await sleep(100);
+  await ev("location.hash = '#fund/' + " + JSON.stringify(crFlag)); await sleep(400);
+  const crSheet = JSON.parse(await ev("(() => { const fv = document.getElementById('fundView'); const facts = document.getElementById('ssFundFacts'); const txt = facts ? facts.innerText : ''; const call = document.getElementById('ssRiskCallout'); return JSON.stringify({ ticker: document.getElementById('ssTicker').textContent.trim(), facts: !!facts, aum: /assets under management/i.test(txt), adv: /average daily volume/i.test(txt), values: facts ? [...facts.querySelectorAll('#ssAum b, #ssAdv b')].map(b => b.textContent.trim()) : [], badge: !!fv.querySelector('.ssMeta .riskTag'), callout: call ? call.innerText.replace(/\\s+/g, ' ').trim() : '', overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
+  check("closure risk: flagged fund " + crFlag + " stat sheet shows Assets Under Management, Average Daily Volume, the badge, and the warning note", crSheet.ticker === crFlag && crSheet.facts && crSheet.aum && crSheet.adv && crSheet.values.length === 2 && crSheet.values.every(v => /^\$[\d.,]+[KMB]?(\/day)?$/.test(v)) && crSheet.badge && /^closure risk\s*flagged for /i.test(crSheet.callout) && !crSheet.overflow, JSON.stringify(crSheet));
+  const crClean = await ev("(() => { const vf = window.EtfTracker.verifiedFunds(); const f = vf.find(x => x.closureRisk === false); return f ? f.ticker : null; })()");
+  await ev("location.hash = '#fund/' + " + JSON.stringify(crClean)); await sleep(400);
+  const crCleanSheet = JSON.parse(await ev("(() => { const facts = document.getElementById('ssFundFacts'); const txt = facts ? facts.innerText : ''; return JSON.stringify({ facts: !!facts, aum: /assets under management/i.test(txt), adv: /average daily volume/i.test(txt), callout: !!document.getElementById('ssRiskCallout'), badge: !!document.querySelector('#fundView .riskTag') }); })()"));
+  check("closure risk: unflagged fund " + crClean + " stat sheet shows fund size and volume without the warning note", crCleanSheet.facts && crCleanSheet.aum && crCleanSheet.adv && !crCleanSheet.callout && !crCleanSheet.badge, JSON.stringify(crCleanSheet));
+  check("closure risk: rule note explains the tag", await ev("(() => { const n = document.getElementById('closureRiskNote'); return !!n && /under \\$15 million/.test(n.textContent) && /under \\$150,000 per day/.test(n.textContent); })()"));
+  await ev("location.hash = ''"); await sleep(200);
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await ev("location.hash = '#fund/' + " + JSON.stringify(crFlag)); await sleep(400);
+  check("390px closure risk stat sheet: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth && !!document.getElementById('ssRiskCallout')"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
+  await ev("location.hash = ''"); await sleep(300);
+  check("390px closure risk table: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(200);
+
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
   for (const r of results) console.log(r);

@@ -207,10 +207,10 @@ async function fetchPrices(ticker) {
   const r = JSON.parse(res.text)?.chart?.result?.[0];
   if (!r) throw new Error("Yahoo returned no chart data");
   const ts = r.timestamp || [], q = r.indicators?.quote?.[0] || {};
-  const closes = new Map();
-  ts.forEach((t, i) => { const c = q.close?.[i]; if (c != null && isFinite(c)) closes.set(nyDate(t), c); });
+  const closes = new Map(), volumes = new Map();
+  ts.forEach((t, i) => { const c = q.close?.[i]; if (c != null && isFinite(c)) closes.set(nyDate(t), c); const v = q.volume?.[i]; if (v != null && isFinite(v) && v >= 0) volumes.set(nyDate(t), v); });
   const splits = Object.values(r.events?.splits || {}).map((s) => ({ date: nyDate(s.date), ratio: s.numerator / s.denominator }));
-  return { url, at: res.at.toISOString(), closes, meta: r.meta || {}, splits };
+  return { url, at: res.at.toISOString(), closes, volumes, meta: r.meta || {}, splits };
 }
 
 
@@ -225,13 +225,17 @@ async function fetchSaPrices(ticker) {
       const infoNode = nodes.find((n) => n && typeof n === "object" && n.info && typeof n.info === "object");
       const data = dataNode ? dataNode.data : findKey(nodes, "data");
       const info = infoNode ? infoNode.info : (findKey(nodes, "info") || {});
-      const closes = new Map();
+      const closes = new Map(), volumes = new Map();
       if (data && Array.isArray(data.cols) && Array.isArray(data.v)) {
-        const ti = data.cols.indexOf("t"), ci = data.cols.indexOf("c");
-        (data.v[ti] || []).forEach((d, i) => { const c = Number(data.v[ci][i]); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(c) && c > 0) closes.set(d, c); });
+        const ti = data.cols.indexOf("t"), ci = data.cols.indexOf("c"), vi = data.cols.indexOf("v");
+        (data.v[ti] || []).forEach((d, i) => {
+          const c = Number(data.v[ci][i]); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(c) && c > 0) closes.set(d, c);
+          const vol = vi >= 0 && data.v[vi] ? Number(data.v[vi][i]) : NaN;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(vol) && vol >= 0) volumes.set(d, vol);
+        });
       }
       const q = info.quote || {};
-      if (closes.size || q.p > 0) return { url, at: res.at.toISOString(), closes, quote: q };
+      if (closes.size || q.p > 0) return { url, at: res.at.toISOString(), closes, volumes, quote: q };
       lastErr = new Error("empty StockAnalysis history");
     } catch (e) { lastErr = e; }
   }
@@ -444,6 +448,49 @@ async function loadUnderlyingSeries(ticker, windowDates) {
   const aligned = alignCloses(sa.closes, windowDates);
   if (!aligned) throw new Error(ticker + " underlying prices incomplete (" + (yahooErr && yahooErr.message) + ")");
   return aligned;
+}
+
+// ---------- Fund size and liquidity (closure risk) ----------
+// Closure Risk rule (single boolean, documented on the page):
+//   closureRisk = (aum !== null && aum < 15,000,000) OR (avgDailyDollarVol !== null && avgDailyDollarVol < 150,000)
+const CLOSURE_AUM_MIN = 15_000_000;
+const CLOSURE_DOLLAR_VOL_MIN = 150_000;
+const DOLLAR_VOL_DAYS = 20;
+const DOLLAR_VOL_MIN_DAYS = 10;
+function closureRiskOf(aum, avgDailyDollarVol) {
+  return (aum != null && aum < CLOSURE_AUM_MIN) || (avgDailyDollarVol != null && avgDailyDollarVol < CLOSURE_DOLLAR_VOL_MIN);
+}
+// "$1.02B", "$958.64K", "$17.88B" -> USD number; anything unparseable -> null (never guessed).
+function parseMoneyText(v) {
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : null;
+  const m = String(v == null ? "" : v).trim().match(/^\$?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*([KMBT])?$/i);
+  if (!m) return null;
+  const mult = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[(m[2] || "").toUpperCase()] || 1;
+  const n = Number(m[1].replace(/,/g, "")) * mult;
+  return isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+async function fetchAum(ticker) {
+  const url = "https://stockanalysis.com/etf/" + ticker.toLowerCase() + "/__data.json";
+  const res = await get(url, { json: true });
+  const nodes = decodeSvelteData(res.text);
+  let raw;
+  for (const n of nodes) if (n && typeof n === "object" && !Array.isArray(n) && Object.prototype.hasOwnProperty.call(n, "aum")) { raw = n.aum; break; }
+  if (raw === undefined) raw = findKey(nodes, "aum");
+  return { url, at: res.at.toISOString(), raw: raw == null ? null : String(raw), aum: parseMoneyText(raw) };
+}
+// Average daily dollar volume: mean of (daily close x daily share volume) over the last 20 trading days ending on endDate.
+// Yahoo Finance daily bars first; StockAnalysis daily history fills days Yahoo is missing.
+function avgDollarVolumeOf(f, volDays) {
+  const yc = f.px ? f.px.closes : new Map(), yv = f.px && f.px.volumes ? f.px.volumes : new Map();
+  const sc = f.sa ? f.sa.closes : new Map(), sv = f.sa && f.sa.volumes ? f.sa.volumes : new Map();
+  const vals = []; let yahooDays = 0, saDays = 0;
+  for (const d of volDays) {
+    let c = yc.get(d), v = yv.get(d), fromSa = false;
+    if (!(c > 0 && v >= 0)) { c = sc.get(d); v = sv.get(d); fromSa = true; }
+    if (c > 0 && v != null && isFinite(v) && v >= 0) { vals.push(c * v); if (fromSa) saDays++; else yahooDays++; }
+  }
+  if (vals.length < DOLLAR_VOL_MIN_DAYS) return { value: null, days: vals.length, source: null };
+  return { value: Math.round(mean(vals)), days: vals.length, source: saDays ? (yahooDays ? "Yahoo Finance daily prices and volume, gaps filled from StockAnalysis" : "StockAnalysis daily prices and volume") : "Yahoo Finance daily prices and volume" };
 }
 
 // ---------- Metrics ----------
@@ -669,6 +716,51 @@ async function main() {
     if (!underlyingProfiles[ticker]) underlyingProfiles[ticker] = { summary };
     else underlyingProfiles[ticker].summary = summary;
   }
+  // Fund size (AUM) and liquidity (average daily dollar volume), then the Closure Risk flag.
+  const fetchedByTicker = new Map(fetched.map((f) => [f.ticker, f]));
+  console.log("Fetching assets under management for " + included.length + " funds.");
+  const aumByTicker = new Map();
+  const loadAum = async (t) => { const a = await fetchAum(t); if (a.aum != null) aumByTicker.set(t, a); else if (!aumByTicker.has(t)) aumByTicker.set(t, a); };
+  await pool(included.map((f) => f.ticker), CONCURRENCY, async (t) => { try { await loadAum(t); } catch (e) { /* retried below */ } });
+  for (let pass = 1; pass <= 2; pass++) {
+    const missing = included.map((f) => f.ticker).filter((t) => !(aumByTicker.get(t) && aumByTicker.get(t).aum != null));
+    if (!missing.length) break;
+    console.log("AUM retry pass " + pass + " for " + missing.length + " fund(s): " + missing.join(", "));
+    await sleep(2500 * pass);
+    await pool(missing, 2, async (t) => { try { await loadAum(t); } catch (e) { /* stays missing */ } });
+  }
+  const volDaysAll = tradingDays.filter((d) => d <= endDate);
+  // If today's session is still open, today's partial volume is left out of the average.
+  const volDays = (priceKind === "intraday" ? volDaysAll.filter((d) => d !== endDate) : volDaysAll).slice(-DOLLAR_VOL_DAYS);
+  for (const f of included) {
+    const src = fetchedByTicker.get(f.ticker) || {};
+    let dv = avgDollarVolumeOf(src, volDays);
+    if (dv.value == null && !src.sa) {
+      try { src.sa = await fetchSaPrices(f.ticker); dv = avgDollarVolumeOf(src, volDays); } catch (e) { /* volume stays null */ }
+    }
+    const a = aumByTicker.get(f.ticker);
+    const prev = prevFunds.get(f.ticker);
+    let aum = a && a.aum != null ? a.aum : null, aumCarried = false;
+    if (aum == null && prev && typeof prev.aum === "number" && prev.aum > 0) { aum = prev.aum; aumCarried = true; }
+    let adv = dv.value, advCarried = false;
+    if (adv == null && prev && typeof prev.avgDailyDollarVol === "number" && prev.avgDailyDollarVol > 0) { adv = prev.avgDailyDollarVol; advCarried = true; }
+    f.aum = aum;
+    f.avgDailyDollarVol = adv;
+    f.closureRisk = closureRiskOf(aum, adv);
+    f.liquidity = {
+      aumSource: aumCarried ? "Previous weekly snapshot (StockAnalysis overview unavailable this week)" : aum != null ? "StockAnalysis ETF overview (Assets)" : null,
+      aumText: a && a.aum != null ? a.raw : aumCarried && prev.liquidity ? prev.liquidity.aumText || null : null,
+      aumUrl: aum != null && !aumCarried ? (a ? a.url : null) : null,
+      dollarVolumeDays: advCarried ? (prev.liquidity ? prev.liquidity.dollarVolumeDays || null : null) : dv.days,
+      dollarVolumeWindow: volDays.length ? { start: volDays[0], end: volDays[volDays.length - 1] } : null,
+      dollarVolumeSource: advCarried ? "Previous weekly snapshot" : dv.source,
+    };
+  }
+  const aumCount = included.filter((f) => f.aum != null).length, advCount = included.filter((f) => f.avgDailyDollarVol != null).length;
+  const riskCount = included.filter((f) => f.closureRisk).length;
+  console.log("AUM: " + aumCount + " of " + included.length + "; average daily dollar volume: " + advCount + " of " + included.length + " (last " + volDays.length + " trading days " + (volDays[0] || "") + " to " + (volDays[volDays.length - 1] || "") + "); Closure Risk flagged: " + riskCount + ".");
+  if (aumCount < included.length * 0.9) throw new Error("AUM coverage " + aumCount + " of " + included.length + " is below 90%; refusing to overwrite data.");
+
   const profileHits = uniqU.filter((t) => underlyingProfiles[t] && (underlyingProfiles[t].summary || underlyingProfiles[t].name)).length;
   console.log("Profiles: " + Object.keys(underlyingProfiles).length + " (" + profileHits + " of " + uniqU.length + " underlyings).");
 
@@ -693,6 +785,9 @@ async function main() {
       payout_cv_pct_last_12: "sample standard deviation / mean of the last 12 weekly distributions; Payout Stability = max(0, 100 - CV%)",
       annualized_yield_est_pct: "average of last 4 weekly distributions x 52 / price on " + endDate,
       trend: "average of latest 4 weekly distributions vs average of the 4 before: up if > +5%, down if < -5%, else flat",
+      aum: "Assets under management in U.S. dollars, from the Assets figure on the StockAnalysis ETF overview page at refresh time; null if unavailable",
+      avg_daily_dollar_vol: "average of (daily closing price x daily share volume) over the last 20 trading days ending on the window end date, from Yahoo Finance daily bars (StockAnalysis daily history fills gaps); null if fewer than 10 days are available",
+      closure_risk: "true when assets under management are below $15,000,000 or average daily dollar volume is below $150,000; a missing value never flags a fund by itself",
     },
     counts: { discovered: disc.list.length, included: included.length, excluded: Object.keys(excluded).length },
     dates: windowDates,
@@ -714,9 +809,9 @@ async function main() {
     windowStartLong: longDate(startDate), windowEndLong: longDate(endDate),
     windowStartShort: shortDate(startDate), windowEndShort: shortDate(endDate),
     windowStartNextLong: longDate(startNext, false),
-    dataVersion: endDate + "-v22-" + included.length,
+    dataVersion: endDate + "-v23-" + included.length,
   };
-  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices }));
+  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices, aum: f.aum, avgDailyDollarVol: f.avgDailyDollarVol, closureRisk: f.closureRisk }));
   const block = S + "\nfunction payrankMeta() { return " + JSON.stringify(meta) + "; }\nfunction payrankDates() { return " + JSON.stringify(windowDates) + "; }\nfunction payrankUnderlying() { return " + JSON.stringify(underlyingPrices) + "; }\nfunction payrankUnderlyingDivs() { return " + JSON.stringify(underlyingDividends) + "; }\nfunction payrankProfiles() { return " + JSON.stringify(underlyingProfiles) + "; }\nfunction verifiedFunds() { return [\n" + rows.join(",\n") + "\n].map(function (f) { return Object.assign({}, f); }); }\n" + E;
   html = html.slice(0, html.indexOf(S)) + block + html.slice(html.indexOf(E) + E.length);
   html = html.replace(/(id="windowPill">)[^<]*(<)/, (m0, a, b) => a + windowLabel + b);
