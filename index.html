@@ -1055,6 +1055,32 @@ html.nhLock,html.nhLock body{overflow:hidden}
 @media(min-width:961px){#tierTable thead th{top:var(--searchDockH,50px)}}
 @media(max-width:699px){.searchDock{margin:-8px -8px 8px;padding:6px 8px;min-height:48px}.searchDockLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
 @media(max-width:699px){#tierView>.card{padding-top:8px}}
+
+/* Stat Sheet sticky top bar with instant-jump ticker search */
+#fundView .ssTop{position:sticky;top:0;z-index:30;flex-wrap:nowrap;gap:8px;margin:0 -14px 12px;padding:6px 14px;background:rgba(6,8,15,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+:root[data-theme="light"] #fundView .ssTop{background:rgba(245,244,240,.97);border-bottom-color:#94a3b8}
+#fundView .ssTop .ssBack{flex:none;white-space:nowrap}
+.ssJump{position:relative;flex:1 1 auto;min-width:0;max-width:380px;margin-left:auto}
+.ssJumpField{position:relative;display:flex;align-items:center}
+#fundView .ssJumpField input#ssJumpInput{width:100%;min-width:0!important;min-height:36px;padding:5px 36px 5px 10px;font-size:.84rem}
+#ssJumpInput::-webkit-search-cancel-button,#ssJumpInput::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.ssJumpClear{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;clip-path:none!important}
+.ssJumpClear[hidden]{display:none}
+.ssJumpClear:hover{color:var(--accent);border-color:var(--line2)}
+:root[data-theme="light"] .ssJumpClear{color:#0f172a}
+:root[data-theme="light"] .ssJumpClear:hover{color:#1d4ed8}
+.ssJumpList{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:31;margin:0;padding:4px;list-style:none;background:#0a0e1a;border:1px solid var(--line2);box-shadow:0 10px 28px rgba(0,0,0,.55)!important;max-height:min(60vh,420px);overflow-y:auto;overflow-x:hidden}
+.ssJumpList[hidden]{display:none}
+.ssJumpList li{display:flex;align-items:center;gap:8px;padding:7px 8px;cursor:pointer;color:var(--ink);min-width:0;border:1px solid transparent}
+.ssJumpList li[aria-selected="true"],.ssJumpList li:hover{background:rgba(56,189,248,.12);border-color:var(--line2)}
+.ssJumpList .tier{flex:none;min-width:22px;text-align:center}
+.ssJumpList .ssJumpTk{flex:none;font-weight:800;font-family:var(--mono);color:var(--ink);letter-spacing:.04em}
+.ssJumpList .ssJumpNm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.78rem}
+.ssJumpList .ssJumpNone{cursor:default;color:var(--muted)}
+:root[data-theme="light"] .ssJumpList{background:#fffefb;border-color:#94a3b8;box-shadow:0 10px 28px rgba(15,23,42,.18)!important}
+:root[data-theme="light"] .ssJumpList li[aria-selected="true"],:root[data-theme="light"] .ssJumpList li:hover{background:#e0e7ff;border-color:#94a3b8}
+@media(max-width:699px){#fundView .ssTop{margin:0 -8px 10px;padding:6px 8px;gap:6px}#fundView .ssTop .ssBack{padding:6px 8px;font-size:.78rem}.ssJump{max-width:none}#fundView .ssJumpField input#ssJumpInput{font-size:.8rem;padding-left:8px}}
+@media(max-width:359px){#fundView .ssTop .ssBack{font-size:0;padding:6px 10px}#fundView .ssTop .ssBack::after{content:"← Back";font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -2790,7 +2816,7 @@ function aboutCompany(fund) {
 function renderStatSheet(ticker) {
   var box = $("fundView"), r = findSheetRow(ticker);
   if (!r) {
-    box.innerHTML = '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button></div><div class="ssSection"><p class="ssEmpty">No fund named ' + esc(ticker) + " is on the leaderboard or in Your Roster.</p></div>";
+    box.innerHTML = '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Jump to ticker…" aria-label="Jump to ticker" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div><div class="ssSection"><p class="ssEmpty">No fund named ' + esc(ticker) + " is on the leaderboard or in Your Roster.</p></div>";
     return;
   }
   var t = state.tier, v = verifiedInfo(ticker);
@@ -2866,7 +2892,7 @@ function renderStatSheet(ticker) {
       pvp = '<p class="ssEmpty">No verified price history for ' + esc(ticker) + ".</p>";
   }
   box.innerHTML =
-    '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button></div>' +
+    '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Jump to ticker…" aria-label="Jump to ticker" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div>' +
     '<section class="ssHero" aria-labelledby="ssTicker"><div class="ssHeroGrid"><div class="ssId"><div class="ssRank" aria-label="Rank ' + (r.rank || "unranked") + '">' + (r.rank ? "#" + r.rank : "—") + '</div><div>' +
     '<div class="ssTk" id="ssTicker">' + esc(ticker) + '</div><div class="ssName">' + nameLine + "</div>" +
     '<div class="ssMeta"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '" aria-label="Tier ' + r.tier + '">' + r.tier + "</span>" + personaBadge(r) + characterBadge(r) + "</div>" +
@@ -3156,6 +3182,100 @@ load();
 })();
 save();
 render(); applyRoute();
+/* Stat Sheet instant-jump ticker search: live autocomplete + jump */
+(function () {
+  var fv = document.getElementById("fundView");
+  if (!fv) return;
+  var matches = [], active = -1;
+  function inp() { return document.getElementById("ssJumpInput"); }
+  function list() { return document.getElementById("ssJumpList"); }
+  function clr() { return document.getElementById("ssJumpClear"); }
+  function isOpen() { var l = list(); return !!l && !l.hidden; }
+  function closeList() { var l = list(), i = inp(); if (l) l.hidden = true; if (i) { i.setAttribute("aria-expanded", "false"); i.removeAttribute("aria-activedescendant"); } active = -1; }
+  function reset() { var i = inp(), c = clr(); if (i) i.value = ""; if (c) c.hidden = true; closeList(); }
+  function findMatches(q) {
+    q = String(q || "").trim().toLowerCase();
+    if (!q) return [];
+    var rows = currentTierRows().filter(function (r) { return fundMatchesQuery(r, q); });
+    function rank(r) {
+      var t = String(r.ticker || "").toLowerCase();
+      if (t === q) return 0;
+      if (t.indexOf(q) === 0) return 1;
+      if (t.indexOf(q) >= 0) return 2;
+      return 3;
+    }
+    rows.sort(function (a, b) { return rank(a) - rank(b) || ((a.rank || 9999) - (b.rank || 9999)); });
+    return rows.slice(0, 8);
+  }
+  function render() {
+    var i = inp(), l = list(), c = clr();
+    if (!i || !l) return;
+    if (c) c.hidden = !i.value;
+    matches = findMatches(i.value);
+    if (!i.value.trim()) { closeList(); l.innerHTML = ""; return; }
+    if (!matches.length) {
+      l.innerHTML = '<li class="ssJumpNone" role="option" aria-disabled="true">No funds match</li>';
+      active = -1;
+    } else {
+      active = 0;
+      l.innerHTML = matches.map(function (r, n) {
+        var tier = r.tier && r.tier !== "-" ? r.tier : "–";
+        return '<li role="option" id="ssJumpOpt' + n + '" data-jump="' + esc(r.ticker) + '" aria-selected="' + (n === active ? "true" : "false") + '"><span class="tier t' + (tier === "–" ? "N" : tier) + '">' + esc(tier) + '</span><span class="ssJumpTk">' + esc(r.ticker) + '</span><span class="ssJumpNm">' + esc(r.name || "") + "</span></li>";
+      }).join("");
+    }
+    l.hidden = false;
+    i.setAttribute("aria-expanded", "true");
+    if (active >= 0) i.setAttribute("aria-activedescendant", "ssJumpOpt" + active); else i.removeAttribute("aria-activedescendant");
+  }
+  function setActive(n) {
+    var l = list(), i = inp();
+    if (!matches.length) return;
+    active = (n + matches.length) % matches.length;
+    l.querySelectorAll("li[data-jump]").forEach(function (li, k) { li.setAttribute("aria-selected", k === active ? "true" : "false"); if (k === active && li.scrollIntoView) li.scrollIntoView({ block: "nearest" }); });
+    i.setAttribute("aria-activedescendant", "ssJumpOpt" + active);
+  }
+  function jump(t) {
+    if (!t) return;
+    reset();
+    openStatSheet(t);
+    window.scrollTo(0, 0);
+    var i = inp(); if (i) i.blur();
+  }
+  fv.addEventListener("input", function (e) { if (e.target && e.target.id === "ssJumpInput") render(); });
+  fv.addEventListener("focusin", function (e) { if (e.target && e.target.id === "ssJumpInput" && e.target.value.trim() && !isOpen()) render(); });
+  fv.addEventListener("click", function (e) {
+    if (e.target.closest("#ssJumpClear")) { reset(); var i = inp(); if (i) i.focus(); return; }
+    var li = e.target.closest("li[data-jump]");
+    if (li) jump(li.getAttribute("data-jump"));
+  });
+  fv.addEventListener("keydown", function (e) {
+    if (!e.target || e.target.id !== "ssJumpInput") return;
+    if (e.key === "ArrowDown") { e.preventDefault(); if (!isOpen()) render(); else setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (isOpen()) setActive(active - 1); }
+    else if (e.key === "Enter") { if (isOpen() && matches.length) { e.preventDefault(); jump(matches[Math.max(0, active)].ticker); } }
+    else if (e.key === "Escape" && isOpen()) { e.preventDefault(); e.stopPropagation(); closeList(); }
+  });
+  document.addEventListener("click", function (e) { if (isOpen() && !(e.target.closest && e.target.closest(".ssJump"))) closeList(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      var nh = document.getElementById("newHereModal"); if (nh && !nh.hidden) return;
+      if (fv.hidden || !inp()) return;
+      if (isOpen()) { closeList(); return; }
+      if (e.defaultPrevented) return;
+      leaveStatSheet("tiers");
+      return;
+    }
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (fv.hidden) return;
+    var t = e.target;
+    if (t && t.nodeType === 1 && (t.closest("input, select, textarea") || t.isContentEditable)) return;
+    var nh2 = document.getElementById("newHereModal"); if (nh2 && !nh2.hidden) return;
+    var i = inp(); if (!i) return;
+    e.preventDefault();
+    i.focus();
+    try { i.select(); } catch (err) {}
+  });
+})();
 })();
 </script>
 <script id="newHereScript">
@@ -3230,5 +3350,6 @@ render(); applyRoute();
   if (window.ResizeObserver) new ResizeObserver(syncDockH).observe(dock);
 })();
 </script>
+
 </body>
 </html>

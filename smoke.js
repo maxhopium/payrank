@@ -636,6 +636,69 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await ev("localStorage.setItem('payrank_theme', 'dark')");
     await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   }
+  // ---------- Stat Sheet sticky instant-jump ticker search ----------
+  {
+    const key = async (k, code, vk, text) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, text }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk }); };
+    const typeText = async (t) => { for (const ch of t) await key(ch, "Key" + ch, ch.charCodeAt(0), ch); await sleep(250); };
+    const clickAt = async (x, y) => { await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); await sleep(300); };
+    const pc = "(fg, bg) => { const p = c => { const v = (c.match(/[\\d.]+/g) || []).map(Number); return v.length > 3 ? v : v.concat([1]); }; const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }; const a = p(fg), b = p(bg); const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }";
+    const stateExpr = "(() => { const i = document.getElementById('ssJumpInput'); const l = document.getElementById('ssJumpList'); const top = document.querySelector('#fundView .ssTop'); const ir = i ? i.getBoundingClientRect() : null; const de = document.documentElement; return JSON.stringify({ fvHidden: document.getElementById('fundView').hidden, tick: (document.getElementById('ssTicker') || {}).textContent || null, hash: location.hash, y: window.scrollY, hasInput: !!i, inTop: !!(i && top && top.contains(i)), placeholder: i ? i.placeholder : null, sticky: top ? getComputedStyle(top).position : null, top: ir ? ir.top : null, bottom: ir ? ir.bottom : null, val: i ? i.value : null, listOpen: !!l && !l.hidden, opts: l ? [...l.querySelectorAll('li[data-jump]')].map(x => x.getAttribute('data-jump') + ':' + !!x.querySelector('.tier') + ':' + !!x.querySelector('.ssJumpNm')) : [], clearShown: !!document.getElementById('ssJumpClear') && !document.getElementById('ssJumpClear').hidden, active: document.activeElement.id, sw: de.scrollWidth, cw: de.clientWidth }); })()";
+    for (const theme of ["dark", "light"]) {
+      for (const vp of [{ w: 390, h: 844, mob: true }, { w: 1280, h: 800, mob: false }]) {
+        const tag = "stat sheet jump " + vp.w + "px " + theme;
+        await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+        await send("Page.navigate", { url: url + "?ssjump=" + theme + vp.w + "#fund/CHPY" }); await sleep(850);
+        await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")"); await sleep(150);
+        let s = JSON.parse(await ev(stateExpr));
+        check(tag + ": opening CHPY's Stat Sheet shows the 'Jump to ticker…' search inside the sticky top bar", !s.fvHidden && s.tick === "CHPY" && s.hasInput && s.inTop && s.sticky === "sticky" && s.placeholder === "Jump to ticker…" && !s.clearShown, JSON.stringify(s));
+        await ev("window.scrollTo(0, 1200)"); await sleep(300);
+        s = JSON.parse(await ev(stateExpr));
+        check(tag + ": after scrolling down inside the Stat Sheet the search stays pinned at the top", s.y >= 600 && s.top >= 0 && s.bottom <= 80, JSON.stringify(s));
+        await ev("document.activeElement && document.activeElement.blur()");
+        await key("/", "Slash", 191, "/"); await sleep(120);
+        s = JSON.parse(await ev(stateExpr));
+        check(tag + ": pressing / while the Stat Sheet is open focuses the Stat Sheet search", s.active === "ssJumpInput" && s.val === "", JSON.stringify(s));
+        await typeText("CVNY");
+        s = JSON.parse(await ev(stateExpr));
+        check(tag + ": typing CVNY while viewing CHPY opens the autocomplete dropdown with Tier plate, ticker, and name", s.listOpen && s.opts.length >= 1 && s.opts.length <= 8 && s.opts[0] === "CVNY:true:true" && s.clearShown && s.tick === "CHPY", JSON.stringify(s));
+        const ct = JSON.parse(await ev("(() => { const pc = " + pc + "; const i = document.getElementById('ssJumpInput'); const ib = getComputedStyle(i).backgroundColor; const base = document.documentElement.getAttribute('data-theme') === 'light' ? [255,254,251] : [10,14,26]; const pr = c => { const v = (c.match(/[0-9.]+/g) || []).map(Number); return v.length > 3 ? v : v.concat([1]); }; const blend = (c, b) => { const a = c.length > 3 ? c[3] : 1; return 'rgb(' + [0,1,2].map(k => c[k]*a + b[k]*(1-a)).join(',') + ')'; }; const lb = blend(pr(getComputedStyle(document.getElementById('ssJumpList')).backgroundColor), base); const rowBg = li => blend(pr(getComputedStyle(li).backgroundColor), pr(lb)); const rows = [...document.querySelectorAll('#ssJumpList li[data-jump]')]; const rc = rows.map(li => pc(getComputedStyle(li.querySelector('.ssJumpTk')).color, rowBg(li))); const nc = rows.map(li => pc(getComputedStyle(li.querySelector('.ssJumpNm')).color, rowBg(li))); const sel = document.querySelector('#ssJumpList li[aria-selected=true]'); const sb = sel ? rowBg(sel) : lb; const de = document.documentElement; return JSON.stringify({ sw: de.scrollWidth, cw: de.clientWidth, input: pc(getComputedStyle(i).color, blend(pr(ib), base)), placeholder: pc(getComputedStyle(i, '::placeholder').color, blend(pr(ib), base)), rowMin: Math.min(...rc), nameMin: Math.min(...nc), selTk: sel ? pc(getComputedStyle(sel.querySelector('.ssJumpTk')).color, sb) : null, selNm: sel ? pc(getComputedStyle(sel.querySelector('.ssJumpNm')).color, sb) : null, clear: pc(getComputedStyle(document.getElementById('ssJumpClear')).color, blend(pr(ib), base)) }); })()"));
+        const mins = [ct.input, ct.placeholder, ct.rowMin, ct.nameMin, ct.selTk, ct.selNm, ct.clear];
+        check(tag + ": dropdown visible: zero horizontal scroll and >= 4.5:1 contrast on input, placeholder, clear, and dropdown rows", ct.sw <= ct.cw && mins.every(v => v >= 4.5), JSON.stringify(ct));
+        if (vp.w === 390) {
+          const oc = JSON.parse(await ev("(() => { const o = document.querySelector('#ssJumpList li[data-jump=CVNY]').getBoundingClientRect(); return JSON.stringify([o.left + o.width / 2, o.top + o.height / 2]); })()"));
+          await clickAt(oc[0], oc[1]);
+        } else {
+          await key("Enter", "Enter", 13, "\r"); await sleep(350);
+        }
+        s = JSON.parse(await ev(stateExpr));
+        check(tag + ": " + (vp.w === 390 ? "clicking the CVNY match" : "pressing Enter on the top match") + " switches the Stat Sheet to CVNY, clears the search, closes the dropdown, and scrolls to the top", s.tick === "CVNY" && s.hash === "#fund/CVNY" && s.val === "" && !s.listOpen && s.y === 0 && !s.clearShown, JSON.stringify(s));
+        // Escape closes the dropdown first, then the Stat Sheet on a second press
+        await ev("document.getElementById('ssJumpInput').focus()");
+        await typeText("TSL");
+        await key("Escape", "Escape", 27); await sleep(150);
+        const e1 = JSON.parse(await ev(stateExpr));
+        await key("Escape", "Escape", 27); await sleep(300);
+        const e2 = JSON.parse(await ev(stateExpr));
+        check(tag + ": first Escape closes the dropdown, second Escape leaves the Stat Sheet", !e1.listOpen && !e1.fvHidden && e2.fvHidden, JSON.stringify({ e1: { listOpen: e1.listOpen, fvHidden: e1.fvHidden }, e2: { fvHidden: e2.fvHidden } }));
+        // outside click closes dropdown; clear button clears text
+        await send("Page.navigate", { url: url + "?ssjump2=" + theme + vp.w + "#fund/CHPY" }); await sleep(850);
+        await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")");
+        await ev("document.getElementById('ssJumpInput').focus()");
+        await typeText("yield");
+        const before = JSON.parse(await ev(stateExpr));
+        await clickAt(Math.round(vp.w / 2), vp.h - 30);
+        const outside = JSON.parse(await ev(stateExpr));
+        await ev("document.getElementById('ssJumpInput').focus()"); await sleep(150);
+        const xc = JSON.parse(await ev("(() => { const b = document.getElementById('ssJumpClear').getBoundingClientRect(); return JSON.stringify([b.left + b.width / 2, b.top + b.height / 2]); })()"));
+        await clickAt(xc[0], xc[1]);
+        const cleared = JSON.parse(await ev(stateExpr));
+        check(tag + ": up to 8 matches for a broad query, outside click closes the dropdown, and the x clears the text", before.listOpen && before.opts.length > 1 && before.opts.length <= 8 && !outside.listOpen && !outside.fvHidden && cleared.val === "" && !cleared.clearShown && !cleared.listOpen, JSON.stringify({ before: before.opts.length, outsideOpen: outside.listOpen, cleared: cleared.val }));
+      }
+    }
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await send("Page.navigate", { url }); await sleep(700);
+  }
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
   for (const r of results) console.log(r);
