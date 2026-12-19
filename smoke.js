@@ -433,6 +433,54 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       fs.writeFileSync("/workspace/payrank-deep-dive.png", Buffer.from(s.result.data, "base64"));
     }
   }
+  // ---------- Smooth Scale & Liquidity Debuff ----------
+  const EFFBG = "window.__effBg = (el) => { let out = [255, 255, 255]; const cols = []; for (let e = el.parentElement; e; e = e.parentElement) cols.push(getComputedStyle(e).backgroundColor); for (let i = cols.length - 1; i >= 0; i--) { const m = (cols[i].match(/[0-9.]+/g) || []).map(Number); if (m.length < 3) continue; const a = m.length > 3 ? m[3] : 1; out = [0, 1, 2].map(k => m[k] * a + out[k] * (1 - a)); } return 'rgb(' + out.map(Math.round).join(', ') + ')'; };";
+  await ev(EFFBG);
+  const parseC = (c) => { const m = (c.match(/[\d.]+/g) || []).map(Number); return { r: m[0] || 0, g: m[1] || 0, b: m[2] || 0, a: m.length > 3 ? m[3] : 1 }; };
+  const over = (fg, bg) => ({ r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1 });
+  const lum = (c) => { const m = [c.r, c.g, c.b]; const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+  const contrast = (a, b, base) => { const bgc = over(parseC(b), base ? parseC(base) : { r: 255, g: 255, b: 255, a: 1 }); const x = lum(over(parseC(a), bgc)), y = lum(bgc); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const theme of ["dark", "light"]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + ")");
+    await send("Page.navigate", { url }); await sleep(600);
+    await ev(EFFBG);
+    const sd = JSON.parse(await ev("(() => { const T = window.EtfTracker; const vf = T.verifiedFunds(); const tl = T.buildTierList({ holdings: [], dists: [], tier: { funds: vf } }, T.DEFAULT_W, 'pct'); const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; const byTk = {}; tl.forEach(f => byTk[f.ticker] = f); const mk = (a, v, g) => ({ source: 'verified', aum: a, avgDailyDollarVol: v, fundAgeDays: g }); const pen = (a, v, g) => T.scaleDebuffOf(mk(a, v, g)).debuffPts; const pill = rows.map(r => r.querySelector('.debuffCue')).find(Boolean); const pcs = pill ? getComputedStyle(pill) : null; return JSON.stringify({ n: rows.length, uniq: new Set(rows.map(r => r.querySelector('.pcTick').textContent.trim())).size, full: pen(25e6, 25e4, 400), fullReal: tl.filter(f => f.aum >= 25e6 && f.avgDailyDollarVol >= 25e4 && f.debuffPts !== 0).length, dAum: Math.abs(pen(4.99e6, 3e5, 400) - pen(5.01e6, 3e5, 400)), dAge: Math.abs(pen(1e6, 2e4, 179.9) - pen(1e6, 2e4, 180.1)), dmwTop: tl.filter(f => T.closureRiskOf(f) && (f.tier === 'S' || f.tier === 'A')).map(f => f.ticker), pillOk: rows.every(r => !!r.querySelector('.debuffCue') === !!byTk[r.querySelector('.pcTick').textContent.trim()].isDebuffed), pills: rows.filter(r => r.querySelector('.debuffCue')).length, pillStyle: pcs ? { color: pcs.color, bg: pcs.backgroundColor, base: window.__effBg(pill), border: pcs.borderTopColor, bw: pcs.borderTopWidth } : null, meth: !!document.getElementById('scaleDebuffNote') }); })()"));
+    check(theme + " scale debuff: all 143 funds present on the tier list", sd.n === 143 && sd.uniq === 143, sd.n + " rows");
+    check(theme + " scale debuff: zero penalty at $25M+ AUM and $250K+/day volume", sd.full === 0 && sd.fullReal === 0, "synthetic " + sd.full + ", real violations " + sd.fullReal);
+    check(theme + " scale debuff: continuity, $4.99M vs $5.01M and 179.9d vs 180.1d differ by < 0.1 pts", sd.dAum < 0.1 && sd.dAge < 0.1, sd.dAum.toFixed(4) + " / " + sd.dAge.toFixed(4));
+    check(theme + " scale debuff: zero Dead Man Walking funds in S-Tier or A-Tier", sd.dmwTop.length === 0, sd.dmwTop.join(","));
+    check(theme + " scale debuff: debuff pill shown exactly on debuffed rows", sd.pillOk && sd.pills > 0, sd.pills + " pills");
+    check(theme + " scale debuff: methodology documents the Scale & Liquidity Debuff", sd.meth);
+    if (sd.pillStyle) {
+      const pc = contrast(sd.pillStyle.color, sd.pillStyle.bg, sd.pillStyle.base);
+      check(theme + " scale debuff: debuff pill text contrast >= 4.5:1 with visible border", pc >= 4.5 && parseFloat(sd.pillStyle.bw) >= 1, pc.toFixed(2) + ":1 " + JSON.stringify(sd.pillStyle));
+    } else check(theme + " scale debuff: debuff pill rendered", false);
+    await ev("location.hash = '#fund/AZYY'"); await sleep(450);
+    await ev(EFFBG);
+    const ac = JSON.parse(await ev("(() => { const c = document.getElementById('ssDebuffCallout'); if (!c) return JSON.stringify({ found: false }); const cs = getComputedStyle(c); const b = c.querySelector('b'); return JSON.stringify({ found: true, txt: c.innerText.replace(/\\s+/g, ' '), color: cs.color, bg: cs.backgroundColor, base: window.__effBg(c), border: cs.borderTopColor, bw: cs.borderTopWidth, bColor: b ? getComputedStyle(b).color : null }); })()"));
+    check(theme + " scale debuff: AZYY stat sheet shows the debuff callout (raw score, debuff, Dead Man Walking)", ac.found && /Raw Score \d+ → \d+ \(−[\d.]+ Scale & Liquidity Debuff\)/.test(ac.txt.replace(/\s+/g, ' ')) && /Dead Man Walking/i.test(ac.txt), ac.txt);
+    if (ac.found) {
+      const cc = contrast(ac.color, ac.bg, ac.base), bc = ac.bColor ? contrast(ac.bColor, ac.bg, ac.base) : 0;
+      check(theme + " scale debuff: AZYY callout text contrast >= 4.5:1 with visible border", cc >= 4.5 && bc >= 4.5 && parseFloat(ac.bw) >= 1, cc.toFixed(2) + ":1 / label " + bc.toFixed(2) + ":1 " + JSON.stringify({ color: ac.color, bg: ac.bg, border: ac.border }));
+    }
+    await ev("location.hash = '#fund/VAIC'"); await sleep(400);
+    await ev(EFFBG);
+    const vc = JSON.parse(await ev("(() => { const c = document.getElementById('ssDebuffCallout'); if (!c) return JSON.stringify({ found: false }); const cs = getComputedStyle(c); return JSON.stringify({ found: true, color: cs.color, bg: cs.backgroundColor, base: window.__effBg(c) }); })()"));
+    check(theme + " scale debuff: VAIC (non-DMW debuffed) stat sheet callout contrast >= 4.5:1", vc.found && contrast(vc.color, vc.bg, vc.base) >= 4.5, vc.found ? contrast(vc.color, vc.bg, vc.base).toFixed(2) + ":1" : "missing");
+    await ev("location.hash = ''"); await sleep(300);
+    for (const hash of ["", "#fund/AZYY"]) {
+      await ev("location.hash = " + JSON.stringify(hash)); await sleep(350);
+      for (const vp of [{ w: 390, h: 844, mob: true }, { w: 768, h: 1024, mob: false }, { w: 1024, h: 768, mob: false }, { w: 1280, h: 900, mob: false }]) {
+        await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+        await sleep(200);
+        const ov = JSON.parse(await ev("(() => { const de = document.documentElement; const w = document.querySelector('.tbl'); return JSON.stringify({ docSw: de.scrollWidth, docCw: de.clientWidth, wrapSw: w.scrollWidth, wrapCw: w.clientWidth }); })()"));
+        check(theme + " scale debuff " + (hash || "rankings") + " at " + vp.w + "px: zero horizontal scroll", ov.docSw <= ov.docCw && (hash !== "" || ov.wrapSw <= ov.wrapCw), JSON.stringify(ov));
+      }
+    }
+  }
+  await ev("localStorage.setItem('payrank_theme', 'dark')");
+
 
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 

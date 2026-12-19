@@ -585,5 +585,36 @@ eq("boring labels eliminated: zero All-Rounder, Steady Anchor, Rising Contender,
 eq("banned copy and privacy strings absent from index.html", !/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(htmlSrc) ? 1 : 0, 1);
 eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-143" ? 1 : 0, 1);
 
+// ---- Smooth Scale & Liquidity Debuff ----
+{
+  const mk = (aum, vol, age) => ({ source: "verified", aum, avgDailyDollarVol: vol, fundAgeDays: age });
+  const pen = (aum, vol, age) => T.scaleDebuffOf(mk(aum, vol, age)).debuffPts;
+  eq("scale debuff: zero penalty at $25M AUM and $250K/day volume (mature)", pen(25e6, 25e4, 400), 0, 1e-9);
+  eq("scale debuff: zero penalty well above $25M AUM and $250K/day volume", pen(1e9, 2e7, 900), 0, 1e-9);
+  eq("scale debuff: zero penalty at full scale for a young fund", pen(25e6, 25e4, 30), 0, 1e-9);
+  eq("scale debuff: every real fund at $25M+ AUM and $250K+/day has zero penalty", vlist.filter(r => r.aum >= 25e6 && r.avgDailyDollarVol >= 25e4).every(r => r.debuffPts === 0) ? 1 : 0, 1);
+  const c1 = Math.abs(pen(4.99e6, 3e5, 400) - pen(5.01e6, 3e5, 400));
+  const c2 = Math.abs(pen(5e6, 4.99e4, 400) - pen(5e6, 5.01e4, 400));
+  const c3 = Math.abs(pen(1e6, 2e4, 179.9) - pen(1e6, 2e4, 180.1));
+  const c4 = Math.abs(pen(1e6, 2e4, 89.9) - pen(1e6, 2e4, 90.1));
+  const c5 = Math.abs(pen(9.99e6, 9.9e4, 400) - pen(10.01e6, 10.1e4, 400));
+  console.log("  continuity diffs:", [c1, c2, c3, c4, c5].map(x => x.toFixed(4)).join(", "));
+  eq("scale debuff: no cliff, $4.99M vs $5.01M AUM differs by < 0.1 pts", c1 < 0.1 ? 1 : 0, 1);
+  eq("scale debuff: no cliff, $49.9K vs $50.1K/day volume differs by < 0.1 pts", c2 < 0.1 ? 1 : 0, 1);
+  eq("scale debuff: no cliff, 179.9d vs 180.1d differs by < 0.1 pts", c3 < 0.1 ? 1 : 0, 1);
+  eq("scale debuff: no cliff, 89.9d vs 90.1d differs by < 0.1 pts", c4 < 0.1 ? 1 : 0, 1);
+  eq("scale debuff: no cliff around old $10M / $100K lines differs by < 0.1 pts", c5 < 0.1 ? 1 : 0, 1);
+  eq("scale debuff: tiny mature fund at floors takes the full 25 pts", pen(5e5, 1e4, 400), 25, 1e-9);
+  eq("scale debuff: tiny fund 90 days old or younger takes at most 12 pts", pen(5e5, 1e4, 60), 12, 1e-9);
+  eq("scale debuff: penalty grows as AUM shrinks (monotonic)", pen(20e6, 3e5, 400) < pen(10e6, 3e5, 400) && pen(10e6, 3e5, 400) < pen(2e6, 3e5, 400) ? 1 : 0, 1);
+  eq("scale debuff: all 143 funds present on the tier list", vlist.length === 143 && vlist.every(r => /^[SABCDF]$/.test(r.tier)) ? 1 : 0, 1);
+  eq("scale debuff: zero Dead Man Walking funds in S-Tier or A-Tier", vlist.filter(r => T.closureRiskOf(r) && (r.tier === "S" || r.tier === "A")).length, 0);
+  eq("scale debuff: effective score = raw score - debuff (clamped at 0)", vlist.every(r => Math.abs(r.score - Math.max(0, r.rawScore - r.debuffPts)) < 1e-9) ? 1 : 0, 1);
+  const byRank = vlist.slice().sort((a, b) => a.rank - b.rank);
+  eq("scale debuff: leaderboard rank follows effective score, tiers stay in order", byRank.every((r, i) => r.rank === i + 1 && (i === 0 || byRank[i - 1].score >= r.score - 1e-9)) && byRank.every((r, i) => i === 0 || "SABCDF".indexOf(byRank[i - 1].tier) <= "SABCDF".indexOf(r.tier)) ? 1 : 0, 1);
+  eq("scale debuff: methodology documents the Scale & Liquidity Debuff", /id="scaleDebuffNote"/.test(htmlSrc) && /Scale &amp; Liquidity Debuff/.test(htmlSrc) ? 1 : 0, 1);
+  eq("scale debuff: light mode pill and callout use deep crimson/amber on tinted backgrounds", /:root\[data-theme="light"\] \.debuffCue\{border-color:#e11d48;background:#ffe4e6;color:#9f1239\}/.test(htmlSrc) && /:root\[data-theme="light"\] \.tierCapCallout\{border-color:#e11d48;border-left-color:#be123c;background:#fff1f2;color:#881337\}/.test(htmlSrc) ? 1 : 0, 1);
+}
+
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

@@ -735,6 +735,22 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
  .ssSection table{table-layout:fixed;width:100%;font-size:.74rem}
  .ssSection th,.ssSection td{padding:4px 3px;overflow:hidden;text-overflow:ellipsis}
 }
+
+.debuffCue{display:inline-block;margin-left:4px;padding:0 4px;border:1px solid rgba(248,113,113,.55);border-radius:2px;background:rgba(248,113,113,.12);font-family:var(--mono);font-size:.62rem;font-weight:800;line-height:1.45;color:#fca5a5;white-space:nowrap;vertical-align:middle;cursor:help}
+.debuffCueDmw{border-color:rgba(240,193,75,.6);background:rgba(240,193,75,.14);color:#f5cf6b}
+:root[data-theme="light"] .debuffCue{border-color:#e11d48;background:#ffe4e6;color:#9f1239}
+:root[data-theme="light"] .debuffCueDmw{border-color:#b45309;background:#fef3c7;color:#78350f}
+@media(max-width:600px){#tierTable .debuffCue{display:block;margin:2px auto 0;width:max-content;max-width:100%;font-size:.56rem;padding:0 3px}}
+.tierCapCallout{margin:10px 0 0;padding:8px 10px;border:1px solid rgba(248,113,113,.55);border-left:3px solid #f87171;border-radius:2px;background:rgba(248,113,113,.08);color:#fecaca;font-size:.82rem;line-height:1.45;overflow-wrap:anywhere}
+.tierCapCallout b{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;margin-right:6px;color:#fca5a5}
+.tierCapCallout.tierCapDmw{border-color:rgba(240,193,75,.6);border-left-color:#f0c14b;background:rgba(240,193,75,.08);color:#f3dfa6}
+.tierCapCallout.tierCapDmw b{color:#f5cf6b}
+:root[data-theme="light"] .tierCapCallout{border-color:#e11d48;border-left-color:#be123c;background:#fff1f2;color:#881337}
+:root[data-theme="light"] .tierCapCallout b{color:#9f1239}
+:root[data-theme="light"] .tierCapCallout.tierCapDmw{border-color:#b45309;border-left-color:#92400e;background:#fffbeb;color:#78350f}
+:root[data-theme="light"] .tierCapCallout.tierCapDmw b{color:#78350f}
+.tierStdList{margin:6px 0 8px;padding-left:18px}
+.tierStdList li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -779,6 +795,7 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
 <p class="muted">Percentiles: S = top 10% of ranked funds, A = next 20%, B = next 30%, C = next 25%, D = bottom 15%. Fixed bands: S 80+, A 65–79.9, B 50–64.9, C 35–49.9, D below 35. Scaled scores are relative to the funds in this list, so adding or removing funds can move tiers. Funds with no metrics are unranked.</p>
 <p class="muted"><strong>4-Week Payout Trend</strong> (shown on each fund's stat sheet) does not affect the PayRank score. For verified funds it compares the average of the latest 4 weekly distributions with the average of the 4 before: Up if more than 5% higher, Down if more than 5% lower, otherwise Flat.</p>
 <p class="muted"><strong>Verified metrics</strong> (last 12 weeks, <span data-meta="windowRange">September 24 – December 17, 2026</span>): Total Return = (<span data-meta="windowEndNoYear">December 17</span> price + distributions with ex-dates from <span data-meta="windowStartNextLong">September 25</span> to <span data-meta="windowEndNoYear">December 17</span>) ÷ <span data-meta="windowStartLabel">September 24</span> closing price − 1. Price Change = price change over the same window. Payout Stability = 100 minus the variation of the last 12 weekly distributions (their standard deviation ÷ their average, as a %), floored at 0. Yearly Yield = average of the last 4 weekly distributions × 52 ÷ <span data-meta="windowEndNoYear">December 17</span> price.</p>
+<p class="muted" id="scaleDebuffNote"><strong>Scale &amp; Liquidity Debuff</strong> — small or thinly traded funds lose PayRank points on a smooth curve, with no hard cutoffs. Funds with $25M+ in assets under management and $250K+/day in average daily volume take no penalty. Below that, the penalty grows gradually on a logarithmic scale: the size part runs from zero at $25M to full at $500K, the volume part from zero at $250K/day to full at $10K/day, weighted 65% size and 35% volume. The maximum penalty is 12 points for funds up to 90 days old and rises smoothly to 25 points at 180 days and older, so older funds that never gained scale take the full debuff. The PayRank score and tier shown are after the debuff; each fund's stat sheet shows its raw score.</p>
 <p class="muted" id="closureRiskNote"><strong>Character Tags</strong> highlight standout storylines backed by live numbers, checked in priority order so each fund carries at most one primary tag: <strong>Dead Man Walking</strong> (at least 6 months / 180 days old and under $5 million in assets under management, or under $10 million in assets under management with under $100,000 per day in average daily volume), <strong>Yield Trap</strong> (Yearly Yield 70% or higher while 12-week Price Change is −25% or worse), <strong>Rookie</strong> (launched under 180 days ago and already ranked S-Tier or A-Tier), <strong>Heavyweight</strong> ($500 million or more in assets under management and $5 million or more per day in average daily volume), and <strong>Cash Cow</strong> (positive 12-week Price Change with Payout Stability of 75% or higher). Hover or tap any tag to see the exact numbers. Assets under management and inception dates come from StockAnalysis; trading volume comes from Yahoo Finance daily prices.</p>
 <p class="muted"><strong>Style</strong> badges describe each fund's numbers in the last 12 weeks, checked in this order: Glass Cannon (Yearly Yield 40% or more and Price Change of −25% or worse), Heavy Hitter (Total Return −5% or better and Yearly Yield 45% or more), High Voltage (Yearly Yield 40% or more and Payout Stability under 70%), Hidden OP (Yearly Yield under 40%, Total Return +10% or better, and positive Price Change), Clockwork (Payout Stability 85% or more and Price Change better than −15%), Breakout (payouts trending up and PayRank 50 or more), Workhorse (PayRank 50 or more), Ice Cold (negative Total Return with a score under 42, or Total Return −10% or worse), otherwise Grey Zone. Styles are labels for the numbers only.</p>
 </section>
@@ -957,7 +974,61 @@ function tierOf(score, rank, n, mode) {
 function buildTierList(st, weights, mode) {
   var rows = scoreRows(tierRows(st), weights), n = rows.filter(function (r) { return r.score != null; }).length;
   rows.forEach(function (r) { r.tier = tierOf(r.score, r.rank, n, mode || "pct"); });
+  return applyScaleDebuff(rows, mode || "pct");
+}
+// ---------- Scale & Liquidity Debuff: smooth continuous log-scale curve, no hard cliffs ----------
+// Full credit (0 penalty) at $25M+ AUM and $250K+/day volume. Below that, log10 deficits ramp smoothly:
+// size: 0 at $25M -> 1 at $500K; volume: 0 at $250K/day -> 1 at $10K/day. Combined 65% size / 35% volume.
+// Maturity scales the max penalty: 12 pts for funds up to 90 days old, ramping linearly to 25 pts at 180+ days.
+var SL_SIZE_FULL = 25e6, SL_SIZE_FLOOR = 5e5, SL_VOL_FULL = 25e4, SL_VOL_FLOOR = 1e4;
+var SL_SIZE_WEIGHT = 0.65, SL_VOL_WEIGHT = 0.35;
+var SL_MAX_YOUNG = 12, SL_MAX_MATURE = 25, SL_RAMP_START_DAYS = 90, SL_RAMP_END_DAYS = 180;
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function logDeficit(v, full, floor) {
+  if (v == null || !isFinite(v)) return 0; // missing data: no penalty
+  if (v <= 0) return 1;
+  if (v >= full) return 0;
+  return clamp01((Math.log10(full) - Math.log10(v)) / (Math.log10(full) - Math.log10(floor)));
+}
+function slMaxPenalty(ageDays) {
+  if (ageDays == null || !isFinite(ageDays)) return SL_MAX_MATURE;
+  if (ageDays <= SL_RAMP_START_DAYS) return SL_MAX_YOUNG;
+  if (ageDays >= SL_RAMP_END_DAYS) return SL_MAX_MATURE;
+  return SL_MAX_YOUNG + (SL_MAX_MATURE - SL_MAX_YOUNG) * (ageDays - SL_RAMP_START_DAYS) / (SL_RAMP_END_DAYS - SL_RAMP_START_DAYS);
+}
+function scaleDebuffOf(f) {
+  var none = { sizeDeficit: 0, volDeficit: 0, combinedDeficit: 0, maxPenalty: 0, debuffPts: 0 };
+  if (!f || f.source !== "verified") return none;
+  var sd = logDeficit(f.aum, SL_SIZE_FULL, SL_SIZE_FLOOR), vd = logDeficit(f.avgDailyDollarVol, SL_VOL_FULL, SL_VOL_FLOOR);
+  var comb = SL_SIZE_WEIGHT * sd + SL_VOL_WEIGHT * vd, mx = slMaxPenalty(fundAgeDaysOf(f));
+  return { sizeDeficit: sd, volDeficit: vd, combinedDeficit: comb, maxPenalty: mx, debuffPts: comb * mx };
+}
+function applyScaleDebuff(rows, mode) {
+  rows.forEach(function (r) {
+    r.rawScore = r.score; r.rawRank = r.rank; r.rawTier = r.tier;
+    var d = scaleDebuffOf(r);
+    r.sizeDeficit = d.sizeDeficit; r.volDeficit = d.volDeficit; r.combinedDeficit = d.combinedDeficit; r.maxPenalty = d.maxPenalty;
+    r.debuffPts = r.score == null ? 0 : d.debuffPts;
+    if (r.score != null) r.score = Math.max(0, Math.min(100, r.score - r.debuffPts));
+    r.effectiveScore = r.score;
+  });
+  var ranked = rows.filter(function (r) { return r.score != null; }).sort(function (a, b) { return b.score - a.score || (a.ticker < b.ticker ? -1 : 1); });
+  ranked.forEach(function (r, i) { r.rank = i + 1; });
+  var n = ranked.length;
+  rows.forEach(function (r) { r.tier = tierOf(r.score, r.rank, n, mode); r.isDebuffed = r.debuffPts >= 0.05; });
   return rows;
+}
+function fmtDebuff(p) { return (Math.round(p * 10) / 10).toFixed(1); }
+function debuffCueHtml(r) {
+  if (!r || !r.isDebuffed) return "";
+  var tip = "Scale & Liquidity Debuff: -" + fmtDebuff(r.debuffPts) + " pts (raw score " + r.rawScore.toFixed(1) + ")";
+  return '<span class="debuffCue' + (closureRiskOf(r) ? " debuffCueDmw" : "") + '" data-ptip="' + esc(tip) + '" aria-label="' + esc(tip) + '" tabindex="0">−' + fmtDebuff(r.debuffPts) + "</span>";
+}
+function debuffCallout(r) {
+  if (!r || !r.isDebuffed || r.rawScore == null) return "";
+  var dmw = closureRiskOf(r);
+  var tierTxt = r.rawTier !== r.tier ? " Raw " + esc(r.rawTier) + "-Tier becomes " + esc(r.tier) + "-Tier." : "";
+  return '<p class="tierCapCallout' + (dmw ? " tierCapDmw" : "") + '" id="ssDebuffCallout" data-debuff="' + (dmw ? "dmw" : "scale") + '"><b>Scale &amp; Liquidity Debuff' + (dmw ? " · Dead Man Walking" : "") + "</b>Raw Score " + Math.round(r.rawScore) + " → " + Math.round(r.score) + " (−" + fmtDebuff(r.debuffPts) + " Scale &amp; Liquidity Debuff)." + tierTxt + " Assets " + fmtCompactUsd(r.aum) + ", volume " + (r.avgDailyDollarVol > 0 ? fmtCompactUsd(r.avgDailyDollarVol) + "/day" : "not available") + ". Penalty grows smoothly as size and volume shrink; no penalty at $25M+ assets and $250K+/day.</p>";
 }
 // Persona: deterministic label from a fund's own metrics. Checked in this order; first match wins.
 var PERSONAS = { glass: "Glass Cannon", volt: "High Voltage", heavy: "Heavy Hitter", hidden: "Hidden OP", steady: "Clockwork", rising: "Breakout", all: "Workhorse", cold: "Ice Cold", mid: "Grey Zone" };
@@ -1588,7 +1659,7 @@ function characterBadge(f) {
   var tip = characterTagTip(f);
   return '<span class="charTag ' + CHARACTER_TAG_CLASS[k] + '" data-char="' + k + '" tabindex="0" data-ptip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + esc(CHARACTER_TAGS[k]) + "</span>";
 }
-var api = { CHARACTER_TAGS: CHARACTER_TAGS, CHARACTER_TAG_ORDER: CHARACTER_TAG_ORDER, fundAgeDaysOf: fundAgeDaysOf, closureRiskOf: closureRiskOf, getCharacterTag: getCharacterTag, characterTagTip: characterTagTip, characterTagMatch: characterTagMatch, characterTagCounts: characterTagCounts, fmtCompactUsd: fmtCompactUsd, fmtInceptionDate: fmtInceptionDate, fmtFundAge: fmtFundAge, inceptionText: inceptionText, comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
+var api = { CHARACTER_TAGS: CHARACTER_TAGS, CHARACTER_TAG_ORDER: CHARACTER_TAG_ORDER, fundAgeDaysOf: fundAgeDaysOf, closureRiskOf: closureRiskOf, getCharacterTag: getCharacterTag, characterTagTip: characterTagTip, characterTagMatch: characterTagMatch, characterTagCounts: characterTagCounts, fmtCompactUsd: fmtCompactUsd, fmtInceptionDate: fmtInceptionDate, fmtFundAge: fmtFundAge, inceptionText: inceptionText, comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, scaleDebuffOf: scaleDebuffOf, applyScaleDebuff: applyScaleDebuff, slMaxPenalty: slMaxPenalty, logDeficit: logDeficit, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
 if (typeof window !== "undefined") window.EtfTracker = api;
 if (typeof document === "undefined" || !document.getElementById) return;
 // ---------- Storage ----------
@@ -1922,7 +1993,7 @@ function renderTiers() {
   $("tierTable").querySelector("tbody").innerHTML = view.map(function (r) {
     var src = r.source === "verified" ? (r.issuer || "verified") : r.source === "portfolio" ? "roster" : "manual";
     var nm = esc(r.name) + (r.source === "verified" && r.issuer ? '<span class="iss">' + esc(r.issuer) + (r.price != null ? " · $" + Number(r.price).toFixed(2) : "") + "</span>" : "");
-    return '<tr class="pcRow' + (r.rank && r.rank <= 3 ? " top3 rk" + r.rank : "") + '" data-pc="' + esc(r.id) + '" tabindex="0" aria-label="Open stat sheet for ' + esc(r.ticker) + '"><td class="col-rank">' + (r.rank || "–") + '</td><td class="l col-tier"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + '</span></td><td class="l col-ticker"><button type="button" class="pcTick" tabindex="-1">' + esc(r.ticker) + "</button>" + characterBadge(r) + '<span class="src">' + src + '</span>' + (personaBadge(r) ? '<span class="pcell">' + personaBadge(r) + '</span>' : '') + '</td><td class="l col-name">' + nm + "</td>" +
+    return '<tr class="pcRow' + (r.rank && r.rank <= 3 ? " top3 rk" + r.rank : "") + '" data-pc="' + esc(r.id) + '" tabindex="0" aria-label="Open stat sheet for ' + esc(r.ticker) + '"><td class="col-rank">' + (r.rank || "–") + '</td><td class="l col-tier"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + '</span>' + debuffCueHtml(r) + '</td><td class="l col-ticker"><button type="button" class="pcTick" tabindex="-1">' + esc(r.ticker) + "</button>" + characterBadge(r) + '<span class="src">' + src + '</span>' + (personaBadge(r) ? '<span class="pcell">' + personaBadge(r) + '</span>' : '') + '</td><td class="l col-name">' + nm + "</td>" +
       '<td class="col-tr ' + cls(r.tr) + '">' + fmtP(r.tr) + '</td><td class="edgeCol">' + (beatUnderlying && r._edge ? '<span class="edgeBadge">' + fmtEdge(r._edge) + "</span>" : "") + '</td><td class="trendCol">' + (risingPayouts && r._trend != null ? '<span class="trendBadge">' + fmtTrend(r._trend) + "</span>" : "") + '</td><td class="meterCol">' + (edgeMeterOn && r._meter ? '<span class="meterBadge ' + meterClass(r._meter.band) + '">' + fmtMeter(r._meter) + "</span>" : "") + '</td><td class="col-nav ' + cls(r.nav) + '">' + fmtP(r.nav) + '</td><td class="col-cv">' + stabilityText(r.cv) + '</td><td class="col-yld">' + (r.yld == null ? "–" : r.yld.toFixed(1) + "%") + "</td>" +
       '<td class="col-score">' + (r.score == null ? "–" : '<span class="scorecell"><span class="scoretrack" aria-hidden="true"><i class="scorebar" style="width:' + Math.max(0, Math.min(100, r.score)).toFixed(1) + '%"></i></span><span class="scoreval">' + r.score.toFixed(1) + "</span></span>") + "</td>" +
       "</tr>";
@@ -2441,6 +2512,7 @@ function renderStatSheet(ticker) {
     '<section class="ssHero" aria-labelledby="ssTicker"><div class="ssHeroGrid"><div class="ssId"><div class="ssRank" aria-label="Rank ' + (r.rank || "unranked") + '">' + (r.rank ? "#" + r.rank : "—") + '</div><div>' +
     '<div class="ssTk" id="ssTicker">' + esc(ticker) + '</div><div class="ssName">' + nameLine + "</div>" +
     '<div class="ssMeta"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '" aria-label="Tier ' + r.tier + '">' + r.tier + "</span>" + personaBadge(r) + characterBadge(r) + "</div>" +
+    debuffCallout(r) +
     (personaWhy(r, r.score) ? '<p class="ssWhy" id="ssWhy">' + esc(personaWhy(r, r.score)) + "</p>" : "") +
     '</div></div><div class="ssSide"><div class="ssBig"><b id="ssScore">' + (r.score == null ? "—" : r.score.toFixed(1)) + '</b><span>PayRank Score</span></div>' +
     '<div class="ssPrice">Price <b>' + money2(price) + "</b></div>" +
