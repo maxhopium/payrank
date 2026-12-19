@@ -590,6 +590,52 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   }
 
+  // ---------- Sticky search dock: pinned at top while scrolling, scroll-to-results, clear button, "/" shortcut ----------
+  {
+    const key = async (k, code, vk, text) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, text }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk }); };
+    const typeText = async (t) => { for (const ch of t) await key(ch, "Key" + ch, ch.charCodeAt(0), ch); await sleep(250); };
+    const pairContrast = "(fg, bg) => { const p = c => (c.match(/[\\d.]+/g) || []).map(Number); const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }; const a = p(fg), b = p(bg); const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }";
+    for (const theme of ["dark", "light"]) {
+      for (const vp of [{ w: 390, h: 844, mob: true }, { w: 1280, h: 800, mob: false }]) {
+        const tag = "sticky search " + vp.w + "px " + theme;
+        await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+        await send("Page.navigate", { url: url + "?sticky=" + theme + vp.w }); await sleep(800);
+        await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")"); await sleep(150);
+        const base = JSON.parse(await ev("(() => { const d = document.getElementById('searchDock'); const lb = document.querySelector('.lbTools'); return JSON.stringify({ rows: document.querySelectorAll('#tierTable tbody tr:not(.moreRow)').length, dockH: d.getBoundingClientRect().height, pos: getComputedStyle(d).position, z: +getComputedStyle(d).zIndex, lbInDock: d.contains(lb), clearHidden: document.getElementById('tierSearchClear').hidden, theme: document.documentElement.getAttribute('data-theme') }); })()"));
+        check(tag + ": only the compact search row is sticky (46-54px), filters stay outside it, clear button hidden when empty", base.rows === 143 && base.pos === "sticky" && base.dockH >= 46 && base.dockH <= 54 && !base.lbInDock && base.clearHidden && base.z > 3 && base.z < 50 && base.theme === theme, JSON.stringify(base));
+        await ev("window.scrollTo(0, 1500)"); await sleep(300);
+        const pin = JSON.parse(await ev("(() => { const r = document.getElementById('tierSearch').getBoundingClientRect(); const d = document.getElementById('searchDock').getBoundingClientRect(); const lb = document.querySelector('.lbTools').getBoundingClientRect(); const th = document.querySelector('#tierTable thead th'); const thr = th.getBoundingClientRect(); return JSON.stringify({ y: window.scrollY, top: r.top, bottom: r.bottom, dockTop: d.top, dockBottom: d.bottom, lbBottom: lb.bottom, thTop: thr.top, thStickyViewport: getComputedStyle(th).position === 'sticky' && getComputedStyle(th.closest('.tbl')).overflowX === 'visible' }); })()"));
+        check(tag + ": after scrolling down 1500px the search input stays pinned at the top (top >= 0 && bottom <= 80)", pin.y >= 1400 && pin.top >= 0 && pin.bottom <= 80, JSON.stringify(pin));
+        check(tag + ": filter controls scroll away naturally and the sticky table header never overlaps the search dock", pin.lbBottom < pin.dockTop && (!pin.thStickyViewport || pin.thTop >= pin.dockBottom - 1), JSON.stringify(pin));
+        await ev("document.getElementById('tierSearch').focus()");
+        await typeText("MRNY");
+        const typed = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr:not(.moreRow)')]; const r = rows[0]; const b = r.getBoundingClientRect(); const d = document.getElementById('searchDock').getBoundingClientRect(); const hit = document.elementFromPoint(b.left + Math.min(60, b.width / 2), b.top + b.height / 2); return JSON.stringify({ value: document.getElementById('tierSearch').value, rows: rows.length, tick: r ? (r.querySelector('.pcTick') || {}).textContent : null, rowTop: b.top, rowBottom: b.bottom, dockBottom: d.bottom, vh: window.innerHeight, visible: b.top >= d.bottom - 1 && b.bottom <= window.innerHeight && !!hit && r.contains(hit), clearShown: !document.getElementById('tierSearchClear').hidden }); })()"));
+        check(tag + ": typing a ticker while scrolled down immediately shows that row in the viewport below the sticky search", typed.value === "MRNY" && typed.tick === "MRNY" && typed.visible && typed.clearShown, JSON.stringify(typed));
+        const cc = JSON.parse(await ev("(() => { const b = document.getElementById('tierSearchClear').getBoundingClientRect(); return JSON.stringify([b.left + b.width / 2, b.top + b.height / 2]); })()"));
+        await mouse("mousePressed", cc[0], cc[1]); await mouse("mouseReleased", cc[0], cc[1]); await sleep(300);
+        const cleared = JSON.parse(await ev("JSON.stringify({ value: document.getElementById('tierSearch').value, rows: document.querySelectorAll('#tierTable tbody tr:not(.moreRow)').length, clearHidden: document.getElementById('tierSearchClear').hidden, active: document.activeElement.id })"));
+        check(tag + ": clicking the clear x button clears the input and restores all 143 rows", cleared.value === "" && cleared.rows === 143 && cleared.clearHidden, JSON.stringify(cleared));
+        await ev("document.activeElement.blur(); window.scrollTo(0, 1500)"); await sleep(200);
+        await key("/", "Slash", 191, "/"); await sleep(150);
+        const slash = JSON.parse(await ev("JSON.stringify({ active: document.activeElement.id, value: document.getElementById('tierSearch').value })"));
+        check(tag + ": pressing / focuses the search input without typing a slash", slash.active === "tierSearch" && slash.value === "", JSON.stringify(slash));
+        if (vp.w === 1280) {
+          await ev("document.activeElement.blur(); document.getElementById('styleFilter').focus()");
+          await key("/", "Slash", 191, "/"); await sleep(100);
+          const inSel = await ev("document.activeElement.id");
+          await ev("document.getElementById('styleFilter').blur(); document.getElementById('newHereBtn').click()"); await sleep(250);
+          await key("/", "Slash", 191, "/"); await sleep(100);
+          const inModal = await ev("document.activeElement.id");
+          await key("Escape", "Escape", 27); await sleep(200);
+          check(tag + ": / does not hijack focus from another field or an open modal", inSel === "styleFilter" && inModal !== "tierSearch", inSel + " / " + inModal);
+        }
+        const fin = JSON.parse(await ev("(() => { const de = document.documentElement; const inp = document.getElementById('tierSearch'); const pc = " + pairContrast + "; return JSON.stringify({ sw: de.scrollWidth, cw: de.clientWidth, inputText: pc(getComputedStyle(inp).color, getComputedStyle(inp).backgroundColor), placeholder: pc(getComputedStyle(inp, '::placeholder').color, getComputedStyle(inp).backgroundColor) }); })()"));
+        check(tag + ": zero horizontal scroll and search text/placeholder >= 4.5:1 contrast", fin.sw <= fin.cw && fin.inputText >= 4.5 && fin.placeholder >= 4.5, JSON.stringify(fin));
+      }
+    }
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  }
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
   for (const r of results) console.log(r);

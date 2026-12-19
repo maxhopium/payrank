@@ -1039,6 +1039,22 @@ html.nhLock,html.nhLock body{overflow:hidden}
   .nhFoot{padding:10px 14px 14px}
   .nhGot{width:100%}
 }
+
+/* sticky search dock: only the search row stays pinned; filters scroll away */
+.searchDock{position:sticky;top:0;z-index:20;display:flex;align-items:center;box-sizing:border-box;min-height:50px;margin:-10px -14px 8px;padding:6px 14px;background:rgba(6,8,15,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line2)}
+.searchField{position:relative;display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.searchDockLabel{margin:0;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;font-family:var(--mono);flex:none}
+#searchDock #tierSearch{flex:1 1 auto;min-width:0!important;width:auto!important;min-height:36px;padding-right:40px}
+#tierSearch::-webkit-search-cancel-button,#tierSearch::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.searchClear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;clip-path:none!important}
+.searchClear[hidden]{display:none}
+.searchClear:hover{color:var(--accent);border-color:var(--line2)}
+:root[data-theme="light"] .searchDock{background:rgba(245,244,240,.97);border-bottom-color:#94a3b8}
+:root[data-theme="light"] .searchClear{color:#0f172a}
+:root[data-theme="light"] .searchClear:hover{color:#1d4ed8}
+@media(min-width:961px){#tierTable thead th{top:var(--searchDockH,50px)}}
+@media(max-width:699px){.searchDock{margin:-8px -8px 8px;padding:6px 8px;min-height:48px}.searchDockLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+@media(max-width:699px){#tierView>.card{padding-top:8px}}
 </style>
 </head>
 <body>
@@ -1056,8 +1072,10 @@ html.nhLock,html.nhLock body{overflow:hidden}
 <section class="card" aria-labelledby="tierH">
 <h2 id="tierH" class="srOnly">Weekly Rankings</h2>
 
+<div class="searchDock" id="searchDock">
+<div class="searchField"><label for="tierSearch" class="muted searchDockLabel">Search</label><input id="tierSearch" type="search" placeholder="Search ticker, company, or issuer…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-keyshortcuts="/"><button type="button" id="tierSearchClear" class="searchClear" aria-label="Clear search" title="Clear search" hidden>&times;</button></div>
+</div>
 <div class="row lbTools" role="group" aria-label="Leaderboard filters">
-<label for="tierSearch" class="muted" style="margin:0">Search</label><input id="tierSearch" type="search" placeholder="Search ticker, company, or issuer…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:auto;flex:1;min-width:160px">
 <label for="tagFilter" class="muted" style="margin:0">Tag</label><select id="tagFilter" style="width:auto;max-width:100%"><option value="">All Tags</option></select>
 <label for="styleFilter" class="muted" style="margin:0">Style</label><select id="styleFilter" style="width:auto;max-width:100%"><option value="">All Styles</option></select>
 <button type="button" id="beatBtn" class="beatBtn" aria-pressed="false">Beat the Underlying</button>
@@ -3175,6 +3193,41 @@ render(); applyRoute();
       else f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
     }
   });
+})();
+</script>
+<script id="searchDockScript">
+/* sticky search dock behaviour: clear button, "/" shortcut, scroll-to-results */
+(function () {
+  var inp = document.getElementById("tierSearch"), dock = document.getElementById("searchDock"), clr = document.getElementById("tierSearchClear");
+  if (!inp || !dock) return;
+  function syncClear() { if (clr) clr.hidden = !inp.value; }
+  function syncDockH() { document.documentElement.style.setProperty("--searchDockH", Math.ceil(dock.getBoundingClientRect().height) + "px"); }
+  function revealResults() {
+    if (document.getElementById("tierView").hidden) return;
+    var tbl = document.getElementById("tierTable");
+    // layout document position of the table (offsetTop chains are unreliable for stuck elements)
+    var h = dock.offsetHeight;
+    var tblTop = tbl.getBoundingClientRect().top + window.scrollY;
+    var target = tblTop - h - 4;
+    if (tbl.getBoundingClientRect().top < dock.getBoundingClientRect().bottom - 1 && window.scrollY > target + 1) window.scrollTo(0, Math.max(0, target));
+  }
+  inp.addEventListener("input", function () { syncClear(); revealResults(); });
+  inp.addEventListener("search", syncClear);
+  if (clr) clr.addEventListener("click", function () { inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true })); syncClear(); inp.focus(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    var t = e.target;
+    if (t && t.nodeType === 1 && (t.closest("input, select, textarea") || t.isContentEditable)) return;
+    var nh = document.getElementById("newHereModal"); if (nh && !nh.hidden) return;
+    if (document.querySelector(".pcBack:not([hidden])")) return;
+    if (document.getElementById("tierView").hidden) return;
+    e.preventDefault();
+    inp.focus();
+    try { inp.select(); } catch (err) {}
+  });
+  syncClear(); syncDockH();
+  window.addEventListener("resize", syncDockH);
+  if (window.ResizeObserver) new ResizeObserver(syncDockH).observe(dock);
 })();
 </script>
 </body>
