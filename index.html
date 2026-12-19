@@ -1081,6 +1081,10 @@ html.nhLock,html.nhLock body{overflow:hidden}
 :root[data-theme="light"] .ssJumpList li[aria-selected="true"],:root[data-theme="light"] .ssJumpList li:hover{background:#e0e7ff;border-color:#94a3b8}
 @media(max-width:699px){#fundView .ssTop{margin:0 -8px 10px;padding:6px 8px;gap:6px}#fundView .ssTop .ssBack{padding:6px 8px;font-size:.78rem}.ssJump{max-width:none}#fundView .ssJumpField input#ssJumpInput{font-size:.8rem;padding-left:8px}}
 @media(max-width:359px){#fundView .ssTop .ssBack{font-size:0;padding:6px 10px}#fundView .ssTop .ssBack::after{content:"← Back";font-size:.78rem}}
+
+/* iOS Safari auto-zoom fix: form controls render at >= 16px (no maximum-scale / user-scalable changes) */
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea,#searchDock #tierSearch,#fundView .ssJumpField input#ssJumpInput{font-size:16px!important}
+@media(max-width:699px){#fundView .ssJumpField input#ssJumpInput{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -2816,7 +2820,7 @@ function aboutCompany(fund) {
 function renderStatSheet(ticker) {
   var box = $("fundView"), r = findSheetRow(ticker);
   if (!r) {
-    box.innerHTML = '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Jump to ticker…" aria-label="Jump to ticker" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div><div class="ssSection"><p class="ssEmpty">No fund named ' + esc(ticker) + " is on the leaderboard or in Your Roster.</p></div>";
+    box.innerHTML = '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Search" aria-label="Search" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div><div class="ssSection"><p class="ssEmpty">No fund named ' + esc(ticker) + " is on the leaderboard or in Your Roster.</p></div>";
     return;
   }
   var t = state.tier, v = verifiedInfo(ticker);
@@ -2892,7 +2896,7 @@ function renderStatSheet(ticker) {
       pvp = '<p class="ssEmpty">No verified price history for ' + esc(ticker) + ".</p>";
   }
   box.innerHTML =
-    '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Jump to ticker…" aria-label="Jump to ticker" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div>' +
+    '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button><div class="ssJump" id="ssJump"><div class="ssJumpField"><input id="ssJumpInput" type="search" placeholder="Search" aria-label="Search" role="combobox" aria-autocomplete="list" aria-controls="ssJumpList" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button type="button" id="ssJumpClear" class="ssJumpClear" aria-label="Clear jump search" title="Clear" hidden>&times;</button></div><ul class="ssJumpList" id="ssJumpList" role="listbox" aria-label="Matching funds" hidden></ul></div></div>' +
     '<section class="ssHero" aria-labelledby="ssTicker"><div class="ssHeroGrid"><div class="ssId"><div class="ssRank" aria-label="Rank ' + (r.rank || "unranked") + '">' + (r.rank ? "#" + r.rank : "—") + '</div><div>' +
     '<div class="ssTk" id="ssTicker">' + esc(ticker) + '</div><div class="ssName">' + nameLine + "</div>" +
     '<div class="ssMeta"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '" aria-label="Tier ' + r.tier + '">' + r.tier + "</span>" + personaBadge(r) + characterBadge(r) + "</div>" +

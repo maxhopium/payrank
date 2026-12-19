@@ -650,7 +650,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await send("Page.navigate", { url: url + "?ssjump=" + theme + vp.w + "#fund/CHPY" }); await sleep(850);
         await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")"); await sleep(150);
         let s = JSON.parse(await ev(stateExpr));
-        check(tag + ": opening CHPY's Stat Sheet shows the 'Jump to ticker…' search inside the sticky top bar", !s.fvHidden && s.tick === "CHPY" && s.hasInput && s.inTop && s.sticky === "sticky" && s.placeholder === "Jump to ticker…" && !s.clearShown, JSON.stringify(s));
+        check(tag + ": opening CHPY's Stat Sheet shows the 'Search' search box inside the sticky top bar", !s.fvHidden && s.tick === "CHPY" && s.hasInput && s.inTop && s.sticky === "sticky" && s.placeholder === "Search" && !s.clearShown, JSON.stringify(s));
         await ev("window.scrollTo(0, 1200)"); await sleep(300);
         s = JSON.parse(await ev(stateExpr));
         check(tag + ": after scrolling down inside the Stat Sheet the search stays pinned at the top", s.y >= 600 && s.top >= 0 && s.bottom <= 80, JSON.stringify(s));
@@ -694,6 +694,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         const cleared = JSON.parse(await ev(stateExpr));
         check(tag + ": up to 8 matches for a broad query, outside click closes the dropdown, and the x clears the text", before.listOpen && before.opts.length > 1 && before.opts.length <= 8 && !outside.listOpen && !outside.fvHidden && cleared.val === "" && !cleared.clearShown && !cleared.listOpen, JSON.stringify({ before: before.opts.length, outsideOpen: outside.listOpen, cleared: cleared.val }));
       }
+    }
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await send("Page.navigate", { url }); await sleep(700);
+  }
+  // ---------- iOS focus auto-zoom fix: form controls >= 16px on mobile; Stat Sheet placeholder reads "Search" ----------
+  {
+    for (const theme of ["dark", "light"]) {
+      await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await send("Page.navigate", { url: url + "?fs16=" + theme }); await sleep(800);
+      await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")"); await sleep(150);
+      const main = JSON.parse(await ev("(() => { const px = e => parseFloat(getComputedStyle(e).fontSize); const ctl = [...document.querySelectorAll('input,select,textarea')].filter(e => !['range','checkbox','radio'].includes(e.type)).map(e => [e.id || e.tagName, px(e)]); return JSON.stringify({ search: px(document.getElementById('tierSearch')), ctl, small: ctl.filter(c => c[1] < 16), vp: document.querySelector('meta[name=viewport]').content, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }); })()"));
+      check("iOS zoom fix 390px " + theme + ": Weekly Rankings search input computed font-size >= 16px", main.search >= 16, main.search + "px");
+      check("iOS zoom fix 390px " + theme + ": every input/select on Weekly Rankings computed font-size >= 16px", main.ctl.length >= 4 && main.small.length === 0, JSON.stringify(main.ctl));
+      check("iOS zoom fix 390px " + theme + ": viewport meta unchanged (no maximum-scale or user-scalable)", main.vp === "width=device-width, initial-scale=1", main.vp);
+      await send("Page.navigate", { url: url + "?fs16b=" + theme + "#fund/CHPY" }); await sleep(850);
+      await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")"); await sleep(150);
+      const sheet = JSON.parse(await ev("(() => { const i = document.getElementById('ssJumpInput'); return JSON.stringify({ fs: parseFloat(getComputedStyle(i).fontSize), ph: i.placeholder, h: Math.round(i.getBoundingClientRect().height), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, jumpText: /jump to ticker/i.test(document.getElementById('fundView').innerHTML) }); })()"));
+      check("iOS zoom fix 390px " + theme + ": Stat Sheet search input computed font-size >= 16px", sheet.fs >= 16, sheet.fs + "px");
+      check("Stat Sheet 390px " + theme + ": search placeholder is \"Search\" with no 'Jump to ticker' text", sheet.ph === "Search" && !sheet.jumpText, JSON.stringify(sheet));
     }
     await ev("localStorage.setItem('payrank_theme', 'dark')");
     await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
