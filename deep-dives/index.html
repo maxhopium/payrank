@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%226%22%20fill=%22%230e1420%22/%3E%3Crect%20x=%225%22%20y=%2219%22%20width=%226%22%20height=%228%22%20fill=%22%232dd4bf%22/%3E%3Crect%20x=%2213%22%20y=%2212%22%20width=%226%22%20height=%2215%22%20fill=%22%235fb3ff%22/%3E%3Crect%20x=%2221%22%20y=%225%22%20width=%226%22%20height=%2222%22%20fill=%22%23ffc53d%22/%3E%3C/svg%3E">
+<title>Weekly Deep Dives — PayRank</title>
+<meta name="description" content="Independent weekly research on weekly-pay ETFs, combining PayRank's live leaderboard with underlying company fundamentals, earnings catalysts, and closure-risk checks.">
+<script>(function(){try{var t=localStorage.getItem("payrank_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f7f8fa":"#0b0e14");}catch(e){}})();</script>
+<link rel="stylesheet" href="deep-dives.css">
+</head>
+<body>
+<main>
+<header class="siteHeader">
+  <div class="brandGroup">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1b2538" stroke="#28344a"/><rect x="5" y="19" width="6" height="8" fill="#2dd4bf"/><rect x="13" y="12" width="6" height="15" fill="#5fb3ff"/><rect x="21" y="5" width="6" height="22" fill="#ffc53d"/></svg>
+    <p class="brandName"><a class="brandLink" href="../">PayRank</a></p>
+    <span class="brandSep" aria-hidden="true">·</span>
+    <span class="tagline">Weekly-pay ETFs, ranked every Friday.</span>
+  </div>
+  <div class="headerActions">
+    <a class="navLink" href="../">Rankings</a>
+    <a class="navLink active" href="./" aria-current="page">Deep Dives</a>
+    <button type="button" id="themeToggle" class="themeToggle" aria-label="Switch to light mode" title="Switch to light mode"><span>Light</span></button>
+  </div>
+</header>
+
+<div class="editionRow">
+  <span class="pill pillAccent">Weekly Research</span>
+  <span>Published every Friday after market close</span>
+</div>
+<h1 class="pageTitle">Weekly Deep Dives</h1>
+<p class="lede">Fresh independent research on the weekly-pay ETF universe—pairing PayRank's 12-week leaderboard with underlying company filings, earnings catalysts, ETF structure, and liquidity risk. Not financial advice.</p>
+
+<section aria-label="Published Deep Dives">
+  <a class="postCard" href="2026-12-18/">
+    <div class="postMeta">
+      <span>December 18, 2026</span>
+      <span>·</span>
+      <span>Edition #01</span>
+      <span class="charTag tagCashCow">Spotlight: CVNY</span>
+      <span class="charTag tagRookie">Wildcard: YSPC</span>
+    </div>
+    <h2>Why Cash Cow CVNY Beats #3 RBLY on Fundamentals — Plus Roundhill's Closures and Crypto Yield Traps</h2>
+    <p>Crypto-short ETFs own #1 and #2 this week, while RBLY tops the long board on a 30-day analyst-upgrade surge. Digging into Q3 filings flips the pick to CVNY—the only equity Cash Cow among 143 funds—while 8 Roundhill liquidations prove why Dead Man Walking matters.</p>
+    <span class="readMore">Read December 18 Deep Dive →</span>
+  </a>
+</section>
+
+<footer class="siteFooter">
+  <span>Not financial advice. PayRank — Weekly-pay ETFs, ranked every Friday.</span>
+  <div class="footerLinks">
+    <a href="../">Live Rankings</a>
+    <a href="2026-12-18/">Latest Edition</a>
+  </div>
+</footer>
+</main>
+<script>
+(function(){
+  var SUN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>';
+  var MOON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"/></svg>';
+  var btn=document.getElementById("themeToggle");
+  function sync(t){
+    document.documentElement.setAttribute("data-theme",t);
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute("content",t==="light"?"#f7f8fa":"#0b0e14");
+    if(btn){
+      var next=t==="light"?"dark":"light";
+      btn.setAttribute("aria-label","Switch to "+next+" mode");
+      btn.setAttribute("title","Switch to "+next+" mode");
+      btn.innerHTML=(t==="light"?MOON:SUN)+"<span>"+(t==="light"?"Dark":"Light")+"</span>";
+    }
+  }
+  sync(document.documentElement.getAttribute("data-theme")==="light"?"light":"dark");
+  if(btn){
+    btn.addEventListener("click",function(){
+      var cur=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";
+      var next=cur==="light"?"dark":"light";
+      try{localStorage.setItem("payrank_theme",next);}catch(e){}
+      sync(next);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -383,6 +383,57 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("{ const f = document.getElementById('tagFilter'); f.value = ''; f.dispatchEvent(new Event('change')); }"); await sleep(150);
   check("zero boring labels (All-Rounder, Steady Anchor, Rising Contender, Cold Streak, Middle of the Pack) or banned strings in visible text", await ev("!(/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack|Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(document.body.innerText))"));
 
+
+  // ---------- Weekly Deep Dives blog section ----------
+  const ddHref = await ev("document.getElementById('deepDivesLink')?.getAttribute('href') || ''");
+  check("index.html header has Deep Dives nav link pointing to deep-dives/", ddHref === "deep-dives/", ddHref);
+
+  const ddPages = [
+    { label: "deep-dives index", u: "file://" + __dirname + "/deep-dives/index.html" },
+    { label: "deep-dives 2026-12-18", u: "file://" + __dirname + "/deep-dives/2026-12-18/index.html" }
+  ];
+  const ddViewports = [
+    { w: 390, h: 844, mob: true },
+    { w: 768, h: 1024, mob: true },
+    { w: 1024, h: 768, mob: false },
+    { w: 1280, h: 800, mob: false }
+  ];
+
+  for (const p of ddPages) {
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await send("Page.navigate", { url: p.u }); await sleep(450);
+
+    const extLinks = await ev("[...document.querySelectorAll('a[href]')].filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('http://') || h.startsWith('https://') || h.startsWith('//'); }).length");
+    check(p.label + ": zero external outbound links", extLinks === 0, extLinks);
+
+    const bannedHit = await ev("/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b|CHPY|MRNY|AMDW)/i.test(document.body.innerText)");
+    check(p.label + ": zero banned copy, privacy leaks, or personal holdings", !bannedHit);
+
+    // Light/dark mode toggle check
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+    await send("Page.navigate", { url: p.u }); await sleep(350);
+    const darkBg = await ev("getComputedStyle(document.body).backgroundColor");
+    await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+    const lightState = JSON.parse(await ev("JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('payrank_theme'), bg: getComputedStyle(document.body).backgroundColor })"));
+    check(p.label + ": light/dark toggle switches cleanly and persists payrank_theme", darkBg === "rgb(11, 14, 20)" && lightState.theme === "light" && lightState.saved === "light" && lightState.bg === "rgb(247, 248, 250)", darkBg + " -> " + JSON.stringify(lightState));
+    await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+
+    // Zero horizontal scrolling at 390, 768, 1024, 1280
+    for (const vp of ddViewports) {
+      await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+      await sleep(150);
+      const dims = JSON.parse(await ev("JSON.stringify({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })"));
+      check(p.label + ": zero horizontal scroll at " + vp.w + "px", dims.sw <= dims.cw, JSON.stringify(dims));
+    }
+
+    if (p.label === "deep-dives 2026-12-18") {
+      await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+      await sleep(200);
+      const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
+      fs.writeFileSync("/workspace/payrank-deep-dive.png", Buffer.from(s.result.data, "base64"));
+    }
+  }
+
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
   for (const r of results) console.log(r);
