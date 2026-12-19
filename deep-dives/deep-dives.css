@@ -177,3 +177,8 @@ strong{color:var(--ink)}
   .dataCell{text-align:left;font-size:.8rem}
   .cellLabel{display:inline}
 }
+
+/* ===== Light mode contrast pass: crisp WCAG AA+ text, links, borders ===== */
+:root[data-theme="light"]{--ink:#0f172a;--ink2:#1e293b;--muted:#334155;--muted2:#475569;--line:#cbd5e1;--line2:#94a3b8;--accent:#1d4ed8;--btn:#1d4ed8;--pos:#047857;--neg:#b91c1c;--warn:#92400e;--border:#94a3b8;--calloutBg:#eff6ff;--calloutBorder:#93c5fd;--calloutInk:#1e3a8a}
+:root[data-theme="light"] .navLink.active,:root[data-theme="light"] .pillAccent{background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a}
+:root[data-theme="light"] .tkLink{border-bottom-color:#1d4ed8}

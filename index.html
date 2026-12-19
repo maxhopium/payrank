@@ -751,6 +751,120 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
 :root[data-theme="light"] .tierCapCallout.tierCapDmw b{color:#78350f}
 .tierStdList{margin:6px 0 8px;padding-left:18px}
 .tierStdList li{margin:2px 0}
+/* ===== Light mode contrast pass: crisp WCAG AA+ text, borders, badges, charts ===== */
+:root[data-theme="light"]{--ink:#0f172a;--ink2:#1e293b;--muted:#334155;--muted2:#475569;--line:#cbd5e1;--line2:#94a3b8;--accent:#1d4ed8;--btn:#1d4ed8;--pos:#047857;--neg:#b91c1c;--border:#94a3b8;--rowHover:rgba(29,78,216,.07);--sortBg:#dbeafe;--track:#cbd5e1;--calloutBg:#eff6ff;--calloutBorder:#93c5fd;--calloutInk:#1e3a8a}
+:root[data-theme="light"] ::placeholder{color:#475569;opacity:1}
+:root[data-theme="light"] a{color:#1d4ed8}
+:root[data-theme="light"] .brandLink,:root[data-theme="light"] .brandLink:hover{color:var(--ink)}
+:root[data-theme="light"] .pcTick{color:var(--ink)}
+:root[data-theme="light"] .pcTick:hover{color:#1d4ed8}
+/* leaderboard */
+:root[data-theme="light"] .dataNote strong{color:var(--ink)}
+:root[data-theme="light"] #tierTable tr.rk1 td.col-rank{color:#92400e}
+:root[data-theme="light"] #tierTable thead .thTip{border-bottom-color:#64748b}
+:root[data-theme="light"] #tierTable thead .thTip:hover,:root[data-theme="light"] #tierTable thead .thTip[aria-expanded=true]{border-bottom-color:#1d4ed8;color:#1d4ed8}
+:root[data-theme="light"] #tierTable th[aria-sort=ascending],:root[data-theme="light"] #tierTable th[aria-sort=descending],:root[data-theme="light"] #tierTable th[aria-sort=ascending] button,:root[data-theme="light"] #tierTable th[aria-sort=descending] button,:root[data-theme="light"] #tierTable th[aria-sort=ascending] button::after,:root[data-theme="light"] #tierTable th[aria-sort=descending] button::after{color:#1e40af}
+:root[data-theme="light"] button.sec{border-color:#94a3b8}
+:root[data-theme="light"] .beatBtn.active,:root[data-theme="light"] .beatBtn.riseBtn.active,:root[data-theme="light"] .beatBtn.meterBtn.active{background:#dbeafe;color:#1e3a8a;border-color:#1d4ed8}
+/* style badges: replace dark navy pills with crisp tinted light pills */
+:root[data-theme="light"] .persona{background:#f1f5f9;border-color:#64748b;color:#1e293b}
+:root[data-theme="light"] .persona.pAll{background:#f1f5f9;border-color:#64748b;color:#1e293b}
+:root[data-theme="light"] .persona.pMid{background:#f1f5f9;border-color:#64748b;color:#334155}
+:root[data-theme="light"] .persona.pGlass{background:#fef2f2;border-color:#dc2626;color:#991b1b}
+:root[data-theme="light"] .persona.pVolt{background:#fef3c7;border-color:#d97706;color:#92400e}
+:root[data-theme="light"] .persona.pHeavy{background:#ede9fe;border-color:#7c3aed;color:#5b21b6}
+:root[data-theme="light"] .persona.pSteady{background:#d1fae5;border-color:#059669;color:#065f46}
+:root[data-theme="light"] .persona.pRising{background:#e0f2fe;border-color:#0284c7;color:#075985}
+:root[data-theme="light"] .persona.pCold{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+:root[data-theme="light"] .persona.pHidden{background:#ccfbf1;border-color:#0d9488;color:#115e59}
+:root[data-theme="light"] a.stylePill.on{background:#dbeafe!important;color:#1e3a8a!important;border-color:#1d4ed8!important}
+:root[data-theme="light"] .styleGuide h3{color:#1e40af}
+/* stat sheet hero */
+:root[data-theme="light"] .ssWhy{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;border-left:3px solid #b45309}
+:root[data-theme="light"] .ssBig b,:root[data-theme="light"] .breakTotal{color:#92400e}
+:root[data-theme="light"] .ssPrice{color:#334155}
+:root[data-theme="light"] .ssName{color:#334155}
+:root[data-theme="light"] .scoutNote h2{color:#0f766e}
+:root[data-theme="light"] .scoutNote p{color:#1e293b}
+:root[data-theme="light"] .aboutPill{background:#f1f5f9;border-color:#94a3b8;color:#1e293b}
+:root[data-theme="light"] .aboutSum,:root[data-theme="light"] .pcWhy{color:#1e293b}
+:root[data-theme="light"] .ssSection h2,:root[data-theme="light"] .perfTitleGroup h2{color:var(--ink)}
+:root[data-theme="light"] .pcPts,:root[data-theme="light"] .pcTrend.steady{color:#1e293b}
+/* edge meter */
+:root[data-theme="light"] .emTop h2{color:#5b21b6}
+:root[data-theme="light"] .emScore b{color:#0f172a}
+:root[data-theme="light"] .emScore span,:root[data-theme="light"] .emRank{color:#5b21b6}
+:root[data-theme="light"] .emNote{color:#334155}
+:root[data-theme="light"] .emPills span{background:#f8fafc;border-color:#94a3b8;color:#1e293b}
+:root[data-theme="light"] .emPills b{color:#0f172a}
+/* score breakdown pillars */
+:root[data-theme="light"] .pillarWt{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}
+:root[data-theme="light"] .pillarRank{background:#f1f5f9;border-color:#94a3b8;color:#1e293b}
+:root[data-theme="light"] .pillarRank.top10{background:#d1fae5;border-color:#059669;color:#065f46}
+:root[data-theme="light"] .pillarRank.top25{background:#e0f2fe;border-color:#0284c7;color:#075985}
+:root[data-theme="light"] .pillarPts{color:#1e293b}
+:root[data-theme="light"] .pillarTrack{background:#e2e8f0;border:1px solid #cbd5e1}
+:root[data-theme="light"] .pillarTick{background:#0f172a}
+:root[data-theme="light"] .pillarMedLab{color:#475569}
+/* performance chart controls, readout, verdicts */
+:root[data-theme="light"] .perfDate{color:var(--ink)}
+:root[data-theme="light"] .perfItem.px b{color:#1d4ed8}
+:root[data-theme="light"] .perfItem.pay b{color:#92400e}
+:root[data-theme="light"] .perfItem.add b{color:#047857}
+:root[data-theme="light"] .perfItem.und b{color:#c2410c}
+:root[data-theme="light"] .perfChk{background:#ffffff;border-color:#475569}
+:root[data-theme="light"] .perfReinvBtn.active .perfChk{background:#047857;border-color:#047857}
+:root[data-theme="light"] .perfReinvBtn.active{background:#ecfdf5;border-color:#047857;color:#064e3b}
+:root[data-theme="light"] .perfReinvBtn:hover{color:var(--ink);border-color:#1d4ed8}
+:root[data-theme="light"] .perfShareGrowth{background:#ecfdf5;border-color:#059669;color:#064e3b}
+:root[data-theme="light"] .perfShareGrowth b{color:#047857}
+:root[data-theme="light"] .perfVerdict,:root[data-theme="light"] .perfVerdict.behind{background:#fff7ed;border-color:#ea580c;color:#7c2d12}
+:root[data-theme="light"] .perfVerdict.ahead{background:#ecfdf5;border-color:#059669;color:#064e3b}
+:root[data-theme="light"] .perfVerdict.even{background:#f1f5f9;border-color:#64748b;color:#1e293b}
+/* performance chart SVG lines, dots, grid */
+:root[data-theme="light"] .perfSvg line{stroke:#cbd5e1}
+:root[data-theme="light"] .perfSvg line[stroke="#7d90ad"]{stroke:#64748b}
+:root[data-theme="light"] .perfSvg polyline[stroke="#5fb3ff"]{stroke:#1d4ed8}
+:root[data-theme="light"] .perfSvg polyline[stroke="#3ddc84"]{stroke:#047857}
+:root[data-theme="light"] .perfSvg polyline[stroke="#ff8a5b"]{stroke:#c2410c}
+:root[data-theme="light"] .perfSvg path[stroke="#f5b841"]{stroke:#b45309}
+:root[data-theme="light"] .perfSvg path[fill^="rgba(245,184,65"]{fill:rgba(180,83,9,.14)}
+:root[data-theme="light"] .perfSvg polygon[fill^="rgba(61,220,132"]{fill:rgba(4,120,87,.12)}
+:root[data-theme="light"] .perfSvg circle[fill="#f5b841"]{fill:#b45309}
+:root[data-theme="light"] .perfSvg circle[fill="#5fb3ff"]{fill:#1d4ed8}
+:root[data-theme="light"] .perfSvg circle[fill="#3ddc84"]{fill:#047857}
+:root[data-theme="light"] .perfSvg circle[fill="#ff8a5b"]{fill:#c2410c}
+:root[data-theme="light"] .perfSvg circle[stroke="#0e1420"]{stroke:#ffffff}
+:root[data-theme="light"] .perfSw[style*="#3ddc84"]{background:#047857!important}
+:root[data-theme="light"] .perfSw[style*="#5fb3ff"]{background:#1d4ed8!important}
+:root[data-theme="light"] .perfSw[style*="#f5b841"]{background:#b45309!important}
+:root[data-theme="light"] .perfSw.dash[style*="#ff8a5b"]{border-top-color:#c2410c!important}
+:root[data-theme="light"] .perfDot[style*="#3ddc84"]{background:#047857!important}
+:root[data-theme="light"] .perfDot[style*="#5fb3ff"]{background:#1d4ed8!important}
+:root[data-theme="light"] .perfDot[style*="#f5b841"]{background:#b45309!important}
+:root[data-theme="light"] .perfDot[style*="#ff8a5b"]{background:#c2410c!important}
+/* weekly payout bar chart */
+:root[data-theme="light"] .ssChart text{fill:#334155}
+:root[data-theme="light"] .ssChart text.val{fill:#0f172a}
+:root[data-theme="light"] .ssChart line{stroke:#cbd5e1}
+:root[data-theme="light"] .ssChart rect[fill="#5fb3ff"]{fill:#1d4ed8}
+:root[data-theme="light"] .ssChart rect[fill="#4b5b78"]{fill:#64748b}
+:root[data-theme="light"] .ssHist tfoot td{border-top-color:#94a3b8}
+:root[data-theme="light"] .ssEmpty{border-color:#94a3b8}
+/* screener badges */
+:root[data-theme="light"] .meterBadge,:root[data-theme="light"] .meterBadge.strong{background:#ede9fe;border-color:#7c3aed;color:#5b21b6}
+:root[data-theme="light"] .meterBadge.loaded{background:#d1fae5;border-color:#059669;color:#065f46}
+:root[data-theme="light"] .meterBadge.mixed{background:#fef3c7;border-color:#d97706;color:#92400e}
+:root[data-theme="light"] .meterBadge.uphill{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+:root[data-theme="light"] .edgeBadge{background:#d1fae5;border-color:#059669;color:#065f46}
+:root[data-theme="light"] .trendBadge{background:#fef3c7;border-color:#d97706;color:#92400e}
+:root[data-theme="light"] .whyLink,:root[data-theme="light"] .whyLink:hover{color:#1d4ed8}
+/* come-up spotlight (if shown) */
+:root[data-theme="light"] .comeUpSec{background:#ffffff;border-color:#94a3b8}
+:root[data-theme="light"] .comeUpHead h3{color:#047857}
+:root[data-theme="light"] .cuCard{background:#f8fafc;border-color:#94a3b8;border-left-color:#047857}
+:root[data-theme="light"] .cuTk{color:#0f172a}
+:root[data-theme="light"] .cuTurn{background:#fef3c7;border-color:#d97706;color:#92400e}
 </style>
 </head>
 <body>
