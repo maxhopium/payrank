@@ -520,6 +520,74 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       }
     }
     await ev("localStorage.setItem('payrank_theme', 'dark')");
+
+  // ---------- "New here?" beginner explainer modal ----------
+  {
+    const nhState = "(() => { const m = document.getElementById('newHereModal'); const b = document.getElementById('newHereBtn'); const de = document.documentElement; const d = m && m.querySelector('.nhDialog'); const body = m && m.querySelector('.nhBody'); return JSON.stringify({ exists: !!m && !!b, open: !!m && !m.hidden, expanded: b ? b.getAttribute('aria-expanded') : null, lock: de.classList.contains('nhLock'), bodyOverflow: getComputedStyle(document.body).overflowY, docSw: de.scrollWidth, docCw: de.clientWidth, dlgSw: d ? d.scrollWidth : 0, dlgCw: d ? d.clientWidth : 0, bodySw: body ? body.scrollWidth : 0, bodyCw: body ? body.clientWidth : 0, focus: document.activeElement ? (document.activeElement.id || document.activeElement.className) : null, scrollY: window.scrollY }); })()";
+    const key = async (k, code, vk) => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await sleep(120); };
+    const clickSel = async (sel) => { const [x, y] = await center(sel); await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y); await sleep(180); };
+    for (const theme of ["dark", "light"]) {
+      for (const vp of [{ w: 390, h: 844, mob: true }, { w: 1280, h: 860, mob: false }]) {
+        const tag = theme + " New here? " + vp.w + "px";
+        await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+        await send("Page.navigate", { url: url + "?nh=" + theme + vp.w }); await sleep(300);
+        await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + ")");
+        await send("Page.navigate", { url: url + "?nh2=" + theme + vp.w }); await sleep(800);
+        const hdr = JSON.parse(await ev("(() => { const b = document.getElementById('newHereBtn'); if (!b) return JSON.stringify({ missing: true }); const r = b.getBoundingClientRect(), dd = document.getElementById('deepDivesLink').getBoundingClientRect(), tt = document.getElementById('themeToggle').getBoundingClientRect(), h = document.querySelector('body>main>header').getBoundingClientRect(); return JSON.stringify({ text: b.textContent.trim(), visible: r.width > 0 && r.height > 0, inHeader: r.top >= h.top && r.bottom <= h.bottom + 1 && r.left >= 0 && r.right <= window.innerWidth, afterDeepDives: r.left >= dd.right - 1 || r.top >= dd.bottom - 1, sameRowAsDeepDives: Math.abs(r.top - dd.top) < 3, beforeToggle: r.right <= tt.left + 1 || r.bottom <= tt.top + 1, h: Math.round(r.height) }); })()"));
+        check(tag + ": compact 'New here?' button sits in the header beside Deep Dives / theme toggle", !hdr.missing && hdr.text === "New here?" && hdr.visible && hdr.inHeader && hdr.afterDeepDives && hdr.beforeToggle, JSON.stringify(hdr));
+        let st = JSON.parse(await ev(nhState));
+        check(tag + ": modal is closed on page load", st.exists && !st.open && !st.lock, JSON.stringify(st));
+        await clickSel("#newHereBtn");
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": clicking 'New here?' opens the modal and locks background scroll", st.open && st.expanded === "true" && st.lock && st.bodyOverflow === "hidden", JSON.stringify(st));
+        const copy = await ev("document.getElementById('newHereModal').innerText");
+        const want = ["What's a weekly-pay ETF?", "any normal stock brokerage app", "What's the catch?", "Big weekly payouts don't automatically mean profit", "How to read the tier list", "all 143 weekly-pay funds", "S-Tier", "D-Tier", "What the tags mean", "Highlander", "Kaiju", "Honeypot", "Dead Man Walking", "Data-driven rankings, updated every Friday. Not financial advice.", "Got it"];
+        const missing = want.filter(t => !copy.toLowerCase().includes(t.toLowerCase()));
+        check(tag + ": modal has the plain-English explainer sections, tag badges, footer note, and Got it", missing.length === 0 && await ev("document.querySelectorAll('#newHereModal a').length === 0"), missing.join(" | "));
+        check(tag + ": zero horizontal scroll with the modal open (document + dialog + dialog body)", st.docSw <= st.docCw && st.dlgSw <= st.dlgCw && st.bodySw <= st.bodyCw, JSON.stringify({ doc: st.docSw + "/" + st.docCw, dlg: st.dlgSw + "/" + st.dlgCw, body: st.bodySw + "/" + st.bodyCw }));
+        const before = st.scrollY;
+        await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 4, y: Math.round(vp.h / 2), deltaX: 0, deltaY: 400 }); await sleep(200);
+        const afterWheel = JSON.parse(await ev(nhState));
+        check(tag + ": background page does not scroll while the modal is open", afterWheel.scrollY === before && afterWheel.open, before + " -> " + afterWheel.scrollY);
+        const ct = JSON.parse(await ev(contrastFn));
+        check(tag + ": every text element in the open modal and page has >= 4.5:1 contrast", ct.bad.length === 0 && ct.n > 10, ct.n + " checked, min " + ct.min + (ct.bad.length ? ", bad: " + ct.bad.join(" | ") : ""));
+        if (vp.w === 390 && theme === "dark") { await shot("../payrank-new-here-mobile.png"); }
+        // close via Escape
+        await key("Escape", "Escape", 27);
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": Escape closes the modal, unlocks scroll, and returns focus to the button", !st.open && !st.lock && st.bodyOverflow !== "hidden" && st.expanded === "false" && st.focus === "newHereBtn", JSON.stringify(st));
+        // close via Got it
+        await clickSel("#newHereBtn");
+        await clickSel("#newHereGot");
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": 'Got it' closes the modal and unlocks scroll", !st.open && !st.lock, JSON.stringify(st));
+        // close via x
+        await clickSel("#newHereBtn");
+        await clickSel("#newHereX");
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": the x button closes the modal and unlocks scroll", !st.open && !st.lock, JSON.stringify(st));
+        // close via backdrop
+        await clickSel("#newHereBtn");
+        const bp = JSON.parse(await ev("(() => { const r = document.querySelector('#newHereModal .nhDialog').getBoundingClientRect(); return JSON.stringify([Math.max(2, Math.round(r.left / 2)), Math.max(2, Math.round(r.top / 2))]); })()"));
+        await mouse("mousePressed", bp[0], bp[1]); await mouse("mouseReleased", bp[0], bp[1]); await sleep(180);
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": clicking the backdrop closes the modal and unlocks scroll", !st.open && !st.lock, JSON.stringify({ bp, st }));
+        // clicking inside the dialog does not close it
+        await clickSel("#newHereBtn");
+        await clickSel("#newHereTitle");
+        st = JSON.parse(await ev(nhState));
+        check(tag + ": clicking inside the dialog keeps it open", st.open, JSON.stringify(st));
+        await key("Tab", "Tab", 9);
+        const f1 = await ev("document.activeElement.id");
+        await key("Tab", "Tab", 9);
+        const f2 = await ev("document.activeElement.id");
+        check(tag + ": Tab keeps keyboard focus inside the open dialog", ["newHereX", "newHereGot"].includes(f1) && ["newHereX", "newHereGot"].includes(f2) && f1 !== f2, f1 + " -> " + f2);
+        await key("Escape", "Escape", 27);
+      }
+    }
+    check("New here? button label contains no banned copy", await ev("!/(hose|friday drinks|yamaguchi|kauai)/i.test(document.getElementById('newHereBtn').textContent + document.getElementById('newHereModal').textContent)"));
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+  }
   }
 
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
