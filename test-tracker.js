@@ -563,23 +563,38 @@ eq("dead man walking: RBLY, CHPY, MRNY, and AMDW are not flagged", ["RBLY", "CHP
 eq("dead man walking: tier rows carry aum, average daily volume, inception date, age, and the flag", vlist.length > 0 && vlist.filter(r => r.source === "verified").every(r => "aum" in r && "avgDailyDollarVol" in r && "inceptionDate" in r && "fundAgeDays" in r && typeof r.closureRisk === "boolean") ? 1 : 0, 1);
 eq("character tags markup: badge, tooltip hook, tag filter, stat sheet facts, and rule note are in the page", /class="charTag /.test(htmlSrc) && /id="tagFilter"/.test(htmlSrc) && /\.charTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /"ssInception"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /stat\("Inception Date", esc\(inceptionText\(r\)\)/.test(htmlSrc) && /"ssRiskCallout"/.test(htmlSrc) && /"ssCharCallout"/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
 const dmNote = (htmlSrc.match(/<p class="muted" id="closureRiskNote">[\s\S]*?<\/p>/) || [""])[0];
-eq("character tags rule note documents all 5 tags and Dead Man Walking thresholds", /Dead Man Walking/.test(dmNote) && /Yield Trap/.test(dmNote) && /Rookie/.test(dmNote) && /Heavyweight/.test(dmNote) && /Cash Cow/.test(dmNote) && /180 days/.test(dmNote) && /under \$5 million/.test(dmNote) && /under \$10 million/.test(dmNote) && /under \$100,000 per day/.test(dmNote) ? 1 : 0, 1);
+eq("persona rule note documents all 9 personas and Dead Man Walking thresholds", /Dead Man Walking/.test(dmNote) && /Honeypot/.test(dmNote) && /Ronin/.test(dmNote) && /Highlander/.test(dmNote) && /Prodigy/.test(dmNote) && /Kaiju/.test(dmNote) && /Chrono/.test(dmNote) && /Cipher/.test(dmNote) && /Basalt/.test(dmNote) && !/Yield Trap<\/strong>|Rookie<\/strong>|Heavyweight<\/strong>|Cash Cow<\/strong>/.test(dmNote) && /180 days/.test(dmNote) && /under \$5 million/.test(dmNote) && /under \$10 million/.test(dmNote) && /under \$100,000 per day/.test(dmNote) ? 1 : 0, 1);
 eq("dead man walking: old Closure Risk label is gone from visible page copy", /Closure Risk/.test(htmlSrc.replace(/\/\*[\s\S]*?\*\//g, "")) ? 1 : 0, 0);
 eq("character tags use squared 2px corners and distinct dark/light colors", /\.charTag,\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.charDmw\{[^}]*#f0c14b/.test(htmlSrc) && /:root\[data-theme="light"\]/.test(htmlSrc) ? 1 : 0, 1);
 
 // ---- PayRank Character Tags, Sharp Labels, Theme Toggle, and Banned Copy ----
 const tagCounts = T.characterTagCounts(vlist);
-eq("character tags: all 5 tags are represented across the 143 funds", T.CHARACTER_TAG_ORDER.every(k => tagCounts[k] > 0) ? 1 : 0, 1);
-eq("character tags: Dead Man Walking count matches closureRiskOf exactly", tagCounts.dmw, vlist.filter(r => T.closureRiskOf(r)).length);
-eq("character tags: priority order DMW > Yield Trap > Rookie > Heavyweight > Cash Cow", (() => {
-  const synthDmw = { source: "verified", fundAgeDays: 200, aum: 3e6, avgDailyDollarVol: 50000, yld: 95, nav: -40, cv: 10, tier: "S" };
-  const synthYt = { source: "verified", fundAgeDays: 200, aum: 8e8, avgDailyDollarVol: 1e7, yld: 75, nav: -30, cv: 20, tier: "C" };
-  const synthRk = { source: "verified", fundAgeDays: 90, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: 5, cv: 10, tier: "A" };
-  const synthHw = { source: "verified", fundAgeDays: 300, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: 5, cv: 10, tier: "B" };
-  const synthCc = { source: "verified", fundAgeDays: 300, aum: 5e7, avgDailyDollarVol: 1e6, yld: 30, nav: 2.5, cv: 18, tier: "A" };
-  const synthNone = { source: "verified", fundAgeDays: 300, aum: 5e7, avgDailyDollarVol: 1e6, yld: 30, nav: -5, cv: 35, tier: "B" };
-  return T.getCharacterTag(synthDmw) === "dmw" && T.getCharacterTag(synthYt) === "yieldTrap" && T.getCharacterTag(synthRk) === "rookie" && T.getCharacterTag(synthHw) === "heavyweight" && T.getCharacterTag(synthCc) === "cashCow" && T.getCharacterTag(synthNone) === null ? 1 : 0;
+eq("personas: all 9 personas are represented across the 143 funds", T.CHARACTER_TAG_ORDER.length === 9 && T.CHARACTER_TAG_ORDER.every(k => tagCounts[k] > 0) ? 1 : 0, 1);
+eq("personas: names are exactly the 9-persona roster", T.CHARACTER_TAG_ORDER.map(k => T.CHARACTER_TAGS[k]).join("|"), "Dead Man Walking|Honeypot|Ronin|Highlander|Prodigy|Kaiju|Chrono|Cipher|Basalt");
+eq("personas: old persona names (Yield Trap, Rookie, Heavyweight, Cash Cow) are gone from the roster, filter, and rule note", !/(Yield Trap|Rookie|Heavyweight|Cash Cow)/.test(JSON.stringify(T.CHARACTER_TAGS) + dmNote) ? 1 : 0, 1);
+eq("personas: Dead Man Walking count matches closureRiskOf exactly", tagCounts.dmw, vlist.filter(r => T.closureRiskOf(r)).length);
+eq("personas: priority order DMW > Honeypot > Ronin > Highlander > Prodigy > Kaiju > Chrono > Cipher > Basalt", (() => {
+  const synthDmw = { source: "verified", ticker: "WNTR", name: "Short Fund", fundAgeDays: 200, aum: 3e6, avgDailyDollarVol: 50000, yld: 95, nav: -40, tr: 10, cv: 10, tier: "S", trendChangePct: 30 };
+  const synthHp = { source: "verified", ticker: "XXXX", name: "Inverse Fund", fundAgeDays: 200, aum: 8e8, avgDailyDollarVol: 1e7, yld: 75, nav: -30, tr: -20, cv: 20, tier: "C", trendChangePct: 0 };
+  const synthRn = { source: "verified", ticker: "FIAT", name: "YieldMax Short COIN Option Income Strategy ETF", fundAgeDays: 300, aum: 6e7, avgDailyDollarVol: 1e6, yld: 60, nav: 5, tr: 20, cv: 10, tier: "S", trendChangePct: 0 };
+  const synthRnName = { source: "verified", ticker: "ZZZZ", name: "Some Bear Income ETF", fundAgeDays: 300, aum: 6e7, avgDailyDollarVol: 1e6, yld: 20, nav: -5, tr: -3, cv: 40, tier: "C", trendChangePct: 0 };
+  const synthHl = { source: "verified", ticker: "CVNY", name: "YieldMax CVNA Option Income Strategy ETF", fundAgeDays: 300, aum: 3e7, avgDailyDollarVol: 6e5, yld: 60, nav: 3, tr: 18, cv: 22, tier: "S", trendChangePct: 0 };
+  const synthPr = { source: "verified", ticker: "YSPC", name: "YieldMax SPCX Option Income Strategy ETF", fundAgeDays: 90, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: -5, tr: 1, cv: 40, tier: "A", trendChangePct: 0 };
+  const synthKj = { source: "verified", ticker: "CHPY", name: "YieldMax Semiconductor Portfolio Option Income ETF", fundAgeDays: 300, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: -12, tr: -6, cv: 40, tier: "B", trendChangePct: 25 };
+  const synthCh = { source: "verified", ticker: "AVGW", name: "Roundhill AVGO WeeklyPay ETF", fundAgeDays: 300, aum: 8e7, avgDailyDollarVol: 1e6, yld: 30, nav: -4, tr: 4, cv: 40, tier: "A", trendChangePct: 25 };
+  const synthCi = { source: "verified", ticker: "BRKC", name: "YieldMax BRK.B Option Income Strategy ETF", fundAgeDays: 300, aum: 3e7, avgDailyDollarVol: 5e5, yld: 20, nav: -3, tr: 8, cv: 40, tier: "A", trendChangePct: 0 };
+  const synthBa = { source: "verified", ticker: "WEEK", name: "Roundhill Weekly T-Bill ETF", fundAgeDays: 300, aum: 8e7, avgDailyDollarVol: 1e6, yld: 4, nav: -1, tr: 1, cv: 18, tier: "S", trendChangePct: 0 };
+  const synthNone = { source: "verified", ticker: "AAPW", name: "Roundhill AAPL WeeklyPay ETF", fundAgeDays: 300, aum: 8e7, avgDailyDollarVol: 1e6, yld: 30, nav: -8, tr: -2, cv: 35, tier: "B", trendChangePct: 5 };
+  const got = [synthDmw, synthHp, synthRn, synthRnName, synthHl, synthPr, synthKj, synthCh, synthCi, synthBa, synthNone].map(f => String(T.getCharacterTag(f)));
+  return got.join("|") === "dmw|honeypot|ronin|ronin|highlander|prodigy|kaiju|chrono|cipher|basalt|null" ? 1 : 0;
 })(), 1);
+{
+  const personaCounts = T.characterTagCounts(vlist);
+  const untagged = vlist.filter(r => !T.getCharacterTag(r)).length;
+  eq("personas: distribution sums to all 143 funds", T.CHARACTER_TAG_ORDER.reduce((a, k) => a + personaCounts[k], 0) + untagged, vlist.length);
+  eq("personas: Ronin is exactly the 6 inverse/short funds (WNTR FIAT DIPS SLTY YQQQ CRSH)", vlist.filter(r => T.getCharacterTag(r) === "ronin").map(r => r.ticker).sort().join(" "), "CRSH DIPS FIAT SLTY WNTR YQQQ");
+  eq("personas: no Dead Man Walking fund carries another persona", vlist.filter(r => T.closureRiskOf(r)).every(r => T.getCharacterTag(r) === "dmw") ? 1 : 0, 1);
+}
 eq("character tags: every tagged fund has a non-empty plain-English tooltip without banned abbreviations", vlist.filter(r => T.getCharacterTag(r)).every(r => { const tip = T.characterTagTip(r); return tip.length > 20 && !/\b(Sep|Dec|12W|CV|NAV|ROC|sh|avg|Ann\.|n\/a|vs\.)\b|\bEst\./i.test(tip); }) ? 1 : 0, 1);
 eq("boring labels eliminated: zero All-Rounder, Steady Anchor, Rising Contender, Cold Streak, or Middle of the Pack", !/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack)/.test(htmlSrc) ? 1 : 0, 1);
 eq("banned copy and privacy strings absent from index.html", !/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(htmlSrc) ? 1 : 0, 1);

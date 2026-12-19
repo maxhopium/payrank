@@ -182,3 +182,79 @@ strong{color:var(--ink)}
 :root[data-theme="light"]{--ink:#0f172a;--ink2:#1e293b;--muted:#334155;--muted2:#475569;--line:#cbd5e1;--line2:#94a3b8;--accent:#1d4ed8;--btn:#1d4ed8;--pos:#047857;--neg:#b91c1c;--warn:#92400e;--border:#94a3b8;--calloutBg:#eff6ff;--calloutBorder:#93c5fd;--calloutInk:#1e3a8a}
 :root[data-theme="light"] .navLink.active,:root[data-theme="light"] .pillAccent{background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a}
 :root[data-theme="light"] .tkLink{border-bottom-color:#1d4ed8}
+
+
+/* ===== Neo-Tokyo cypherpunk terminal (dark) + Kyoto blueprint / Highland ink (light) ===== */
+:root{
+  --bg:#06080f;--surface:#080b14;--card:#0a0e1a;--card2:#0f1424;--top:#131a2c;
+  --ink:#e9eef8;--ink2:#cfd8e8;--muted:#9aa8c0;--muted2:#8b99b3;
+  --line:#1b2438;--line2:#2a3654;--accent:#2ee6f0;--btn:#0e7490;--pos:#34e3a0;--neg:#ff7b7b;--warn:#ffb27a;
+  --border:#46557a;--calloutBg:#0b1a2a;--calloutBorder:#1f4f6b;--calloutInk:#d3eefb;
+  --ember:#ff7a45;--hudLine:rgba(46,230,240,.32);--gridLine:rgba(96,150,220,.045);
+  --plate:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+}
+:root[data-theme="light"]{
+  --bg:#f5f4f0;--surface:#fbfaf7;--card:#fffefb;--card2:#f1efe8;--top:#ebe8df;
+  --ink:#0f172a;--ink2:#1e293b;--muted:#334155;--muted2:#475569;
+  --line:#d6d2c6;--line2:#9a958a;--accent:#1d4ed8;--btn:#1d4ed8;--pos:#047857;--neg:#b91c1c;--warn:#9a3412;
+  --border:#8a8578;--calloutBg:#eef2ff;--calloutBorder:#93a5e8;--calloutInk:#1e3a8a;
+  --ember:#b91c1c;--hudLine:rgba(29,78,216,.38);--gridLine:rgba(29,78,216,.05);
+}
+html{background:var(--bg)}
+body{background-color:var(--bg);background-image:linear-gradient(var(--gridLine) 1px,transparent 1px),linear-gradient(90deg,var(--gridLine) 1px,transparent 1px);background-size:32px 32px;background-attachment:fixed}
+.siteHeader{position:relative;border-bottom:1px solid var(--line2);padding:9px 0 8px}
+.siteHeader::after{content:"";position:absolute;left:0;bottom:-1px;width:min(220px,45%);height:2px;background:linear-gradient(90deg,var(--accent),var(--ember));pointer-events:none}
+.brandName{letter-spacing:.06em;text-transform:uppercase;font-weight:900}
+.brandName::before{content:"// ";color:var(--accent);font-family:var(--mono);font-weight:700}
+.brandSep{color:var(--ember)}
+.navLink,.themeToggle,.pill{border-radius:0!important;clip-path:var(--plate);letter-spacing:.05em;text-transform:uppercase}
+.navLink.active,.pillAccent{border-color:var(--accent);color:var(--accent)}
+.crumbs{letter-spacing:.06em;text-transform:uppercase}
+.crumbs::before{content:"\25C8 ";color:var(--ember)}
+h1.pageTitle{letter-spacing:-.02em}
+h2.secTitle{color:var(--ink2);border-bottom:1px dashed var(--line2);letter-spacing:.12em}
+h2.secTitle::before{content:"\25B8 ";color:var(--ember)}
+.card,.callout,.warnBox,.postCard,.dataRows,.vsCard,.statBox{
+  border-radius:0!important;
+  background-image:linear-gradient(var(--hudLine),var(--hudLine)),linear-gradient(var(--hudLine),var(--hudLine)),linear-gradient(var(--hudLine),var(--hudLine)),linear-gradient(var(--hudLine),var(--hudLine));
+  background-repeat:no-repeat;background-size:12px 1px,1px 12px,12px 1px,1px 12px;background-position:left top,left top,right bottom,right bottom;
+}
+.postCard{border-left:3px solid var(--accent)}
+.postCard:hover{box-shadow:inset 2px 0 0 var(--ember)!important}
+.statBox{border-top:2px solid var(--accent)}
+.tier{clip-path:var(--plate);border-radius:0!important;font-weight:800}
+.tS{background-color:#ffc24d;background-image:linear-gradient(135deg,#ffe08a,#ffb02e 60%,#ff8a3d);color:#2a1400;border-color:#ffd166}
+.tA{background:linear-gradient(135deg,rgba(46,230,240,.30),rgba(46,230,240,.12));color:#7df3fb;border-color:rgba(46,230,240,.75)}
+.tB{background:linear-gradient(135deg,rgba(52,227,160,.26),rgba(52,227,160,.10));color:#5ff0b8;border-color:rgba(52,227,160,.65)}
+.tC{background:linear-gradient(135deg,rgba(125,170,255,.24),rgba(125,170,255,.08));color:#b4ccff;border-color:rgba(125,170,255,.6)}
+.tD{background:linear-gradient(135deg,rgba(255,122,69,.26),rgba(255,90,110,.12));color:#ffab8a;border-color:rgba(255,122,69,.7)}
+:root[data-theme="light"] .tS{background-color:#fcd34d;background-image:linear-gradient(135deg,#fde68a,#fcd34d 60%,#fbbf24);color:#451a03;border-color:#b45309}
+:root[data-theme="light"] .tA{background:#e0f2fe;color:#075985;border-color:#0284c7}
+:root[data-theme="light"] .tB{background:#d1fae5;color:#065f46;border-color:#059669}
+:root[data-theme="light"] .tC{background:#e0e7ff;color:#1e3a8a;border-color:#4f46e5}
+:root[data-theme="light"] .tD{background:#ffedd5;color:#9a3412;border-color:#c2410c}
+.charTag{clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);border-radius:0!important;letter-spacing:.06em}
+/* archived edition labels mapped onto the current persona palette */
+.tagDmw{border-color:rgba(255,138,76,.8);color:#ffb27a;background:rgba(220,60,60,.16)}
+.tagYieldTrap,.tagHoneypot{border-color:rgba(244,114,182,.8);color:#f9a8d4;background:rgba(219,39,119,.18)}
+.tagRookie,.tagProdigy{border-color:rgba(34,211,238,.8);color:#67e8f9;background:rgba(6,182,212,.16)}
+.tagCashCow,.tagBasalt{border-color:rgba(148,180,196,.75);color:#c3d6df;background:rgba(71,105,120,.26)}
+.tagHeavyweight,.tagKaiju{border-color:rgba(251,146,60,.85);color:#fdba74;background:rgba(234,88,12,.18)}
+.tagRonin{border-color:rgba(192,132,252,.8);color:#d8b4fe;background:rgba(147,51,234,.18)}
+.tagHighlander{border-color:rgba(250,204,21,.8);color:#fde047;background:rgba(16,185,129,.16)}
+.tagChrono{border-color:rgba(129,140,248,.85);color:#a5b4fc;background:rgba(79,70,229,.2)}
+.tagCipher{border-color:rgba(45,212,191,.8);color:#5eead4;background:rgba(13,148,136,.18)}
+:root[data-theme="light"] .tagDmw{border-color:#c2410c;color:#9a3412;background:#ffedd5}
+:root[data-theme="light"] .tagYieldTrap,:root[data-theme="light"] .tagHoneypot{border-color:#be185d;color:#9d174d;background:#fce7f3}
+:root[data-theme="light"] .tagRookie,:root[data-theme="light"] .tagProdigy{border-color:#0e7490;color:#155e75;background:#cffafe}
+:root[data-theme="light"] .tagCashCow,:root[data-theme="light"] .tagBasalt{border-color:#475569;color:#334155;background:#e2e8f0}
+:root[data-theme="light"] .tagHeavyweight,:root[data-theme="light"] .tagKaiju{border-color:#c2410c;color:#9a3412;background:#ffedd5}
+:root[data-theme="light"] .tagRonin{border-color:#7e22ce;color:#6b21a8;background:#f3e8ff}
+:root[data-theme="light"] .tagHighlander{border-color:#a16207;color:#713f12;background:#fef9c3}
+:root[data-theme="light"] .tagChrono{border-color:#4338ca;color:#3730a3;background:#e0e7ff}
+:root[data-theme="light"] .tagCipher{border-color:#0f766e;color:#115e59;background:#ccfbf1}
+:root[data-theme="light"] .navLink.active,:root[data-theme="light"] .pillAccent{background:#dbeafe;border-color:#1d4ed8;color:#1e3a8a}
+:root[data-theme="light"] .brandName::before{color:#b91c1c}
+.dataRow.head{background-color:var(--card2)}
+.siteFooter{letter-spacing:.06em;border-top-style:dashed}
+@media(max-width:600px){.brandName::before{content:none}}

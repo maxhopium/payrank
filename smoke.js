@@ -320,7 +320,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("dead man walking: funds younger than 180 days are not flagged (" + crData.young.length + " young: " + crData.young.join(",") + "; small ones: " + (crData.youngDire.join(",") || "none") + ")", crData.youngFlagged.length === 0, crData.youngFlagged.join(","));
   const crTable = JSON.parse(await ev("(() => { const flagged = " + JSON.stringify(crData.flagged) + "; const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; let good = 0, bad = [], style = null; rows.forEach(r => { const t = r.querySelector('.pcTick').textContent.trim(); const tag = r.querySelector('.riskTag'); const want = flagged.includes(t); if (!!tag === want && (!tag || tag.textContent.trim() === 'Dead Man Walking')) good++; else bad.push(t); if (tag && !style) { const cs = getComputedStyle(tag); style = { radius: cs.borderTopLeftRadius, color: cs.color, font: cs.fontFamily, tip: (tag.getAttribute('data-ptip') || '').slice(0, 400) }; } }); return JSON.stringify({ rows: rows.length, good, bad: bad.slice(0, 8), style, overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
   check("dead man walking: table renders the Dead Man Walking badge on exactly the flagged funds", crTable.rows === crData.n && crTable.good === crTable.rows && !crTable.overflow, JSON.stringify({ rows: crTable.rows, good: crTable.good, bad: crTable.bad, overflow: crTable.overflow }));
-  check("dead man walking: badge is amber, square-cornered, monospace, with a hover tooltip", !!crTable.style && crTable.style.radius === "2px" && crTable.style.color === "rgb(240, 193, 75)" && /mono|Menlo|Consolas|monospace/i.test(crTable.style.font) && /^Dead Man Walking: inception [A-Z][a-z]+ \d{1,2}, \d{4}/.test(crTable.style.tip) && /6 months/.test(crTable.style.tip), JSON.stringify(crTable.style));
+  check("dead man walking: badge is amber-crimson, chamfered, monospace, monospace, with a hover tooltip", !!crTable.style && crTable.style.radius === "0px" && crTable.style.color === "rgb(255, 178, 122)" && /mono|Menlo|Consolas|monospace/i.test(crTable.style.font) && /^Dead Man Walking: inception [A-Z][a-z]+ \d{1,2}, \d{4}/.test(crTable.style.tip) && /6 months/.test(crTable.style.tip), JSON.stringify(crTable.style));
   const crFlag = crData.flagged[0];
   const [crX, crY] = await center('#tierTable tr[data-pc] .riskTag');
   await mouse("mouseMoved", 5, 5); await sleep(80);
@@ -341,7 +341,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("location.hash = ''"); await sleep(300);
   const crYoungRow = await ev("(() => { const r = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')].find(r => r.querySelector('.pcTick').textContent.trim() === " + JSON.stringify(crYoung) + "); return !!r && !r.querySelector('.riskTag'); })()");
   check("dead man walking: young fund " + crYoung + " (under 180 days) shows no Dead Man Walking badge or warning note", !!crYoung && crYoungSheet.ticker === crYoung && !crYoungSheet.callout && !crYoungSheet.badge && crYoungRow && / · [\d.]+ months$/.test(crYoungSheet.inception), JSON.stringify({ sheet: crYoungSheet, rowClear: crYoungRow }));
-  check("character tags: rule note documents all 5 tags and Dead Man Walking thresholds", await ev("(() => { const n = document.getElementById('closureRiskNote'); return !!n && /Dead Man Walking/.test(n.textContent) && /Yield Trap/.test(n.textContent) && /Rookie/.test(n.textContent) && /Heavyweight/.test(n.textContent) && /Cash Cow/.test(n.textContent) && /180 days/.test(n.textContent) && /under \\$5 million/.test(n.textContent) && /under \\$10 million/.test(n.textContent) && /under \\$100,000 per day/.test(n.textContent) && !/Closure Risk/.test(document.body.innerText); })()"));
+  check("personas: rule note documents all 9 personas and Dead Man Walking thresholds", await ev("(() => { const n = document.getElementById('closureRiskNote'); return !!n && /Dead Man Walking/.test(n.textContent) && /Honeypot/.test(n.textContent) && /Ronin/.test(n.textContent) && /Highlander/.test(n.textContent) && /Prodigy/.test(n.textContent) && /Kaiju/.test(n.textContent) && /Chrono/.test(n.textContent) && /Cipher/.test(n.textContent) && /Basalt/.test(n.textContent) && !/Yield Trap|Rookie|Heavyweight|Cash Cow/.test(n.textContent) && /180 days/.test(n.textContent) && /under \\$5 million/.test(n.textContent) && /under \\$10 million/.test(n.textContent) && /under \\$100,000 per day/.test(n.textContent) && !/Closure Risk/.test(document.body.innerText); })()"));
   await ev("location.hash = ''"); await sleep(200);
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await ev("location.hash = '#fund/' + " + JSON.stringify(crFlag)); await sleep(400);
@@ -364,22 +364,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(200);
   const darkInit = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, btn: document.getElementById('themeToggle').textContent.trim() }))()"));
-  check("theme defaults to dark mode (#0b0e14)", darkInit.theme === "dark" && darkInit.bg === "rgb(11, 14, 20)" && darkInit.btn === "Light", JSON.stringify(darkInit));
+  check("theme defaults to dark mode (#06080f obsidian)", darkInit.theme === "dark" && darkInit.bg === "rgb(6, 8, 15)" && darkInit.btn === "Light", JSON.stringify(darkInit));
   await ev("document.getElementById('themeToggle').click()"); await sleep(150);
   const lightState = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, btn: document.getElementById('themeToggle').textContent.trim(), ls: localStorage.getItem('payrank_theme') }))()"));
-  check("clicking themeToggle switches to light mode (#f7f8fa) and saves to localStorage", lightState.theme === "light" && lightState.bg === "rgb(247, 248, 250)" && lightState.btn === "Dark" && lightState.ls === "light", JSON.stringify(lightState));
+  check("clicking themeToggle switches to light mode (#f7f8fa) and saves to localStorage", lightState.theme === "light" && lightState.bg === "rgb(245, 244, 240)" && lightState.btn === "Dark" && lightState.ls === "light", JSON.stringify(lightState));
   await send("Page.navigate", { url }); await sleep(700);
   const persistedLight = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }))()"));
-  check("light mode persists across full page reload", persistedLight.theme === "light" && persistedLight.bg === "rgb(247, 248, 250)", JSON.stringify(persistedLight));
+  check("light mode persists across full page reload", persistedLight.theme === "light" && persistedLight.bg === "rgb(245, 244, 240)", JSON.stringify(persistedLight));
   await ev("document.getElementById('themeToggle').click()"); await sleep(150);
   check("clicking themeToggle switches cleanly back to dark mode", await ev("document.documentElement.getAttribute('data-theme') === 'dark' && localStorage.getItem('payrank_theme') === 'dark'"));
 
   // ---------- PayRank Overhaul: Character Tags filter, max-1-tag, tooltips, and sharp labels ----------
   const charCheck = JSON.parse(await ev("(() => { const T = window.EtfTracker; const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; const maxTags = Math.max(...rows.map(r => r.querySelectorAll('.charTag').length)); const seen = {}; rows.forEach(r => { const el = r.querySelector('.charTag'); if (el) { const k = el.getAttribute('data-char'); seen[k] = (seen[k] || 0) + 1; } }); return JSON.stringify({ maxTags, seen, allFive: T.CHARACTER_TAG_ORDER.every(k => seen[k] > 0) }); })()"));
-  check("character tags: at most 1 tag per row and all 5 tags render in main table", charCheck.maxTags === 1 && charCheck.allFive, JSON.stringify(charCheck));
-  await ev("{ const f = document.getElementById('tagFilter'); f.value = 'yieldTrap'; f.dispatchEvent(new Event('change')); }"); await sleep(150);
-  const ytFilter = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; return JSON.stringify({ n: rows.length, allYt: rows.every(r => r.querySelector('.charTag')?.getAttribute('data-char') === 'yieldTrap') }); })()"));
-  check("tagFilter filters table cleanly to Yield Trap funds", ytFilter.n > 0 && ytFilter.allYt, JSON.stringify(ytFilter));
+  check("personas: at most 1 persona per row and all 9 personas render in main table", charCheck.maxTags === 1 && charCheck.allFive, JSON.stringify(charCheck));
+  await ev("{ const f = document.getElementById('tagFilter'); f.value = 'honeypot'; f.dispatchEvent(new Event('change')); }"); await sleep(150);
+  const ytFilter = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; return JSON.stringify({ n: rows.length, allYt: rows.every(r => r.querySelector('.charTag')?.getAttribute('data-char') === 'honeypot') }); })()"));
+  check("tagFilter filters table cleanly to Honeypot funds", ytFilter.n > 0 && ytFilter.allYt, JSON.stringify(ytFilter));
   await ev("{ const f = document.getElementById('tagFilter'); f.value = ''; f.dispatchEvent(new Event('change')); }"); await sleep(150);
   check("zero boring labels (All-Rounder, Steady Anchor, Rising Contender, Cold Streak, Middle of the Pack) or banned strings in visible text", await ev("!(/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack|Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(document.body.innerText))"));
 
@@ -415,7 +415,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const darkBg = await ev("getComputedStyle(document.body).backgroundColor");
     await ev("document.getElementById('themeToggle').click()"); await sleep(150);
     const lightState = JSON.parse(await ev("JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('payrank_theme'), bg: getComputedStyle(document.body).backgroundColor })"));
-    check(p.label + ": light/dark toggle switches cleanly and persists payrank_theme", darkBg === "rgb(11, 14, 20)" && lightState.theme === "light" && lightState.saved === "light" && lightState.bg === "rgb(247, 248, 250)", darkBg + " -> " + JSON.stringify(lightState));
+    check(p.label + ": light/dark toggle switches cleanly and persists payrank_theme", darkBg === "rgb(6, 8, 15)" && lightState.theme === "light" && lightState.saved === "light" && lightState.bg === "rgb(245, 244, 240)", darkBg + " -> " + JSON.stringify(lightState));
     await ev("document.getElementById('themeToggle').click()"); await sleep(150);
 
     // Zero horizontal scrolling at 390, 768, 1024, 1280
@@ -478,6 +478,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await ev("location.hash = ''"); await sleep(200);
+
+  // ---------- Neo-Tokyo cypherpunk overhaul: personas, zero side-scroll, and WCAG AA contrast in dark + light ----------
+  {
+    const contrastFn = "(() => {\n  const parse = (c) => { let m = (c||\"\").match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };\n  const over = (fg, bg) => { const a = fg[3]; return [fg[0]*a+bg[0]*(1-a), fg[1]*a+bg[1]*(1-a), fg[2]*a+bg[2]*(1-a), 1]; };\n  const lum = (c) => { const f = v => { v/=255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };\n  const ratio = (a,b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); };\n  const light = document.documentElement.getAttribute('data-theme') === 'light';\n  const bgOf = (el) => { let stack = []; let e = el; while (e && e.nodeType === 1) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } e = e.parentElement; } let bg = light ? [245,244,240,1] : [6,8,15,1]; for (let i = stack.length - 1; i >= 0; i--) bg = over(stack[i], bg); return bg; };\n  const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return false; let e = el; while (e && e.nodeType === 1) { const cs = getComputedStyle(e); if (cs.visibility === \"hidden\" || cs.display === \"none\" || +cs.opacity === 0) return false; e = e.parentElement; } return true; };\n  const sel = (el) => { let s = el.tagName.toLowerCase(); if (el.id) s += \"#\"+el.id; if (typeof el.className === \"string\" && el.className) s += \".\" + el.className.trim().split(/\\s+/).join(\".\"); return s; };\n  const bad = []; let n = 0, min = 99;\n  for (const el of document.querySelectorAll(\"body *\")) {\n    if (!vis(el)) continue;\n    const cs = getComputedStyle(el);\n    const txt = [...el.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent.trim()).join(\" \").trim();\n    const isSvg = el.tagName === \"text\" || el.tagName === \"tspan\";\n    if (!txt && !isSvg) continue;\n    let col = parse(isSvg ? cs.fill : cs.color); if (!col) continue;\n    const bg = isSvg ? bgOf(el.ownerSVGElement.parentElement || el.ownerSVGElement) : bgOf(el);\n    col = over(col, bg); const r = ratio(col, bg); n++; if (r < min) min = r;\n    if (r < 4.5) bad.push(sel(el) + \" \" + r.toFixed(2) + ' \"' + (txt || el.textContent).slice(0, 24) + '\"');\n  }\n  for (const el of document.querySelectorAll(\"input[placeholder]\")) { if (!vis(el)) continue; const pc = getComputedStyle(el, \"::placeholder\"); let col = parse(pc.color); if (!col) continue; const bg = bgOf(el); const r = ratio(over(col, bg), bg); n++; if (r < min) min = r; if (r < 4.5) bad.push(\"placeholder \" + r.toFixed(2)); }\n  return JSON.stringify({ n, min: +min.toFixed(2), bad: bad.slice(0, 8) });\n})()";
+    const pages = [
+      { label: "rankings", u: url, hashes: ["", "#fund/WNTR", "#fund/MST", "#fund/AZYY", "#fund/AVGW", "#fund/BRKC", "#fund/CHPY", "#fund/YSPC", "#fund/WEEK"] },
+      { label: "deep-dives index", u: "file://" + __dirname + "/deep-dives/index.html", hashes: [""] },
+      { label: "deep-dives 2026-12-18", u: "file://" + __dirname + "/deep-dives/2026-12-18/index.html", hashes: [""] }
+    ];
+    const vps = [{ w: 390, h: 844, mob: true }, { w: 768, h: 1024, mob: false }, { w: 1024, h: 768, mob: false }, { w: 1280, h: 900, mob: false }];
+    for (const theme of ["dark", "light"]) {
+      for (const p of pages) {
+        await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+        await send("Page.navigate", { url: p.u }); await sleep(300);
+        await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + ")");
+        for (const hash of p.hashes) {
+          await send("Page.navigate", { url: p.u + "?v=" + theme + hash }); await sleep(550);
+          const where = theme + " " + p.label + (hash ? " " + hash : "");
+          for (const vp of vps) {
+            await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+            await sleep(220);
+            const ov = JSON.parse(await ev("(() => { const de = document.documentElement; const w = document.querySelector('#tierView:not([hidden]) .tbl') || document.querySelector('.tbl'); return JSON.stringify({ docSw: de.scrollWidth, docCw: de.clientWidth, wrapSw: w ? w.scrollWidth : 0, wrapCw: w ? w.clientWidth : 0, theme: de.getAttribute('data-theme') }); })()"));
+            check(where + " at " + vp.w + "px: zero horizontal scroll (document + table wrapper)", ov.theme === theme && ov.docSw <= ov.docCw && ov.wrapSw <= ov.wrapCw, JSON.stringify(ov));
+          }
+          for (const vp of [{ w: 1280 }, { w: 390 }]) {
+            await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: 900, deviceScaleFactor: 1, mobile: vp.w < 600 });
+            await sleep(220);
+            const ct = JSON.parse(await ev(contrastFn));
+            check(where + " at " + vp.w + "px: every text element, badge, and placeholder has >= 4.5:1 contrast", ct.bad.length === 0 && ct.n > 10, ct.n + " checked, min " + ct.min + (ct.bad.length ? ", bad: " + ct.bad.join(" | ") : ""));
+          }
+          if (p.label === "rankings" && hash === "") {
+            await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(150);
+            const pc = JSON.parse(await ev("(() => { const opts = [...document.querySelectorAll('#tagFilter option')].map(o => o.value + ':' + o.textContent.trim()); const tags = [...document.querySelectorAll('#tierTable .charTag')]; const clipped = tags.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent.trim()); return JSON.stringify({ opts, clipped }); })()"));
+            check(theme + " personas: #tagFilter lists All Tags plus the 9 personas in priority order", pc.opts.map(o => o.split(":")[0]).join(",") === ",dmw,honeypot,ronin,highlander,prodigy,kaiju,chrono,cipher,basalt" && /Dead Man Walking/.test(pc.opts[1]) && /Basalt/.test(pc.opts[9]), pc.opts.join(" | "));
+            await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(200);
+            const mc = JSON.parse(await ev("(() => { const tags = [...document.querySelectorAll('#tierTable .charTag')]; return JSON.stringify({ clipped: tags.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent.trim()) }); })()"));
+            check(theme + " personas: persona pills are fully visible (not clipped) in the 390px table", pc.clipped.length === 0 && mc.clipped.length === 0, pc.clipped.concat(mc.clipped).join(","));
+          }
+        }
+      }
+    }
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+  }
 
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
