@@ -466,6 +466,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("localStorage.setItem('payrank_theme', 'dark')");
 
 
+  // ---------- Mobile Payout History: no truncated headers/cells in the stat sheet at 375px / 390px ----------
+  await ev("localStorage.setItem('payrank_theme', 'dark')");
+  for (const w of [375, 390]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: w, height: 844, deviceScaleFactor: 2, mobile: true });
+    for (const tk of ["CHPY", "WNTR", "IWMY"]) {
+      await send("Page.navigate", { url: url + "#fund/" + tk }); await sleep(500);
+      const ph = JSON.parse(await ev("(() => { const h = document.getElementById('ssHist'); const bad = []; let n = 0; document.querySelectorAll('#fundView table th, #fundView table td').forEach(c => { if (getComputedStyle(c).display === 'none' || !c.getClientRects().length) return; n++; if (c.scrollWidth > c.clientWidth) bad.push(c.textContent.trim()); }); const heads = h ? [...h.querySelectorAll('thead th')].map(x => x.textContent.trim()) : []; const numW = h ? h.querySelector('thead th').getBoundingClientRect().width : 0; const dates = h ? [...h.querySelectorAll('tbody td:nth-child(2)')].map(x => x.textContent.trim()) : []; const foot = h && h.querySelector('tfoot td:last-child'); const amt = h && h.querySelector('tbody tr:last-child td:last-child'); const aligned = !!foot && !!amt && Math.abs(foot.getBoundingClientRect().left - amt.getBoundingClientRect().left) < 1 && Math.abs(foot.getBoundingClientRect().right - amt.getBoundingClientRect().right) < 1; const de = document.documentElement; return JSON.stringify({ rows: dates.length, heads, numW: Math.round(numW), datesOk: dates.length > 0 && dates.every(d => /^[A-Z][a-z]{2} \\d{1,2}, \\d{4}$/.test(d)), cells: n, bad, aligned, noScroll: de.scrollWidth <= de.clientWidth, dims: de.scrollWidth + '/' + de.clientWidth }); })()"));
+      check(w + "px " + tk + " stat sheet: Payout History headers (#, Ex-Date, Amount) and every table header/cell fully visible, concise dates, tight # column, aligned Total row, zero horizontal scroll", ph.rows === 12 && ph.heads.join("|") === "#|Ex-Date|Amount" && ph.numW <= 40 && ph.datesOk && ph.bad.length === 0 && ph.aligned && ph.noScroll, JSON.stringify(ph));
+    }
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await ev("location.hash = ''"); await sleep(200);
+
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 
   for (const r of results) console.log(r);

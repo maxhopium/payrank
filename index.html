@@ -734,6 +734,9 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
  .ssSection{padding:10px}
  .ssSection table{table-layout:fixed;width:100%;font-size:.74rem}
  .ssSection th,.ssSection td{padding:4px 3px;overflow:hidden;text-overflow:ellipsis}
+ .ssSection #ssHist th:first-child,.ssSection #ssHist td:first-child{width:2.2rem;padding-left:6px;padding-right:4px}
+ .ssSection #ssHist th:nth-child(2),.ssSection #ssHist td:nth-child(2){width:52%}
+ .ssSection #ssHist th,.ssSection #ssHist td{padding-left:6px;padding-right:6px}
 }
 
 /* ===== Light mode contrast pass: crisp WCAG AA+ text, borders, badges, charts ===== */
@@ -2265,6 +2268,7 @@ function trendChangeOf(r, hist) {
 }
 function verifiedInfo(ticker) { return verifiedFunds().filter(function (f) { return f.ticker === ticker; })[0] || null; }
 var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function histDate(iso) { var p = String(iso).split("-"); if (p.length !== 3) return esc(iso); return MONTHS[+p[1] - 1].slice(0, 3) + " " + (+p[2]) + ", " + p[0]; }
 function longDate(iso) { var p = String(iso).split("-"); if (p.length !== 3) return esc(iso); return MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
 function shortDate(iso) { var p = String(iso).split("-"); return p.length === 3 ? p[1] + "/" + p[2] : esc(iso); }
 function money4(v) { return v == null || !isFinite(v) ? "—" : "$" + Number(v).toFixed(4); }
@@ -2573,10 +2577,10 @@ function renderStatSheet(ticker) {
   var chartBlock;
   if (hist.length) {
     var sum = hist.reduce(function (s, d) { return s + d[1]; }, 0);
-    var rowsH = hist.map(function (d, i) { return '<tr><td class="l">' + (i + 1) + '</td><td class="l">' + longDate(d[0]) + "</td><td>" + money4(d[1]) + "</td></tr>"; }).join("");
+    var rowsH = hist.map(function (d, i) { return '<tr><td class="l">' + (i + 1) + '</td><td class="l">' + histDate(d[0]) + "</td><td>" + money4(d[1]) + "</td></tr>"; }).join("");
     var excluded = verified && winDates && hist.some(function (d) { return winDates.indexOf(d[0]) < 0; });
     chartBlock = '<div class="ssTwo"><div>' + payoutChartSvg(hist, winDates) + '<p class="ssChartNote">' + histLabel + " Dates are month/day." + (excluded ? " Gray bars are payouts with an ex-dividend date on " + esc(PAYRANK_META.windowStartLong) + ", before the 12-week return window that starts after that day's close." : "") + '</p></div>' +
-      '<div class="tbl"><table class="ssHist" id="ssHist"><thead><tr><th class="l">#</th><th class="l">Ex-Dividend Date</th><th>Amount per Share</th></tr></thead><tbody>' + rowsH + '</tbody><tfoot><tr><td class="l" colspan="2">Total (' + hist.length + " payouts)</td><td>" + money4(sum) + "</td></tr></tfoot></table></div></div>";
+      '<div class="tbl"><table class="ssHist" id="ssHist"><thead><tr><th class="l">#</th><th class="l">Ex-Date</th><th>Amount</th></tr></thead><tbody>' + rowsH + '</tbody><tfoot><tr><td class="l" colspan="2">Total (' + hist.length + " payouts)</td><td>" + money4(sum) + "</td></tr></tfoot></table></div></div>";
   } else {
     chartBlock = '<p class="ssEmpty" id="ssEmpty">No verified payout history for ' + esc(ticker) + ".</p>";
   }
