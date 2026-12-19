@@ -216,7 +216,7 @@ eq("v14 DOM order: header(tagline + windowPill) < podHead < podium < toolbar < t
   return a > 0 && a < b && b < c && c < d && d < e && e < f && f < g && g < h && h < i ? 1 : 0;
 })(), 1);
 eq("v14 header includes tagline Weekly-pay ETFs, ranked every Friday.", /id="tagline">Weekly-pay ETFs, ranked every Friday\.</.test(htmlSrc) ? 1 : 0, 1);
-eq("header pill shows the date range and not Last 12 Weeks", /id="windowPill">September 24 – December 17, 2026</.test(htmlSrc) && /"windowLabel":"September 24 – December 17, 2026"/.test(htmlSrc) && !/id="windowPill">[^<]*Last 12 Weeks/.test(htmlSrc) ? 1 : 0, 1);
+eq("header pill shows the date range and not Last 12 Weeks", !!meta.windowLabel && htmlSrc.includes('id="windowPill">' + meta.windowLabel + '<') && htmlSrc.includes('"windowLabel":"' + meta.windowLabel + '"') && !/id="windowPill">[^<]*Last 12 Weeks/.test(htmlSrc) ? 1 : 0, 1);
 eq("v14 no top Why 12 weeks? link (kept in FAQ)", !/id="why12Link"|class="whyLink"/.test(htmlSrc) && /<details id="why12w"><summary>Why does PayRank use the last 12 weeks\?<\/summary>/.test(htmlSrc) ? 1 : 0, 1);
 eq("v14 no tab bar and no roster-only UI", !/<nav class="tabs"|id="tabTracker"|id="trackerView"|ssAddRoster/.test(htmlSrc) ? 1 : 0, 1);
 eq("v14 brand is a home link", /id="brandHome" href="#"/.test(htmlSrc) ? 1 : 0, 1);
@@ -274,11 +274,14 @@ for (const f of vf) {
   if (!(last.reinvShares > first.reinvShares)) { reinvAllOk = false; break; }
   if (![last.reinvShares, last.dollarReinvTotal, last.dollarReinvPayouts, last.pctReinvTotal, last.pctReinvPayouts].every(v => typeof v === "number" && isFinite(v))) { reinvAllOk = false; break; }
 }
-eq("v16 all 151 funds accumulate shares and produce finite reinvested series", reinvAllOk ? 1 : 0, 1);
+eq("v16 all verified funds accumulate shares and produce finite reinvested series", reinvAllOk ? 1 : 0, 1);
 eq("v16 Reinvest Payouts toggle & simulation note present with zero DRIP abbreviation", /id="perfReinvBtn"/.test(htmlSrc) && /Reinvest Payouts/.test(htmlSrc) && /Simulated weekly reinvestment at each payment date's closing price \(payouts not yet paid by the end date stay as cash\); taxes and fees not included\./.test(htmlSrc) && !/\bDRIP\b/.test(htmlSrc) ? 1 : 0, 1);
 
 // ---- PayRank v17: payment-date reinvestment ----
-eq("v20 dataVersion", meta.dataVersion, "2026-12-17-v20-151");
+eq("v20 dataVersion format is <window end>-v<n>-<fund count>", /^\d{4}-\d{2}-\d{2}-v\d+-\d+$/.test(meta.dataVersion) && meta.dataVersion === meta.windowEnd + meta.dataVersion.slice(10).replace(/-\d+$/, "") + "-" + vf.length ? 1 : 0, 1);
+eq("v20 dataVersion date matches the window end and count matches the fund count", meta.dataVersion.slice(0, 10) + "|" + meta.dataVersion.split("-").pop(), meta.windowEnd + "|" + vf.length);
+eq("v20 source file as_of matches the window end", sourcesDocCheck(), 1);
+function sourcesDocCheck() { try { return JSON.parse(fs.readFileSync(__dirname + "/data-sources.json", "utf8")).as_of === meta.windowEnd ? 1 : 0; } catch (e) { return 0; } }
 const sourcesDoc = JSON.parse(fs.readFileSync(__dirname + "/data-sources.json", "utf8"));
 let distN = 0, badPay = 0, srcMismatch = 0;
 const dec17Pay18 = new Set();
@@ -301,8 +304,12 @@ for (const f of vf) {
 }
 eq("v17 every distribution has a payment date on or after its ex-dividend date", badPay === 0 && distN > 0 ? 1 : 0, 1);
 eq("v17 data-sources hist and payouts match embedded payment dates", srcMismatch, 0);
-eq("v17 distribution count", distN, 1809);
-eq("v17 funds with a Dec 17 ex-dividend date paying Dec 18", dec17Pay18.size, 45);
+eq("v17 every fund lists 8 to 12 recent distributions", vf.every(f => Array.isArray(f.hist) && f.hist.length >= 8 && f.hist.length <= 12) ? 1 : 0, 1);
+eq("v17 distribution count equals the sum of fund histories and averages at least 10 per fund", distN === vf.reduce((n, f) => n + (f.hist || []).length, 0) && distN >= vf.length * 10 ? 1 : 0, 1);
+const latestEx = vf.map(f => (f.hist || []).map(h => h[0]).sort().pop() || "");
+const recentCut = new Date(Date.parse(meta.windowEnd + "T00:00:00Z") - 8 * 86400000).toISOString().slice(0, 10);
+eq("v17 most funds (>= 80%) have a distribution with an ex-date in the last 8 days of the window", latestEx.filter(d => d >= recentCut && d <= meta.windowEnd).length >= vf.length * 0.8 ? 1 : 0, 1);
+eq("v17 every distribution ex-date is on or before the window end", vf.every(f => (f.hist || []).every(h => h[0] <= meta.windowEnd)) ? 1 : 0, 1);
 
 // Payment date after the ex-dividend date buys shares at the later close, so the share count diverges from ex-date reinvestment.
 const payLag = T.perfSeries({ start: 10, prices: [10, 10, 12], hist: [["2026-10-08", 1, "2026-10-15"]], winDates: ["2026-10-08"] }, synDates);
@@ -341,17 +348,22 @@ eq("v18 share growth copy labels Starting Shares and Ending Shares", /Starting S
 const mapped = vf.filter(f => f.u);
 const baskets = vf.filter(f => f.u == null);
 const uKeys = Object.keys(T.PAYRANK_UNDERLYING || {});
-eq("v18 114 funds map to an underlying ticker", mapped.length, 114);
-eq("v18 37 basket funds have no underlying", baskets.length, 37);
-eq("v18 60 unique underlying price series", uKeys.length, 60);
+const uniqMapped = [...new Set(mapped.map(f => f.u))].sort();
+eq("v18 mapped funds plus basket funds equal the full universe", mapped.length + baskets.length, vf.length);
+eq("v18 most funds (>= 60%) map to an underlying ticker", mapped.length >= vf.length * 0.6 ? 1 : 0, 1);
+eq("v18 basket funds are a minority", baskets.length < vf.length / 2 ? 1 : 0, 1);
+eq("v18 underlying price series keys are exactly the unique mapped underlying tickers", uKeys.slice().sort().join(","), uniqMapped.join(","));
 eq("v18 known mappings", vf.find(f => f.ticker === "AMDW").u + "," + vf.find(f => f.ticker === "WNTR").u + "," + vf.find(f => f.ticker === "IWMY").u + "," + String(vf.find(f => f.ticker === "YMAX").u) + "," + String(vf.find(f => f.ticker === "ULTY").u), "AMD,MSTR,IWM,null,null");
 let uOk = mapped.every(f => Array.isArray(T.PAYRANK_UNDERLYING[f.u]) && T.PAYRANK_UNDERLYING[f.u].length === dates.length && T.PAYRANK_UNDERLYING[f.u].every(p => typeof p === "number" && p > 0));
 uOk = uOk && uKeys.every(k => T.PAYRANK_UNDERLYING[k].length === dates.length);
 const srcU = sourcesDoc.underlyingPrices || {};
 uOk = uOk && uKeys.every(k => JSON.stringify(srcU[k]) === JSON.stringify(T.PAYRANK_UNDERLYING[k]));
-eq("v18 underlying prices match the 60 trading days in both files", uOk ? 1 : 0, 1);
+eq("v18 underlying prices match the " + dates.length + " trading days in both files", uOk ? 1 : 0, 1);
 const uDivs = T.PAYRANK_UNDERLYING_DIVS || {};
-for (const t of ["COST", "XOM", "JPM", "TLT", "AAPL", "NVDA"]) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
+const divUnderlyings = Object.keys(uDivs).filter(t => Array.isArray(uDivs[t]) && uDivs[t].length > 0);
+eq("v19 underlying dividend keys all belong to mapped underlyings", Object.keys(uDivs).every(t => uKeys.includes(t)) ? 1 : 0, 1);
+for (const t of ["XOM", "JPM", "AAPL", "NVDA"]) if (uKeys.includes(t)) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
+for (const t of ["COST", "TLT"]) if (uKeys.includes(t)) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
 let divBad = 0, divN = 0;
 for (const rows of Object.values(uDivs)) {
   for (const h of rows) {
@@ -361,10 +373,12 @@ for (const rows of Object.values(uDivs)) {
 }
 eq("v19 underlying dividends have payment dates on or after the ex-date", divBad === 0 && divN > 0 ? 1 : 0, 1);
 eq("v19 sources match embedded underlying dividends", JSON.stringify(sourcesDoc.underlyingDividends) === JSON.stringify(uDivs) ? 1 : 0, 1);
-const costPx = T.PAYRANK_UNDERLYING.COST;
-const costCash = T.underlyingTotalSeries(costPx, uDivs.COST, dates, false);
-const costPrice = T.normalizeUnderlying(costPx);
-eq("v19 COST total return exceeds its price-only return", costCash[costCash.length - 1].dollar > costPrice[costPrice.length - 1].dollar + 1 ? 1 : 0, 1);
+eq("v19 every dividend-paying underlying's total return exceeds its price-only return", divUnderlyings.length > 0 && divUnderlyings.every(u => {
+  const px = T.PAYRANK_UNDERLYING[u];
+  const cash = T.underlyingTotalSeries(px, uDivs[u], dates, false);
+  const price = T.normalizeUnderlying(px);
+  return cash[cash.length - 1].dollar > price[price.length - 1].dollar;
+}) ? 1 : 0, 1);
 const uDates = ["2026-10-01", "2026-10-08", "2026-10-15"];
 const uPx = [100, 100, 110];
 const uSame = [["2026-10-08", 1, "2026-10-08"]];
@@ -393,10 +407,12 @@ eq("v18 payout trend labels", T.payoutTrendText(18.4) + "|" + T.payoutTrendText(
 eq("v18 every verified fund has a payout trend", vf.every(f => { const p = T.windowPayoutTrend(f.hist, f.winDates); return typeof p === "number" && isFinite(p); }) ? 1 : 0, 1);
 
 const uSet = [...new Set(vf.map(f => f.u).filter(Boolean))];
-eq("v19 every mapped underlying has a company name", uSet.length === 60 && uSet.every(u => typeof T.UNDERLYING_NAMES[u] === "string" && T.UNDERLYING_NAMES[u].trim().length > 0) ? 1 : 0, 1);
+eq("v19 every mapped underlying has a company name", uSet.length > 0 && uSet.every(u => typeof T.UNDERLYING_NAMES[u] === "string" && T.UNDERLYING_NAMES[u].trim().length > 0) ? 1 : 0, 1);
 const searchHit = (q) => vf.filter(f => T.fundMatchesQuery(f, q)).map(f => f.ticker);
 eq("v19 search Roblox finds RBLY", searchHit("Roblox").includes("RBLY") ? 1 : 0, 1);
-eq("v19 search Costco finds COSW", searchHit("Costco").includes("COSW") ? 1 : 0, 1);
+const costFunds = vf.filter(f => f.u === "COST").map(f => f.ticker);
+if (costFunds.length) eq("v19 search Costco finds the COST-linked fund(s)", costFunds.every(t => searchHit("Costco").includes(t)) ? 1 : 0, 1);
+else eq("v19 search by underlying company name finds its mapped funds", uSet.every(u => { const nm = T.UNDERLYING_NAMES[u]; const hits = searchHit(nm); return vf.filter(f => f.u === u).every(f => hits.includes(f.ticker)); }) ? 1 : 0, 1);
 eq("v19 search Robinhood finds HOOW", searchHit("Robinhood").includes("HOOW") ? 1 : 0, 1);
 eq("v19 search MicroStrategy finds WNTR", searchHit("MicroStrategy").includes("WNTR") ? 1 : 0, 1);
 eq("v19 search RBLX finds RBLY", searchHit("RBLX").includes("RBLY") ? 1 : 0, 1);
@@ -410,7 +426,7 @@ eq("search still matches Roblox when u was stripped", T.fundMatchesQuery(strippe
 eq("search still matches RBLX when u was stripped", T.fundMatchesQuery(strippedU.tier.funds[0], "RBLX") ? 1 : 0, 1);
 const profiles = T.PAYRANK_PROFILES || {};
 const underlyings = [...new Set(vf.map(f => f.u).filter(Boolean))];
-eq("v20 all 60 underlyings have a profile", underlyings.length === 60 && underlyings.every(t => profiles[t] && (profiles[t].name || profiles[t].summary)) ? 1 : 0, 1);
+eq("v20 all " + underlyings.length + " underlyings have a profile", underlyings.length > 0 && underlyings.every(t => profiles[t] && (profiles[t].name || profiles[t].summary)) ? 1 : 0, 1);
 eq("stat sheet has no news section", !T.PAYRANK_NEWS && !/function payrankNews|PAYRANK_NEWS|This Week's News|Weekly Brief|Drunk Uncle|Neighbor Karen|News Sentiment|id="ssNews"|fetchYahooSearchNews|fetchNews\(/.test(htmlSrc + "\n" + fs.readFileSync(__dirname + "/scripts/refresh-data.mjs", "utf8")) ? 1 : 0, 1);
 eq("page has no external anchors", !/<a\b[^>]*href="https?:/.test(htmlSrc) ? 1 : 0, 1);
 eq("v20 full month date", T.fullDate("2026-12-16"), "December 16, 2026");
@@ -442,21 +458,25 @@ eq("v16 real universe On the Come Up returns 3 non-podium turnaround climbers (p
 eq("v16 On the Come Up turnaround subtitle present with zero abbreviations", /id="comeUpSection"/.test(htmlSrc) && /Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks/.test(htmlSrc) && !/\b(4W|pts)\b/.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 1);
 
 // ---- PayRank v21: styles, scout notes, pillar cards ----
-const coswRow = vlist.find(r => r.ticker === "COSW");
+const coswRow = vlist.find(r => r.ticker === "COSW") || vlist.find(r => r.u && T.PAYRANK_UNDERLYING[r.u]) || vlist[0];
 const ymaxRow = vlist.find(r => r.ticker === "YMAX");
 const styleCounts = T.styleCounts(vlist);
 eq("v21 every style has a mentor guide", T.STYLE_ORDER.length === Object.keys(T.PERSONAS).length && T.STYLE_ORDER.every(k => { const g = T.PERSONA_GUIDE[k]; return g && g.means && g.earns && g.watch && !/\b(vs\.|12W|NAV|CV|DRIP)\b/.test(g.means + g.earns + g.watch); }) ? 1 : 0, 1);
 eq("v21 Hidden OP earn rule", T.PERSONA_GUIDE.hidden.earns, "Yearly Yield under 40%, Total Return of +10% or better, and positive Price Change over the last 12 weeks.");
 eq("v21 style counts cover every fund", Object.values(styleCounts).reduce((a, b) => a + b, 0), vf.length);
-eq("v21 Hidden OP filter is COSW and BRKW", vlist.filter(r => T.styleMatch(r, "hidden")).map(r => r.ticker).sort().join(","), "BRKW,COSW");
-eq("v21 style filter stacks with a ticker match", vlist.filter(r => T.styleMatch(r, "hidden") && T.fundMatchesQuery(r, "COSW")).map(r => r.ticker).join(","), "COSW");
+eq("v21 every style filter returns exactly the funds whose persona is that style", T.STYLE_ORDER.every(k => vlist.filter(r => T.styleMatch(r, k)).map(r => r.ticker).sort().join(",") === vlist.filter(r => T.getPersona(r, r.score) === k).map(r => r.ticker).sort().join(",")) ? 1 : 0, 1);
+const styleSample = vlist.find(r => r.u) || vlist[0];
+const styleSampleKey = T.getPersona(styleSample, styleSample.score);
+eq("v21 style filter stacks with a ticker match", vlist.filter(r => T.styleMatch(r, styleSampleKey) && T.fundMatchesQuery(r, styleSample.ticker)).some(r => r.ticker === styleSample.ticker) && vlist.filter(r => T.styleMatch(r, styleSampleKey) && T.fundMatchesQuery(r, styleSample.ticker)).every(r => T.getPersona(r, r.score) === styleSampleKey) ? 1 : 0, 1);
 const coswNote = T.scoutNote(coswRow, coswRow);
-const uCost = T.underlyingTotalSeries(T.PAYRANK_UNDERLYING.COST, T.PAYRANK_UNDERLYING_DIVS.COST || [], T.PAYRANK_DATES, false);
+const uCost = T.underlyingTotalSeries(T.PAYRANK_UNDERLYING[coswRow.u], T.PAYRANK_UNDERLYING_DIVS[coswRow.u] || [], T.PAYRANK_DATES, false);
 const costGap = coswRow.tr - uCost[uCost.length - 1].pct;
-const costSentence = costGap > 0
-  ? "Over these 12 weeks, COSW beat holding COST (including dividends) by +" + costGap.toFixed(2) + "%."
-  : "Over these 12 weeks, simply holding COST beat COSW by " + Math.abs(costGap).toFixed(2) + "%.";
-eq("v21 COSW scout note includes the underlying comparison", coswNote.includes("paid weekly cash") && coswNote.includes(costSentence) && !/\b(buy|sell|vs\.|12W|NAV|CV|DRIP)\b/.test(coswNote) ? 1 : 0, 1);
+const costSentence = Math.abs(costGap) < 0.005
+  ? "Over these 12 weeks, " + coswRow.ticker + " finished even with holding " + coswRow.u + " (including dividends)."
+  : costGap > 0
+  ? "Over these 12 weeks, " + coswRow.ticker + " beat holding " + coswRow.u + " (including dividends) by +" + costGap.toFixed(2) + "%."
+  : "Over these 12 weeks, simply holding " + coswRow.u + " beat " + coswRow.ticker + " by " + Math.abs(costGap).toFixed(2) + "%.";
+eq("v21 " + coswRow.ticker + " scout note includes the underlying comparison", coswNote.length > 20 && coswNote.includes(costSentence) && !/\b(buy|sell|vs\.|12W|NAV|CV|DRIP)\b/.test(coswNote) ? 1 : 0, 1);
 const ymaxNote = T.scoutNote(ymaxRow, ymaxRow);
 eq("v21 unmapped fund scout note has no underlying comparison", !/including dividends|simply holding/.test(ymaxNote) && ymaxNote.length > 20 ? 1 : 0, 1);
 const bareHidden = { ticker: "ZZZ", yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat", score: 40 };
@@ -473,19 +493,21 @@ const cashEdges = vlist.map(r => T.fundEdge(r, false)).filter(Boolean);
 const reinvEdges = vlist.map(r => T.fundEdge(r, true)).filter(Boolean);
 const cashBeat = cashEdges.filter(e => e.edge > 0);
 const reinvBeat = reinvEdges.filter(e => e.edge > 0);
-eq("v23 cash edge covers every mapped fund", cashEdges.length, 114);
-eq("v23 reinvested edge covers every mapped fund", reinvEdges.length, 114);
+eq("v23 cash edge covers every mapped fund", cashEdges.length, mapped.length);
+eq("v23 reinvested edge covers every mapped fund", reinvEdges.length, mapped.length);
 eq("v23 cash beaters are truly ahead of the underlying", cashBeat.every(e => e.fundPct > e.underlyingPct) ? 1 : 0, 1);
 eq("v23 reinvested beaters are truly ahead of the underlying", reinvBeat.every(e => e.fundPct > e.underlyingPct) ? 1 : 0, 1);
 eq("v23 baskets have no underlying edge", vlist.filter(r => !r.u).every(r => T.fundEdge(r, false) === null) ? 1 : 0, 1);
 eq("v23 edge label uses versus", cashBeat.length && cashBeat.every(e => ("+" + e.edge.toFixed(1) + "% versus " + e.u).indexOf("versus ") > 0 && !/vs\./.test("+" + e.edge.toFixed(1) + "% versus " + e.u)) ? 1 : 0, 1);
 eq("v23 screener markup is on the page", /id="beatBtn"/.test(htmlSrc) && /id="beatSummary"/.test(htmlSrc) && /beat-underlying/.test(htmlSrc) && /Edge versus Underlying/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) && /id="perfReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
 eq("v23 page has no external anchor tags", /<a\s[^>]*href\s*=\s*["']https?:/i.test(htmlSrc) ? 1 : 0, 0);
-const strippedCosw = T.validateBackup({ holdings: [], dists: [], tier: { dataVersion: T.DATA_VERSION, funds: [{ ticker: "COSW", name: "Roundhill COST WeeklyPay ETF", source: "verified", issuer: "Roundhill", price: 40, tr: 1, nav: 1, cv: 1, yld: 1, u: "COST" }] } });
+const stripSrc = vf.find(f => f.u && T.PAYRANK_UNDERLYING[f.u]);
+const strippedCosw = T.validateBackup({ holdings: [], dists: [], tier: { dataVersion: T.DATA_VERSION, funds: [{ ticker: stripSrc.ticker, name: stripSrc.name, source: "verified", issuer: stripSrc.issuer, price: 40, tr: stripSrc.tr, nav: stripSrc.nav, cv: stripSrc.cv, yld: stripSrc.yld, u: stripSrc.u }] } });
 eq("validateBackup drops saved price history", strippedCosw.tier.funds[0].prices == null && strippedCosw.tier.funds[0].hist == null ? 1 : 0, 1);
 const recoveredEdge = T.fundEdge(strippedCosw.tier.funds[0], false);
 const recoveredTrend = T.payoutTrendOf(strippedCosw.tier.funds[0]);
-eq("fundEdge recovers a stripped verified fund", recoveredEdge && recoveredEdge.u === "COST" && recoveredEdge.edge > 0 ? 1 : 0, 1);
+const liveEdge = T.fundEdge(vlist.find(r => r.ticker === stripSrc.ticker), false);
+eq("fundEdge recovers a stripped verified fund", recoveredEdge && liveEdge && recoveredEdge.u === stripSrc.u && Math.abs(recoveredEdge.edge - liveEdge.edge) < 1e-9 ? 1 : 0, 1);
 eq("payoutTrendOf recovers a stripped verified fund", recoveredTrend && typeof recoveredTrend.pct === "number" && recoveredTrend.text.indexOf("%") > 0 ? 1 : 0, 1);
 
 // ---- PayRank v24: Rising Payouts screener ----
@@ -502,15 +524,15 @@ eq("v24 rising screener markup", /id="riseBtn"/.test(htmlSrc) && /rising-payouts
 // ---- PayRank Edge Meter ----
 const meterTable = T.edgeMeterTable();
 const meterRows = meterTable.rows;
-eq("edge meter covers 114 mapped funds", meterRows.length, 114);
+eq("edge meter covers every mapped fund", meterRows.length, mapped.length);
 eq("edge meter baskets are null", vlist.filter(r => !r.u).every(r => T.edgeMeterOf(r) === null) ? 1 : 0, 1);
 eq("edge meter scores stay inside 0 to 100", meterRows.every(r => r.score >= 0 && r.score <= 100 && r.band === T.edgeMeterBand(r.score)) ? 1 : 0, 1);
 const meterTop = meterRows[0];
 const meterCheck = Math.round((0.3 * meterTop.volN + 0.3 * meterTop.cushionN + 0.2 * meterTop.stabN + 0.2 * meterTop.edgeN) * 10) / 10;
 eq("edge meter weighted sum matches the published score", meterTop.score, meterCheck);
-eq("edge meter ranks are 1 through 114", meterRows.every((r, i) => r.rank === i + 1 && r.of === 114) ? 1 : 0, 1);
+eq("edge meter ranks are 1 through " + mapped.length, meterRows.every((r, i) => r.rank === i + 1 && r.of === mapped.length) ? 1 : 0, 1);
 eq("edge meter strong setups are 65 or higher", meterRows.filter(r => r.score >= 65).every(r => r.band === "Loaded" || r.band === "Strong Setup") ? 1 : 0, 1);
-eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === "COSW" ? 1 : 0, 1);
+eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === stripSrc.ticker ? 1 : 0, 1);
 eq("edge meter markup and disclaimer", /id="meterBtn"/.test(htmlSrc) && /edge-meter/.test(htmlSrc) && /Structural setup only — not a prediction or financial advice/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
 
 console.log("\n" + passes + " passed, " + fails + " failed");

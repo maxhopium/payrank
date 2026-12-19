@@ -215,20 +215,27 @@ async function fetchPrices(ticker) {
 
 
 async function fetchSaPrices(ticker) {
-  const url = "https://stockanalysis.com/etf/" + ticker.toLowerCase() + "/history/__data.json";
-  const res = await get(url, { json: true });
-  const nodes = decodeSvelteData(res.text);
-  const dataNode = nodes.find((n) => n && typeof n === "object" && n.data && Array.isArray(n.data.cols));
-  const infoNode = nodes.find((n) => n && typeof n === "object" && n.info && typeof n.info === "object");
-  const data = dataNode ? dataNode.data : findKey(nodes, "data");
-  const info = infoNode ? infoNode.info : (findKey(nodes, "info") || {});
-  const closes = new Map();
-  if (data && Array.isArray(data.cols) && Array.isArray(data.v)) {
-    const ti = data.cols.indexOf("t"), ci = data.cols.indexOf("c");
-    (data.v[ti] || []).forEach((d, i) => { const c = Number(data.v[ci][i]); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(c) && c > 0) closes.set(d, c); });
+  let lastErr;
+  for (const kind of ["etf", "stocks"]) {
+    const url = "https://stockanalysis.com/" + kind + "/" + ticker.toLowerCase() + "/history/__data.json";
+    try {
+      const res = await get(url, { json: true });
+      const nodes = decodeSvelteData(res.text);
+      const dataNode = nodes.find((n) => n && typeof n === "object" && n.data && Array.isArray(n.data.cols));
+      const infoNode = nodes.find((n) => n && typeof n === "object" && n.info && typeof n.info === "object");
+      const data = dataNode ? dataNode.data : findKey(nodes, "data");
+      const info = infoNode ? infoNode.info : (findKey(nodes, "info") || {});
+      const closes = new Map();
+      if (data && Array.isArray(data.cols) && Array.isArray(data.v)) {
+        const ti = data.cols.indexOf("t"), ci = data.cols.indexOf("c");
+        (data.v[ti] || []).forEach((d, i) => { const c = Number(data.v[ci][i]); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && isFinite(c) && c > 0) closes.set(d, c); });
+      }
+      const q = info.quote || {};
+      if (closes.size || q.p > 0) return { url, at: res.at.toISOString(), closes, quote: q };
+      lastErr = new Error("empty StockAnalysis history");
+    } catch (e) { lastErr = e; }
   }
-  const q = info.quote || {};
-  return { url, at: res.at.toISOString(), closes, quote: q };
+  throw lastErr || new Error("no StockAnalysis history");
 }
 
 const UNDERLYING_EXPLICIT = {
@@ -461,8 +468,14 @@ async function main() {
   console.log("Discovered " + disc.list.length + " tickers on the StockAnalysis weekly dividend ETF list (page says " + disc.total + ").");
   if (disc.list.length < 20) throw new Error("Discovery returned too few tickers; refusing to overwrite data.");
 
-  const fetched = await pool(disc.list, CONCURRENCY, async (item) => {
+  // Previous snapshot, used to tell a real delisting apart from a transient fetch failure.
+  let prevDoc = null;
+  try { prevDoc = JSON.parse(fs.readFileSync(SOURCES, "utf8")); } catch (e) { prevDoc = null; }
+  const prevFunds = new Map(((prevDoc && prevDoc.funds) || []).map((f) => [f.ticker, f]));
+
+  const fetchOne = async (item) => {
     const out = { ...item };
+    delete out.divError; delete out.pxError; delete out.saError; delete out.sa; delete out.saTried;
     try { out.div = await fetchDividends(item.ticker); } catch (e) { out.divError = e.message; }
     try { out.px = await fetchPrices(item.ticker); } catch (e) { out.pxError = e.message; }
     // Fallback: some thinly traded funds have incomplete Yahoo Finance daily history; use StockAnalysis daily closes.
@@ -471,7 +484,16 @@ async function main() {
       try { out.sa = await fetchSaPrices(item.ticker); } catch (e) { out.saError = e.message; }
     }
     return out;
-  });
+  };
+  const fetched = await pool(disc.list, CONCURRENCY, fetchOne);
+  // Retry pass: a previously ranked fund whose history failed to download gets a slower second chance before it can be dropped.
+  for (let pass = 1; pass <= 2; pass++) {
+    const retry = fetched.filter((f) => prevFunds.has(f.ticker) && ((f.divError && f.divError !== "HTTP 404") || ((f.pxError && !f.sa) || (f.saError && f.saError !== "HTTP 404"))));
+    if (!retry.length) break;
+    console.log("Retry pass " + pass + " for " + retry.length + " previously ranked fund(s) with fetch errors: " + retry.map((f) => f.ticker).join(", "));
+    await sleep(2500 * pass);
+    await pool(retry, 2, async (f) => { Object.assign(f, await fetchOne(f)); });
+  }
 
   // Window end = latest trading day on or before the requested end date, from the price calendar.
   const today = nyDate(Date.now() / 1000);
@@ -497,12 +519,12 @@ async function main() {
   const closed = !endIsToday || nowNy.minutes >= 16 * 60 + 5 || ["CLOSED", "POST", "POSTPOST", "PREPRE"].includes(marketState);
   const priceKind = closed ? "closing" : "intraday";
 
-  const included = [], excluded = {};
+  const included = [], excluded = {}, excludedFetchFail = {};
   for (const f of fetched) { // second-pass fallback may fetch
     const t = f.ticker;
-    if (f.divError && f.pxError) { excluded[t] = "Could not fetch distribution history (" + f.divError + ") or prices (" + f.pxError + ")"; continue; }
-    if (f.divError) { excluded[t] = "Could not fetch distribution history from StockAnalysis (" + f.divError + ")"; continue; }
-    if (f.pxError && !f.sa) { excluded[t] = "Could not fetch prices from Yahoo Finance (" + f.pxError + ") or StockAnalysis (" + (f.saError || "not tried") + ")"; continue; }
+    if (f.divError && f.pxError) { excluded[t] = "Could not fetch distribution history (" + f.divError + ") or prices (" + f.pxError + ")"; excludedFetchFail[t] = true; continue; }
+    if (f.divError) { excluded[t] = "Could not fetch distribution history from StockAnalysis (" + f.divError + ")"; excludedFetchFail[t] = true; continue; }
+    if (f.pxError && !f.sa) { excluded[t] = "Could not fetch prices from Yahoo Finance (" + f.pxError + ") or StockAnalysis (" + (f.saError || "not tried") + ")"; excludedFetchFail[t] = true; continue; }
     const pxMeta = f.px ? f.px.meta : {};
     // Yahoo labels a few newly launched ETFs as EQUITY; the StockAnalysis ETF list is authoritative for ETF status.
     if (pxMeta.instrumentType && !["ETF", "EQUITY"].includes(pxMeta.instrumentType)) { excluded[t] = "Not an ETF on Yahoo Finance (" + pxMeta.instrumentType + ")"; continue; }
@@ -550,7 +572,12 @@ async function main() {
     }
     const firstTrade = pxMeta.firstTradeDate ? nyDate(pxMeta.firstTradeDate) : null;
     if (!(startPrice > 0)) { excluded[t] = (firstTrade && firstTrade > startDate ? "Too new: first traded " + firstTrade + ", after the window start " + startDate : "No closing price on the window start date " + startDate + " from Yahoo Finance or StockAnalysis"); continue; }
-    if (!(endPrice > 0)) { excluded[t] = "No price on the window end date " + endDate + " from Yahoo Finance or StockAnalysis (possibly delisted or halted)"; continue; }
+    if (!(endPrice > 0)) {
+      const lastPx = [...new Set([...(f.px ? f.px.closes.keys() : []), ...(f.sa ? f.sa.closes.keys() : [])])].filter((d) => d <= endDate).sort().pop() || null;
+      excluded[t] = "No price on the window end date " + endDate + " from Yahoo Finance or StockAnalysis" + (lastPx ? " (last price " + lastPx + "; stopped trading before the window end, possibly delisted, liquidated, or halted)" : " (possibly delisted or halted)");
+      excludedFetchFail[t] = !!(f.pxError || f.saError);
+      continue;
+    }
     const split = (f.px ? f.px.splits : []).find((s) => s.date > startDate && s.date <= endDate);
     const closes = new Map([...saCloses, ...yCloses]);
     const lastTrade = [...closes.keys()].sort().pop();
@@ -598,16 +625,35 @@ async function main() {
   for (const [t, why] of Object.entries(excluded)) console.log("  excluded " + t + ": " + why);
   if (splitFunds.length) console.log("  splits inside window: " + splitFunds.map((f) => f.ticker + " " + f.splitInWindow).join(", "));
   if (included.length < 14) throw new Error("Only " + included.length + " funds qualified; refusing to overwrite data.");
+  // Guard: a previously ranked fund may only disappear for a data reason (delisted, stopped trading, no longer weekly).
+  // If it disappeared because its history failed to download, keep the previous files and fail loudly instead of publishing a shrunken roster.
+  const includedSet = new Set(included.map((f) => f.ticker));
+  const lostToFetch = [...prevFunds.keys()].filter((t) => !includedSet.has(t) && excludedFetchFail[t]);
+  if (lostToFetch.length) throw new Error("Previously ranked fund(s) dropped because of fetch errors: " + lostToFetch.map((t) => t + " (" + excluded[t] + ")").join("; ") + ". Refusing to overwrite data.");
+  const dropped = [...prevFunds.keys()].filter((t) => !includedSet.has(t));
+  if (dropped.length) console.log("Previously ranked funds no longer included: " + dropped.map((t) => t + " (" + (excluded[t] || "no longer on the StockAnalysis weekly dividend ETF list") + ")").join("; "));
+  if (prevFunds.size && included.length < prevFunds.size * 0.8) throw new Error("Included fund count fell from " + prevFunds.size + " to " + included.length + " (more than 20%); refusing to overwrite data.");
 
   const uniqU = [...new Set(included.map((f) => f.u).filter(Boolean))].sort();
   console.log("Fetching " + uniqU.length + " underlying price series.");
   const underlyingPrices = {};
   const underlyingDividends = {};
-  await pool(uniqU, CONCURRENCY, async (ticker) => {
+  const loadUnderlying = async (ticker) => {
     underlyingPrices[ticker] = await loadUnderlyingSeries(ticker, windowDates);
     const divs = await loadUnderlyingDividends(ticker, startNext, endDate);
     if (divs.length) underlyingDividends[ticker] = divs;
+  };
+  const uFailed = [];
+  await pool(uniqU, CONCURRENCY, async (ticker) => {
+    try { await loadUnderlying(ticker); } catch (e) { uFailed.push(ticker); }
   });
+  for (let pass = 1; uFailed.length && pass <= 2; pass++) {
+    console.log("Retry pass " + pass + " for " + uFailed.length + " underlying series: " + uFailed.join(", "));
+    await sleep(2500 * pass);
+    const again = uFailed.splice(0);
+    for (const ticker of again) { try { await loadUnderlying(ticker); } catch (e) { uFailed.push(ticker); } }
+  }
+  if (uFailed.length) throw new Error("Underlying price series failed after retries: " + uFailed.join(", ") + ". Refusing to overwrite data.");
   console.log("Underlying series loaded: " + Object.keys(underlyingPrices).length + ". Tickers with dividends in the window: " + Object.keys(underlyingDividends).length + ".");
 
   const profileTickers = [...new Set([...uniqU, ...included.filter((f) => !f.u).map((f) => f.ticker)])].sort();
@@ -673,6 +719,7 @@ async function main() {
   const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices }));
   const block = S + "\nfunction payrankMeta() { return " + JSON.stringify(meta) + "; }\nfunction payrankDates() { return " + JSON.stringify(windowDates) + "; }\nfunction payrankUnderlying() { return " + JSON.stringify(underlyingPrices) + "; }\nfunction payrankUnderlyingDivs() { return " + JSON.stringify(underlyingDividends) + "; }\nfunction payrankProfiles() { return " + JSON.stringify(underlyingProfiles) + "; }\nfunction verifiedFunds() { return [\n" + rows.join(",\n") + "\n].map(function (f) { return Object.assign({}, f); }); }\n" + E;
   html = html.slice(0, html.indexOf(S)) + block + html.slice(html.indexOf(E) + E.length);
+  html = html.replace(/(id="windowPill">)[^<]*(<)/, (m0, a, b) => a + windowLabel + b);
 
   if (DRY) { console.log("Dry run: no files written."); }
   else {
