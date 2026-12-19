@@ -612,8 +612,8 @@ eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-
   eq("scale debuff: effective score = raw score - debuff (clamped at 0)", vlist.every(r => Math.abs(r.score - Math.max(0, r.rawScore - r.debuffPts)) < 1e-9) ? 1 : 0, 1);
   const byRank = vlist.slice().sort((a, b) => a.rank - b.rank);
   eq("scale debuff: leaderboard rank follows effective score, tiers stay in order", byRank.every((r, i) => r.rank === i + 1 && (i === 0 || byRank[i - 1].score >= r.score - 1e-9)) && byRank.every((r, i) => i === 0 || "SABCDF".indexOf(byRank[i - 1].tier) <= "SABCDF".indexOf(r.tier)) ? 1 : 0, 1);
-  eq("scale debuff: methodology documents the Scale & Liquidity Debuff", /id="scaleDebuffNote"/.test(htmlSrc) && /Scale &amp; Liquidity Debuff/.test(htmlSrc) ? 1 : 0, 1);
-  eq("scale debuff: light mode pill and callout use deep crimson/amber on tinted backgrounds", /:root\[data-theme="light"\] \.debuffCue\{border-color:#e11d48;background:#ffe4e6;color:#9f1239\}/.test(htmlSrc) && /:root\[data-theme="light"\] \.tierCapCallout\{border-color:#e11d48;border-left-color:#be123c;background:#fff1f2;color:#881337\}/.test(htmlSrc) ? 1 : 0, 1);
+  eq("scale debuff: methodology keeps one understated sentence about the scale and liquidity adjustment", /<p class="muted" id="scaleDebuffNote">Smaller, thinly traded funds take a smooth scale and liquidity adjustment to their PayRank score\.<\/p>/.test(htmlSrc) ? 1 : 0, 1);
+  eq("scale debuff: no debuff pill, cue, or callout markup remains in index.html", !/debuffCue|ssDebuffCallout|tierCapCallout|debuffCueHtml|debuffCallout/.test(htmlSrc) ? 1 : 0, 1);
 }
 
 console.log("\n" + passes + " passed, " + fails + " failed");
