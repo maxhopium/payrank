@@ -52,19 +52,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("core weekly payers present (IWMY, WDTE, XDTE, AMDW, NVDW)", ["IWMY","WDTE","XDTE","AMDW","NVDW"].every(t => tkAll.includes(t)));
   check("zero blank issuers in rendered table rows", await ev("[...document.querySelectorAll('#tierTable tbody tr')].every(r => (r.querySelector('.iss')?.textContent || '').trim().length > 0)"));
   check("tierCount shows total weekly-pay ETFs", await ev("document.getElementById('tierCount').textContent.trim()") === "Showing " + tkAll.length + " weekly-pay ETFs", await ev("document.getElementById('tierCount').textContent.trim()"));
-  check("podSub shows ranked count without repeating Last 12 Weeks", await ev("(() => { const t = document.getElementById('podSub').textContent.trim(); return t === 'Ranked across ' + window.EtfTracker.verifiedFunds().length + ' weekly-pay ETFs' && !/Last 12 Weeks/i.test(t); })()"));
+  check("Top 3 Leaders and On the Come Up boxes are removed from DOM", await ev("!document.getElementById('podium') && !document.getElementById('podH') && !document.getElementById('comeUpSection') && !document.getElementById('comeUpGrid')"));
   check("dataNote says Updated every Friday after market close", await ev("/Updated every Friday after market close/.test(document.getElementById('dataNote').textContent)"));
   check("no Current Price anywhere in visible rankings text", await ev("!/Current Price/i.test(document.body.innerText)"));
   check("no abbreviations (vs., 12W, CV, NAV, ROC, avg) in visible rankings text", await ev("!/\b(vs\.|12W|CV|NAV|ROC|avg)\b/.test(document.body.innerText)"));
   check("1280px: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
 
-  // Above-the-fold check & screenshot at 1280x800
-  const fold = JSON.parse(await ev("(() => { const pod = document.getElementById('podium').getBoundingClientRect(); const tb = document.querySelector('.lbTools').getBoundingClientRect(); const rows = [...document.querySelectorAll('#tierTable tbody tr')].slice(0, 3).map(r => r.getBoundingClientRect().bottom); return JSON.stringify({ podBottom: Math.round(pod.bottom), tbBottom: Math.round(tb.bottom), row3Bottom: Math.round(rows[2] || 9999) }); })()"));
-  const cuRect = JSON.parse(await ev("(() => { const r = document.getElementById('comeUpSection').getBoundingClientRect(); return JSON.stringify({ top: Math.round(r.top), bottom: Math.round(r.bottom) }); })()"));
-  check("1280x800: podium + On the Come Up + filter toolbar sit cleanly above the fold", fold.podBottom < 500 && cuRect.bottom < 700 && fold.tbBottom < 780, JSON.stringify({ ...fold, cuBottom: cuRect.bottom }));
-  await shot("preview-desktop-above-fold.png", false);
-  await shot("preview-come-up.png", false);
-  check("1280px: On the Come Up renders 3 turnaround cards with zero abbreviations", await ev("(() => { const cards = document.querySelectorAll('#comeUpGrid .cuCard'); const t = document.getElementById('comeUpSection').innerText; return cards.length === 3 && document.querySelectorAll('#comeUpGrid .cuTurn').length === 3 && t.includes('Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks') && t.includes('% swing') && t.includes('From ') && !/\\b(4W|TR|vs\\.|pts)\\b/.test(t); })()"));
+  // Above-the-fold check at 1280x800: opens straight into clean tier list with search & filters
+  const fold = JSON.parse(await ev("(() => { const tb = document.querySelector('.lbTools').getBoundingClientRect(); const rows = [...document.querySelectorAll('#tierTable tbody tr')].slice(0, 5).map(r => r.getBoundingClientRect().bottom); return JSON.stringify({ tbTop: Math.round(tb.top), tbBottom: Math.round(tb.bottom), row5Bottom: Math.round(rows[4] || 9999) }); })()"));
+  check("1280x800: filter toolbar and top 5 ranked rows sit cleanly above the fold", fold.tbTop < 140 && fold.row5Bottom < 600, JSON.stringify(fold));
 
   await ev("document.getElementById('beatBtn').click()"); await sleep(250);
   const beatCash = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; const badges = rows.map(r => (r.querySelector('.edgeBadge') || {}).textContent || ''); const T = window.EtfTracker; const funds = T.buildTierList({ holdings: [], dists: [], tier: { funds: T.verifiedFunds() } }, T.DEFAULT_W, 'pct'); const byTicker = Object.fromEntries(funds.map(f => [f.ticker, f])); const ok = rows.every(r => { const tk = r.querySelector('.pcTick').textContent; const edge = T.fundEdge(byTicker[tk], false); return edge && edge.edge > 0 && badges.some(b => b.includes('versus ' + edge.u)); }); const summary = document.getElementById('beatSummary').textContent; return JSON.stringify({ hash: location.hash, n: rows.length, btn: document.getElementById('beatBtn').textContent.trim(), summary, ok, links: document.querySelectorAll('a[href^=\"http\"]').length, abbr: /\\bvs\\./.test(document.getElementById('tierTable').innerText + summary), overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
@@ -91,10 +87,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("document.getElementById('ssBack').click()"); await sleep(200);
   await ev("document.getElementById('beatClear').click()"); await sleep(150);
 
-  // Podium checks
-  const podTickers = await ev("[...document.querySelectorAll('#podium .podTk')].map(e => e.textContent.trim())");
-  check("podium shows 3 cards in visual order (#2, #1, #3)", podTickers.length === 3 && podTickers[1] === tkAll[0] && podTickers[0] === tkAll[1] && podTickers[2] === tkAll[2], podTickers.join(","));
-  check("no trend arrows rendered on podium or table", await ev("document.querySelectorAll('#podium .trPill, #tierTable .trPill').length === 0"));
+  check("no trend arrows rendered on table", await ev("document.querySelectorAll('#tierTable .trPill').length === 0"));
 
   // Search & Tier filter + dynamic tierCount
   await ev("{ const s = document.getElementById('tierSearch'); s.value = 'Roundhill'; s.dispatchEvent(new Event('input')); }");
@@ -146,7 +139,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("header tooltip hides on mouse leave", !JSON.parse(await ev(TIP)).shown);
 
   // Persona badge tooltip: crisp one-liner
-  c = await center("#podium .persona[data-ptip]");
+  c = await center("#tierTable tbody .persona[data-ptip]");
   await mouse("mouseMoved", c[0], c[1]);
   await sleep(150);
   tip = JSON.parse(await ev(TIP));
@@ -224,16 +217,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("document.getElementById('ssBack').click()"); await sleep(300);
   check("Back button returns to Weekly Rankings", await ev("!document.getElementById('tierView').hidden && document.getElementById('fundView').hidden"));
 
-  // Clicking first On the Come Up card opens its stat sheet
-  const cu1 = await ev("document.querySelector('#comeUpGrid .cuCard').getAttribute('data-fund')");
-  await ev("document.querySelector('#comeUpGrid .cuCard').click()"); await sleep(300);
-  check("clicking an On the Come Up card opens its stat sheet", await ev("location.hash === '#fund/" + cu1 + "' && document.getElementById('ssTicker').textContent.trim() === '" + cu1 + "'"), cu1);
-  await ev("document.getElementById('ssBack').click()"); await sleep(250);
-
-  // Clicking #2 podium card opens that fund's stat sheet
-  const pod2 = podTickers[0];
-  await ev("document.querySelector('#podium .pod.p2').click()"); await sleep(300);
-  check("clicking podium card opens its stat sheet", await ev("location.hash === '#fund/" + pod2 + "' && document.getElementById('ssTicker').textContent.trim() === '" + pod2 + "'"), await ev("location.hash"));
+  // Clicking row 2 in the table opens its stat sheet
+  const row2Tk = tkAll[1];
+  await ev("document.querySelectorAll('#tierTable tbody tr')[1].click()"); await sleep(300);
+  check("clicking table row opens its stat sheet", await ev("location.hash === '#fund/" + row2Tk + "' && document.getElementById('ssTicker').textContent.trim() === '" + row2Tk + "'"), await ev("location.hash"));
 
   // Unknown ticker clean message
   await ev("location.hash = '#fund/NOPE'"); await sleep(250);
@@ -297,7 +284,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev("location.hash = '#beat-underlying'"); await sleep(300);
   check("390px Beat the Underlying fits with zero overflow and zero external links", await ev("location.hash === '#beat-underlying' && !document.getElementById('beatSummary').hidden && document.querySelectorAll('a[href^=\"http\"]').length === 0 && document.documentElement.scrollWidth <= window.innerWidth"));
   await ev("document.getElementById('beatClear').click()"); await sleep(200);
-  check("390px: On the Come Up renders 3 cards cleanly inside viewport", await ev("document.querySelectorAll('#comeUpGrid .cuCard').length === 3 && document.getElementById('comeUpSection').getBoundingClientRect().right <= window.innerWidth + 1"));
+  check("390px: zero horizontal overflow in table wrapper and document", await ev("(() => { const w = document.querySelector('.tbl'); const t = document.getElementById('tierTable'); return document.documentElement.scrollWidth <= document.documentElement.clientWidth && w.scrollWidth <= w.clientWidth && t.scrollWidth <= w.clientWidth; })()"));
   check("390px: header tagline and windowPill visible inside viewport", await ev("(() => { const p = document.getElementById('windowPill').getBoundingClientRect(); const t = document.getElementById('tagline').getBoundingClientRect(); return p.right <= window.innerWidth + 1 && t.right <= window.innerWidth + 1; })()"));
   await ev("location.hash = '#fund/IWMY'"); await sleep(350);
   check("390px stat sheet: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
@@ -325,7 +312,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---------- Dead Man Walking badge, fund size, trading volume, and inception ----------
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await ev("location.hash = ''"); await send("Page.navigate", { url }); await sleep(900);
-  const crData = JSON.parse(await ev("(() => { const vf = window.EtfTracker.verifiedFunds(); const pos = v => typeof v === 'number' && isFinite(v) && v > 0; const metaAsOf = (document.querySelector('script').textContent.match(/asOfDate\\W+(\\d{4}-\\d{2}-\\d{2})/) || [])[1]; const age = f => /^\\d{4}-\\d{2}-\\d{2}$/.test(f.inceptionDate || '') ? Math.round((Date.parse(metaAsOf + 'T00:00:00Z') - Date.parse(f.inceptionDate + 'T00:00:00Z')) / 86400000) : null; const dire = f => f.aum !== null && (f.aum < 5000000 || (f.aum < 10000000 && f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 100000)); const rule = f => { const a = age(f); return a !== null && a >= 180 && dire(f); }; const young = vf.filter(f => age(f) !== null && age(f) < 180); return JSON.stringify({ n: vf.length, asOf: metaAsOf, aum: vf.filter(f => pos(f.aum)).length, adv: vf.filter(f => pos(f.avgDailyDollarVol)).length, inception: vf.filter(f => /^\\d{4}-\\d{2}-\\d{2}$/.test(f.inceptionDate || '') && f.inceptionDate <= metaAsOf).length, ageBad: vf.filter(f => f.fundAgeDays !== age(f)).map(f => f.ticker), young: young.map(f => f.ticker), youngDire: young.filter(dire).map(f => f.ticker), youngFlagged: young.filter(f => f.closureRisk === true).map(f => f.ticker), flagged: vf.filter(f => f.closureRisk === true).map(f => f.ticker), mismatch: vf.filter(f => f.closureRisk !== rule(f)).map(f => f.ticker) }); })()"));
+  const crData = JSON.parse(await ev("(() => { const vf = window.EtfTracker.verifiedFunds(); const pos = v => typeof v === 'number' && isFinite(v) && v > 0; const metaAsOf = window.EtfTracker.PAYRANK_META.asOfDate; const age = f => /^\\d{4}-\\d{2}-\\d{2}$/.test(f.inceptionDate || '') ? Math.round((Date.parse(metaAsOf + 'T00:00:00Z') - Date.parse(f.inceptionDate + 'T00:00:00Z')) / 86400000) : null; const dire = f => f.aum !== null && (f.aum < 5000000 || (f.aum < 10000000 && f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 100000)); const rule = f => { const a = age(f); return a !== null && a >= 180 && dire(f); }; const young = vf.filter(f => age(f) !== null && age(f) < 180); return JSON.stringify({ n: vf.length, asOf: metaAsOf, aum: vf.filter(f => pos(f.aum)).length, adv: vf.filter(f => pos(f.avgDailyDollarVol)).length, inception: vf.filter(f => /^\\d{4}-\\d{2}-\\d{2}$/.test(f.inceptionDate || '') && f.inceptionDate <= metaAsOf).length, ageBad: vf.filter(f => f.fundAgeDays !== age(f)).map(f => f.ticker), young: young.map(f => f.ticker), youngDire: young.filter(dire).map(f => f.ticker), youngFlagged: young.filter(f => f.closureRisk === true).map(f => f.ticker), flagged: vf.filter(f => f.closureRisk === true).map(f => f.ticker), mismatch: vf.filter(f => f.closureRisk !== rule(f)).map(f => f.ticker) }); })()"));
   check("dead man walking: inception date coverage >= 90% valid ISO (" + crData.inception + "/" + crData.n + ")", crData.n > 0 && crData.inception >= crData.n * 0.9 && crData.ageBad.length === 0, crData.ageBad.join(","));
   check("closure risk: Assets Under Management coverage >= 90% (" + crData.aum + "/" + crData.n + ")", crData.n > 0 && crData.aum >= crData.n * 0.9);
   check("closure risk: Average Daily Volume coverage >= 90% (" + crData.adv + "/" + crData.n + ")", crData.n > 0 && crData.adv >= crData.n * 0.9);
@@ -333,7 +320,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("dead man walking: funds younger than 180 days are not flagged (" + crData.young.length + " young: " + crData.young.join(",") + "; small ones: " + (crData.youngDire.join(",") || "none") + ")", crData.youngFlagged.length === 0, crData.youngFlagged.join(","));
   const crTable = JSON.parse(await ev("(() => { const flagged = " + JSON.stringify(crData.flagged) + "; const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; let good = 0, bad = [], style = null; rows.forEach(r => { const t = r.querySelector('.pcTick').textContent.trim(); const tag = r.querySelector('.riskTag'); const want = flagged.includes(t); if (!!tag === want && (!tag || tag.textContent.trim() === 'Dead Man Walking')) good++; else bad.push(t); if (tag && !style) { const cs = getComputedStyle(tag); style = { radius: cs.borderTopLeftRadius, color: cs.color, font: cs.fontFamily, tip: (tag.getAttribute('data-ptip') || '').slice(0, 400) }; } }); return JSON.stringify({ rows: rows.length, good, bad: bad.slice(0, 8), style, overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
   check("dead man walking: table renders the Dead Man Walking badge on exactly the flagged funds", crTable.rows === crData.n && crTable.good === crTable.rows && !crTable.overflow, JSON.stringify({ rows: crTable.rows, good: crTable.good, bad: crTable.bad, overflow: crTable.overflow }));
-  check("dead man walking: badge is amber, square-cornered, monospace, with a hover tooltip", !!crTable.style && crTable.style.radius === "2px" && crTable.style.color === "rgb(240, 193, 75)" && /mono|Menlo|Consolas|monospace/i.test(crTable.style.font) && /^Dead Man Walking: inception [A-Z][a-z]+ \d{1,2}, \d{4}/.test(crTable.style.tip) && /180 days/.test(crTable.style.tip), JSON.stringify(crTable.style));
+  check("dead man walking: badge is amber, square-cornered, monospace, with a hover tooltip", !!crTable.style && crTable.style.radius === "2px" && crTable.style.color === "rgb(240, 193, 75)" && /mono|Menlo|Consolas|monospace/i.test(crTable.style.font) && /^Dead Man Walking: inception [A-Z][a-z]+ \d{1,2}, \d{4}/.test(crTable.style.tip) && /6 months/.test(crTable.style.tip), JSON.stringify(crTable.style));
   const crFlag = crData.flagged[0];
   const [crX, crY] = await center('#tierTable tr[data-pc] .riskTag');
   await mouse("mouseMoved", 5, 5); await sleep(80);
@@ -343,18 +330,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await mouse("mouseMoved", 5, 5); await sleep(100);
   await ev("location.hash = '#fund/' + " + JSON.stringify(crFlag)); await sleep(400);
   const crSheet = JSON.parse(await ev("(() => { const fv = document.getElementById('fundView'); const facts = document.getElementById('ssFundFacts'); const txt = facts ? facts.innerText : ''; const call = document.getElementById('ssRiskCallout'); return JSON.stringify({ ticker: document.getElementById('ssTicker').textContent.trim(), facts: !!facts, aum: /assets under management/i.test(txt), adv: /average daily volume/i.test(txt), values: facts ? [...facts.querySelectorAll('#ssAum b, #ssAdv b')].map(b => b.textContent.trim()) : [], inception: (() => { const e = document.getElementById('ssInception'); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })(), badge: !!fv.querySelector('.ssMeta .riskTag'), callout: call ? call.innerText.replace(/\\s+/g, ' ').trim() : '', overflow: document.documentElement.scrollWidth > window.innerWidth }); })()"));
-  check("dead man walking: flagged fund " + crFlag + " stat sheet shows Assets Under Management, Average Daily Volume, Inception Date with age, the badge, and the warning note", crSheet.ticker === crFlag && crSheet.facts && crSheet.aum && crSheet.adv && crSheet.values.length === 2 && crSheet.values.every(v => /^\$[\d.,]+[KMB]?(\/day)?$/.test(v)) && /inception date/i.test(crSheet.inception) && /[A-Z][a-z]+ \d{1,2}, \d{4} · [\d.]+ (mo|yr)/.test(crSheet.inception) && crSheet.badge && /^dead man walking\s*flagged for /i.test(crSheet.callout) && /at least 6 months old/.test(crSheet.callout) && !crSheet.overflow, JSON.stringify(crSheet));
+  check("dead man walking: flagged fund " + crFlag + " stat sheet shows Assets Under Management, Average Daily Volume, Inception Date with age, the badge, and the warning note", crSheet.ticker === crFlag && crSheet.facts && crSheet.aum && crSheet.adv && crSheet.values.length === 2 && crSheet.values.every(v => /^\$[\d.,]+[KMB]?(\/day)?$/.test(v)) && /inception date/i.test(crSheet.inception) && /[A-Z][a-z]+ \d{1,2}, \d{4} · [\d.]+ (months|years)/.test(crSheet.inception) && crSheet.badge && /^dead man walking\s*flagged for /i.test(crSheet.callout) && /at least 6 months old/.test(crSheet.callout) && !crSheet.overflow, JSON.stringify(crSheet));
   const crClean = await ev("(() => { const vf = window.EtfTracker.verifiedFunds(); const f = vf.find(x => x.closureRisk === false && x.fundAgeDays >= 180); return f ? f.ticker : null; })()");
   await ev("location.hash = '#fund/' + " + JSON.stringify(crClean)); await sleep(400);
   const crCleanSheet = JSON.parse(await ev("(() => { const facts = document.getElementById('ssFundFacts'); const txt = facts ? facts.innerText : ''; return JSON.stringify({ facts: !!facts, aum: /assets under management/i.test(txt), adv: /average daily volume/i.test(txt), inception: (() => { const e = document.getElementById('ssInception'); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })(), callout: !!document.getElementById('ssRiskCallout'), badge: !!document.querySelector('#fundView .riskTag') }); })()"));
-  check("dead man walking: unflagged fund " + crClean + " stat sheet shows fund size, volume, and inception without the warning note", crCleanSheet.facts && crCleanSheet.aum && crCleanSheet.adv && /[A-Z][a-z]+ \d{1,2}, \d{4} · [\d.]+ (mo|yr)/.test(crCleanSheet.inception) && !crCleanSheet.callout && !crCleanSheet.badge, JSON.stringify(crCleanSheet));
+  check("dead man walking: unflagged fund " + crClean + " stat sheet shows fund size, volume, and inception without the warning note", crCleanSheet.facts && crCleanSheet.aum && crCleanSheet.adv && /[A-Z][a-z]+ \d{1,2}, \d{4} · [\d.]+ (months|years)/.test(crCleanSheet.inception) && !crCleanSheet.callout && !crCleanSheet.badge, JSON.stringify(crCleanSheet));
   const crYoung = crData.youngDire[0] || crData.young[0] || null;
   await ev("location.hash = '#fund/' + " + JSON.stringify(crYoung)); await sleep(400);
   const crYoungSheet = JSON.parse(await ev("(() => { const inc = document.getElementById('ssInception'); return JSON.stringify({ ticker: document.getElementById('ssTicker').textContent.trim(), inception: inc ? inc.innerText.replace(/\\s+/g, ' ').trim() : '', callout: !!document.getElementById('ssRiskCallout'), badge: !!document.querySelector('#fundView .riskTag') }); })()"));
   await ev("location.hash = ''"); await sleep(300);
   const crYoungRow = await ev("(() => { const r = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')].find(r => r.querySelector('.pcTick').textContent.trim() === " + JSON.stringify(crYoung) + "); return !!r && !r.querySelector('.riskTag'); })()");
-  check("dead man walking: young fund " + crYoung + " (under 180 days) shows no badge in the table or stat sheet and no warning note", !!crYoung && crYoungSheet.ticker === crYoung && !crYoungSheet.callout && !crYoungSheet.badge && crYoungRow && / · [\d.]+ mo$/.test(crYoungSheet.inception), JSON.stringify({ sheet: crYoungSheet, rowClear: crYoungRow }));
-  check("dead man walking: rule note explains the label and the 6-month / 180-day age rule", await ev("(() => { const n = document.getElementById('closureRiskNote'); return !!n && /Dead Man Walking/.test(n.textContent) && /at least 6 months old \\(180 days/.test(n.textContent) && /under \\$5 million/.test(n.textContent) && /under \\$10 million/.test(n.textContent) && /under \\$100,000 per day/.test(n.textContent) && !/Closure Risk/.test(document.body.innerText); })()"));
+  check("dead man walking: young fund " + crYoung + " (under 180 days) shows no Dead Man Walking badge or warning note", !!crYoung && crYoungSheet.ticker === crYoung && !crYoungSheet.callout && !crYoungSheet.badge && crYoungRow && / · [\d.]+ months$/.test(crYoungSheet.inception), JSON.stringify({ sheet: crYoungSheet, rowClear: crYoungRow }));
+  check("character tags: rule note documents all 5 tags and Dead Man Walking thresholds", await ev("(() => { const n = document.getElementById('closureRiskNote'); return !!n && /Dead Man Walking/.test(n.textContent) && /Yield Trap/.test(n.textContent) && /Rookie/.test(n.textContent) && /Heavyweight/.test(n.textContent) && /Cash Cow/.test(n.textContent) && /180 days/.test(n.textContent) && /under \\$5 million/.test(n.textContent) && /under \\$10 million/.test(n.textContent) && /under \\$100,000 per day/.test(n.textContent) && !/Closure Risk/.test(document.body.innerText); })()"));
   await ev("location.hash = ''"); await sleep(200);
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await ev("location.hash = '#fund/' + " + JSON.stringify(crFlag)); await sleep(400);
@@ -363,6 +350,38 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check("390px dead man walking table: zero horizontal overflow", await ev("document.documentElement.scrollWidth <= window.innerWidth"), await ev("document.documentElement.scrollWidth + '/' + window.innerWidth"));
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(200);
+
+  // ---------- PayRank Overhaul: Zero horizontal scrolling across 390, 768, 1024, 1280 ----------
+  await ev("location.hash = ''"); await sleep(200);
+  for (const vp of [{ w: 390, h: 844, mob: true }, { w: 768, h: 1024, mob: false }, { w: 1024, h: 768, mob: false }, { w: 1280, h: 800, mob: false }]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+    await sleep(250);
+    const ov = JSON.parse(await ev("(() => { const de = document.documentElement; const w = document.querySelector('.tbl'); const t = document.getElementById('tierTable'); return JSON.stringify({ docSw: de.scrollWidth, docCw: de.clientWidth, wrapSw: w.scrollWidth, wrapCw: w.clientWidth, tblSw: t.scrollWidth }); })()"));
+    check(vp.w + "px: zero horizontal scroll on document AND table wrapper", ov.docSw <= ov.docCw && ov.wrapSw <= ov.wrapCw && ov.tblSw <= ov.wrapCw, JSON.stringify(ov));
+  }
+
+  // ---------- PayRank Overhaul: Light / Dark mode toggle & persistence ----------
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(200);
+  const darkInit = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, btn: document.getElementById('themeToggle').textContent.trim() }))()"));
+  check("theme defaults to dark mode (#0b0e14)", darkInit.theme === "dark" && darkInit.bg === "rgb(11, 14, 20)" && darkInit.btn === "Light", JSON.stringify(darkInit));
+  await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+  const lightState = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, btn: document.getElementById('themeToggle').textContent.trim(), ls: localStorage.getItem('payrank_theme') }))()"));
+  check("clicking themeToggle switches to light mode (#f7f8fa) and saves to localStorage", lightState.theme === "light" && lightState.bg === "rgb(247, 248, 250)" && lightState.btn === "Dark" && lightState.ls === "light", JSON.stringify(lightState));
+  await send("Page.navigate", { url }); await sleep(700);
+  const persistedLight = JSON.parse(await ev("(() => JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }))()"));
+  check("light mode persists across full page reload", persistedLight.theme === "light" && persistedLight.bg === "rgb(247, 248, 250)", JSON.stringify(persistedLight));
+  await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+  check("clicking themeToggle switches cleanly back to dark mode", await ev("document.documentElement.getAttribute('data-theme') === 'dark' && localStorage.getItem('payrank_theme') === 'dark'"));
+
+  // ---------- PayRank Overhaul: Character Tags filter, max-1-tag, tooltips, and sharp labels ----------
+  const charCheck = JSON.parse(await ev("(() => { const T = window.EtfTracker; const rows = [...document.querySelectorAll('#tierTable tbody tr[data-pc]')]; const maxTags = Math.max(...rows.map(r => r.querySelectorAll('.charTag').length)); const seen = {}; rows.forEach(r => { const el = r.querySelector('.charTag'); if (el) { const k = el.getAttribute('data-char'); seen[k] = (seen[k] || 0) + 1; } }); return JSON.stringify({ maxTags, seen, allFive: T.CHARACTER_TAG_ORDER.every(k => seen[k] > 0) }); })()"));
+  check("character tags: at most 1 tag per row and all 5 tags render in main table", charCheck.maxTags === 1 && charCheck.allFive, JSON.stringify(charCheck));
+  await ev("{ const f = document.getElementById('tagFilter'); f.value = 'yieldTrap'; f.dispatchEvent(new Event('change')); }"); await sleep(150);
+  const ytFilter = JSON.parse(await ev("(() => { const rows = [...document.querySelectorAll('#tierTable tbody tr')]; return JSON.stringify({ n: rows.length, allYt: rows.every(r => r.querySelector('.charTag')?.getAttribute('data-char') === 'yieldTrap') }); })()"));
+  check("tagFilter filters table cleanly to Yield Trap funds", ytFilter.n > 0 && ytFilter.allYt, JSON.stringify(ytFilter));
+  await ev("{ const f = document.getElementById('tagFilter'); f.value = ''; f.dispatchEvent(new Event('change')); }"); await sleep(150);
+  check("zero boring labels (All-Rounder, Steady Anchor, Rising Contender, Cold Streak, Middle of the Pack) or banned strings in visible text", await ev("!(/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack|Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(document.body.innerText))"));
 
   check("zero console errors / exceptions", errors.length === 0, errors.join(" ; "));
 

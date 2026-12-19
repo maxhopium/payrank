@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%226%22%20fill=%22%230e1420%22/%3E%3Crect%20x=%225%22%20y=%2219%22%20width=%226%22%20height=%228%22%20fill=%22%232dd4bf%22/%3E%3Crect%20x=%2213%22%20y=%2212%22%20width=%226%22%20height=%2215%22%20fill=%22%235fb3ff%22/%3E%3Crect%20x=%2221%22%20y=%225%22%20width=%226%22%20height=%2222%22%20fill=%22%23ffc53d%22/%3E%3C/svg%3E">
 <title>PayRank — Weekly-Pay ETF Rankings</title>
 <meta name="description" content="PayRank: free weekly-pay ETF rankings and roster tracker for funds like Roundhill WeeklyPay and YieldMax. See an S-to-D PayRank leaderboard built from verified data, Log holdings and weekly distributions, see total return, cost basis adjusted for return of capital, your payout snowball, and a transparent S-to-D tier ranking. Saved in your browser.">
+<script id="themeInit">(function(){try{var t=localStorage.getItem("payrank_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f7f8fa":"#0b0e14");}catch(e){}})();</script>
 <style>
 :root{--bg:#0e1420;--card:#161e2e;--card2:#1b2538;--top:#1f2a40;--ink:#e8edf5;--muted:#9aa7bd;--line:#28344a;--accent:#5fb3ff;--btn:#2563eb;--pos:#3ddc84;--neg:#ff6b6b;--border:#64748b}
 *{box-sizing:border-box}
@@ -99,8 +100,6 @@ footer{font-size:.82rem;color:var(--muted);margin-top:18px;text-align:center;bor
 #tierTable td.more dt{color:var(--muted)}
 #tierTable td.more dd{margin:0}
 @media(max-width:699px){
- #tierTable thead th:nth-child(4),#tierTable thead th:nth-child(5),#tierTable thead th:nth-child(6),#tierTable thead th:nth-child(7),#tierTable thead th:nth-child(8),
- #tierTable tbody td:nth-child(4),#tierTable tbody td:nth-child(5),#tierTable tbody td:nth-child(6),#tierTable tbody td:nth-child(7),#tierTable tbody td:nth-child(8){display:none}
  #tierTable th,#tierTable td{padding:7px 4px}
  #tierTable .scoretrack{display:inline-block;width:44px;height:7px}
  #tierTable .scorecell{gap:5px}
@@ -496,180 +495,245 @@ body>main>header{justify-content:space-between;align-items:center;gap:8px 14px;f
  .comeUpSec{padding:9px 10px}
 }
 .cuTurn{font-size:.66rem;font-weight:800;color:#ffe08a;background:rgba(255,197,61,.14);border:1px solid rgba(255,197,61,.45);border-radius:999px;padding:1px 7px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
-/* ===== Terminal redesign: sharp, dense stats-terminal skin ===== */
-:root{--bg:#0b0e14;--card:#111622;--card2:#161b22;--top:#1a2230;--ink:#e6edf3;--muted:#8b949e;--line:#1f2937;--line2:#263042;--accent:#38bdf8;--btn:#1d6fb8;--pos:#34d399;--neg:#f87171;--border:#30394a;--mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-html{background:var(--bg)}
-body{font:13.5px/1.5 var(--sans);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
-main{max-width:1280px;padding:0 16px 36px}
+/* ===== Terminal redesign: sharp, dense stats-terminal skin + Light/Dark themes + Zero horizontal scroll ===== */
+:root{--bg:#0b0e14;--surface:#0d1117;--card:#111622;--card2:#161b22;--top:#1a2230;--ink:#e6edf3;--ink2:#c9d1d9;--muted:#8b949e;--muted2:#6e7681;--line:#1f2937;--line2:#263042;--accent:#38bdf8;--btn:#1d6fb8;--pos:#34d399;--neg:#f87171;--border:#30394a;--rowEven:rgba(255,255,255,.018);--rowHover:rgba(56,189,248,.07);--sortBg:#13202e;--track:#1c2330;--calloutBg:#0f2230;--calloutBorder:#1f4a63;--calloutInk:#cfe8f7;--mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme="light"]{color-scheme:light;--bg:#f7f8fa;--surface:#ffffff;--card:#ffffff;--card2:#f1f4f8;--top:#eef2f7;--ink:#111827;--ink2:#1f2937;--muted:#4b5563;--muted2:#6b7280;--line:#e5e7eb;--line2:#d1d5db;--accent:#0284c7;--btn:#0369a1;--pos:#047857;--neg:#dc2626;--border:#cbd5e1;--rowEven:#f8fafc;--rowHover:rgba(2,132,199,.07);--sortBg:#e0f2fe;--track:#e2e8f0;--calloutBg:#e0f2fe;--calloutBorder:#7dd3fc;--calloutInk:#0c4a6e}
+html{background:var(--bg);overflow-x:clip}
+body{font:13.5px/1.5 var(--sans);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:1280px;margin:0 auto;padding:0 16px 36px;width:100%}
 h1,h2,h3,h4{font-family:var(--sans)}
-h2{font-size:.82rem;letter-spacing:.08em;color:#c9d1d9}
-h3{font-size:.86rem}
+h2{font-size:.82rem;letter-spacing:.08em;color:var(--ink2)}
+h3{font-size:.86rem;color:var(--ink)}
+label{color:var(--ink2)}
 /* flatten: sharp corners, no glow, no plush shadows, no decorative gradients */
-body *,body *::before,body *::after{border-radius:3px!important;box-shadow:none!important;text-shadow:none!important}
+body *,body *::before,body *::after{border-radius:2px!important;box-shadow:none!important;text-shadow:none!important}
 body *::before,body *::after{background-image:none}
 .srOnly{border-radius:0!important}
 /* monospace tabular numerals for every number */
-td,#tierTable td,.scoreval,.stat b,.podScore b,.podStats b,.cuStat b,.cuRk,.cuAccel,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.pillarRank,.emScore b,.emRank,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.winPill,.timePill,.lbCount,.tier,.medal,.wrow span,.pcTick,.rosterTick,.podTk,.cuTk,.ssTk,.pcTk,svg text,canvas{font-variant-numeric:tabular-nums}
-td,.scoreval,.stat b,.podScore b,.podStats b,.cuStat b,.cuAccel,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.emScore b,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.lbCount,.medal,svg text{font-family:var(--mono)}
+td,#tierTable td,.scoreval,.stat b,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.pillarRank,.emScore b,.emRank,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.winPill,.timePill,.lbCount,.tier,.medal,.wrow span,.pcTick,.rosterTick,.ssTk,.pcTk,svg text,canvas{font-variant-numeric:tabular-nums}
+td,.scoreval,.stat b,.ssStat b,.ssBig,.ssPrice,.pcRank,.pcQuick b,.pillarPts,.pillarVal,.emScore b,.breakTotal,.meterBadge,.edgeBadge,.trendBadge,.trend,.lbCount,.medal,svg text{font-family:var(--mono)}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 /* compact utility header */
-body>main>header{padding:7px 0;margin-bottom:10px;gap:10px;border-bottom:1px solid var(--line2);align-items:center}
-body>main>header .mark{width:22px;height:22px}
-body>main>header .mark rect:first-child{rx:2;fill:#111622;stroke:#263042}
-body>main>header h1{font-size:1.05rem;letter-spacing:-.01em;font-weight:800}
+body>main>header{padding:7px 0;margin-bottom:10px;gap:8px 10px;border-bottom:1px solid var(--line2);align-items:center;flex-wrap:wrap;justify-content:space-between}
+body>main>header .mark{width:22px;height:22px;flex:none}
+body>main>header .mark rect:first-child{rx:2;fill:var(--card);stroke:var(--line2)}
+body>main>header h1{font-size:1.05rem;letter-spacing:-.01em;font-weight:800;color:var(--ink)}
+.brandGroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .brandLink{color:var(--ink);text-decoration:none}
-.brandSep{color:#3b4556}
+.brandSep{color:var(--muted2)}
 .tagline{font-size:.82rem;color:var(--muted);font-weight:500}
-.winPill,.timePill,.headerPill{font-family:var(--mono);font-size:.72rem!important;font-weight:600!important;color:var(--muted)!important;background:#111622!important;border:1px solid var(--line2)!important;padding:2px 8px!important;letter-spacing:0}
-body>main>header .headerPill{margin-left:auto}
+.headerActions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.winPill,.timePill,.headerPill{font-family:var(--mono);font-size:.72rem!important;font-weight:600!important;color:var(--muted)!important;background:var(--card)!important;border:1px solid var(--line2)!important;padding:2px 8px!important;letter-spacing:0;white-space:nowrap}
+.themeToggle{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.72rem;font-weight:700;line-height:1.2;min-height:24px;padding:3px 8px;background:var(--card);color:var(--ink2);border:1px solid var(--line2);cursor:pointer;white-space:nowrap}
+.themeToggle:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.themeToggle svg{width:12px;height:12px;flex:none}
 /* panels */
 .card{background:var(--card);border:1px solid var(--line2);padding:12px 14px;margin:10px 0}
 #tierView>.card{padding-top:10px}
-.stat{background:#0d1117;border:1px solid var(--line);border-top:2px solid #1f6feb}
-.stat b{font-size:1rem}
-.fund{background:#0d1117;border-color:var(--line2)}
-.banner{background:#0d1117;border-color:var(--line2);color:#c9d1d9}
+.stat{background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--accent)}
+.stat b{font-size:1rem;color:var(--ink)}
+.fund{background:var(--surface);border-color:var(--line2)}
+.banner{background:var(--surface);border-color:var(--line2);color:var(--ink2)}
 /* controls */
-input,select{background:#0b0e14;border:1px solid var(--border);color:var(--ink);min-height:32px;padding:5px 9px;font-size:.84rem}
-::placeholder{color:#6e7681}
-button{border-radius:3px;min-height:32px;padding:5px 12px;font-size:.84rem;font-weight:600}
+input,select{background:var(--bg);border:1px solid var(--border);color:var(--ink);min-height:32px;padding:5px 9px;font-size:.84rem;max-width:100%}
+::placeholder{color:var(--muted2)}
+button{border-radius:2px;min-height:32px;padding:5px 12px;font-size:.84rem;font-weight:600}
 button.small{min-height:26px}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
-.lbTools{gap:6px 8px;margin:4px 0 8px;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lbTools{gap:6px 8px;margin:0 0 8px;padding:2px 0 8px;border-bottom:1px solid var(--line)}
 .lbTools label{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
-.lbCount{font-size:.74rem;letter-spacing:0}
-.beatBtn,.beatBtn.riseBtn,.beatBtn.meterBtn{background:#0d1117;border:1px solid var(--border);color:#c9d1d9;font-weight:600;font-size:.76rem;min-height:30px;padding:4px 10px;font-family:var(--mono)}
+.lbCount{font-size:.74rem;letter-spacing:0;margin-left:auto}
+.beatBtn,.beatBtn.riseBtn,.beatBtn.meterBtn{background:var(--surface);border:1px solid var(--border);color:var(--ink2);font-weight:600;font-size:.75rem;min-height:30px;padding:4px 9px;font-family:var(--mono)}
 .beatBtn:hover,.beatBtn.riseBtn:hover,.beatBtn.meterBtn:hover{border-color:var(--accent);filter:none}
 .beatBtn.active,.beatBtn.riseBtn.active,.beatBtn.meterBtn.active{background:rgba(56,189,248,.12);border-color:var(--accent);color:var(--accent)}
-.beatClear{background:transparent;border:1px solid var(--line2);color:var(--muted);min-height:30px;font-size:.76rem}
-.beatSummary{background:#0d1117;border:1px solid var(--line2);border-left:2px solid var(--accent);color:#c9d1d9;font-weight:600;font-size:.82rem;padding:6px 10px}
-/* leaderboard table */
-.tbl{border:1px solid var(--line2);background:#0d1117}
-table{font-size:.82rem}
-th,td{border-bottom:1px solid var(--line);padding:5px 8px}
-th{background:#111622;color:#8b949e;font-size:.66rem;letter-spacing:.07em;border-bottom:1px solid var(--line2)}
-th .th-sub,.th-sub{font-size:.62rem;color:#6e7681;font-weight:500;letter-spacing:0}
-#tierTable thead th{position:sticky;top:0;z-index:2;background:#111622}
+:root[data-theme="light"] .beatBtn.active,:root[data-theme="light"] .beatBtn.riseBtn.active,:root[data-theme="light"] .beatBtn.meterBtn.active{background:#e0f2fe}
+.beatClear{background:transparent;border:1px solid var(--line2);color:var(--muted);min-height:30px;font-size:.75rem}
+.beatSummary{background:var(--surface);border:1px solid var(--line2);border-left:2px solid var(--accent);color:var(--ink2);font-weight:600;font-size:.82rem;padding:6px 10px}
+/* leaderboard table: ZERO horizontal overflow at every viewport */
+.tbl{border:1px solid var(--line2);background:var(--surface);overflow-x:hidden;max-width:100%}
+table{font-size:.82rem;width:100%;max-width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px}
+th{background:var(--card);color:var(--muted);font-size:.66rem;letter-spacing:.07em;border-bottom:1px solid var(--line2)}
+th button{color:inherit}
+th .th-sub,.th-sub{font-size:.61rem;color:var(--muted2);font-weight:500;letter-spacing:0}
+#tierTable thead th{position:sticky;top:0;z-index:2;background:var(--card)}
 #tierTable td{padding-top:4px;padding-bottom:4px;font-size:.82rem}
-#tierTable tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
-#tierTable tbody tr:hover,#tierTable tr.top3:hover{background:rgba(56,189,248,.07)}
+#tierTable tbody tr:nth-child(even){background:var(--rowEven)}
+#tierTable tbody tr:hover,#tierTable tr.top3:hover{background:var(--rowHover)}
 #tierTable tr.top3{background:transparent}
-#tierTable tbody tr.top3:nth-child(even){background:rgba(255,255,255,.018)}
-#tierTable td:first-child{font-family:var(--mono);font-weight:600;color:#8b949e;text-align:right;padding-right:10px}
-#tierTable th:first-child{text-align:right;padding-right:10px}
-#tierTable tr.top3 td:first-child{color:#e6edf3;font-weight:700}
-#tierTable tr.rk1 td:first-child{font-size:.86rem;color:#f0c14b}
-#tierTable th[aria-sort=ascending],#tierTable th[aria-sort=descending]{background:#13202e;color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)!important}
+#tierTable tbody tr.top3:nth-child(even){background:var(--rowEven)}
+#tierTable td.col-rank{font-family:var(--mono);font-weight:600;color:var(--muted);text-align:right;padding-right:8px;white-space:nowrap}
+#tierTable th.col-rank{text-align:right;padding-right:8px}
+#tierTable tr.top3 td.col-rank{color:var(--ink);font-weight:700}
+#tierTable tr.rk1 td.col-rank{font-size:.86rem;color:#d97706}
+:root:not([data-theme="light"]) #tierTable tr.rk1 td.col-rank{color:#f0c14b}
+#tierTable th[aria-sort=ascending],#tierTable th[aria-sort=descending]{background:var(--sortBg);color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)!important}
 #tierTable th[aria-sort=ascending] button,#tierTable th[aria-sort=descending] button{color:var(--accent)}
 #tierTable th[aria-sort=ascending] button::after,#tierTable th[aria-sort=descending] button::after{color:var(--accent);font-size:.6rem}
-.pcTick{font-family:var(--mono);font-weight:700;color:#e6edf3;letter-spacing:.01em}
+.pcTick{font-family:var(--mono);font-weight:700;color:var(--ink);letter-spacing:.01em;background:transparent;border:0;padding:0;min-height:0;cursor:pointer}
+.pcTick:hover{color:var(--accent);filter:none}
 #tierTable .iss,#tierTable .nm{font-family:var(--sans)}
-#tierTable .iss{font-size:.7rem;color:#6e7681}
-.scoretrack{height:5px;background:#1c2330;border-radius:1px!important}
-.scorebar{background:#38bdf8;border-radius:1px!important;opacity:.85}
-.scoreval{font-weight:700;color:#e6edf3}
-/* tier + persona + badges: squared 2px tags */
-.tier,.medal,.persona,.trend,.winPill,.podPill,.meterBadge,.edgeBadge,.trendBadge,.cuTurn,.cuAccel,.emBand,.pillarWt,.pillarRank,a.stylePill,.aboutPill,.riskTag,.riskCallout{border-radius:2px!important;box-shadow:none!important;letter-spacing:.03em}
+#tierTable .iss{font-size:.7rem;color:var(--muted2)}
+#tierTable td.col-name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#tierTable td.col-tr,#tierTable td.col-nav,#tierTable td.col-cv,#tierTable td.col-yld,#tierTable td.col-score{white-space:nowrap}
+.scoretrack{height:5px;background:var(--track);border-radius:1px!important}
+.scorebar{background:var(--accent);border-radius:1px!important;opacity:.88}
+.scoreval{font-weight:700;color:var(--ink)}
+/* tier + persona + character tags: squared 2px tags */
+.tier,.medal,.persona,.trend,.winPill,.meterBadge,.edgeBadge,.trendBadge,.emBand,.pillarWt,.pillarRank,a.stylePill,.aboutPill,.charTag,.riskTag,.charCallout,.riskCallout{border-radius:2px!important;box-shadow:none!important;letter-spacing:.03em}
 .tier{font-family:var(--mono);font-weight:700;font-size:.76rem;min-width:22px;padding:0 5px;line-height:1.55;border:1px solid transparent}
 .tS{background:rgba(240,193,75,.14);color:#f0c14b;border-color:rgba(240,193,75,.45)}
 .tA{background:rgba(167,139,250,.14);color:#b9a6fb;border-color:rgba(167,139,250,.42)}
 .tB{background:rgba(56,189,248,.12);color:#5cc8f7;border-color:rgba(56,189,248,.4)}
 .tC{background:rgba(139,148,158,.12);color:#a8b1bb;border-color:rgba(139,148,158,.38)}
 .tD{background:rgba(248,113,113,.12);color:#f0938f;border-color:rgba(248,113,113,.4)}
-.tN{background:#161b22;color:#8b949e;border-color:var(--line2)}
-.persona{font-size:.62rem;font-weight:700;padding:0 5px;background:#161b22;border-color:#30394a;color:#a8b1bb}
+.tN{background:var(--card2);color:var(--muted);border-color:var(--line2)}
+:root[data-theme="light"] .tS{background:#fef3c7;color:#92400e;border-color:#d97706}
+:root[data-theme="light"] .tA{background:#ede9fe;color:#5b21b6;border-color:#7c3aed}
+:root[data-theme="light"] .tB{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
+:root[data-theme="light"] .tC{background:#f1f5f9;color:#475569;border-color:#94a3b8}
+:root[data-theme="light"] .tD{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+.persona{font-size:.62rem;font-weight:700;padding:0 5px;background:var(--card2);border-color:var(--border);color:var(--muted)}
+:root[data-theme="light"] .persona{color:var(--ink2)}
 .meterBadge,.edgeBadge,.trendBadge{font-weight:600;font-size:.72rem;padding:1px 6px}
-/* top 3: dense terminal strip, no podium glow */
-.podHead{margin:0 0 6px}
-.podHead h3,.comeUpHead h3{font-size:.72rem;letter-spacing:.09em;font-weight:700}
-.podHead h3{color:#c9d1d9}
-.comeUpHead h3{color:var(--pos)}
-.podSub,.comeUpSub{font-size:.74rem}
-.podium{gap:8px;margin:2px 0 10px;padding-top:0;align-items:stretch}
-.pod,.pod.p1,.pod.p2,.pod.p3{background:#0d1117!important;border:1px solid var(--line2)!important;padding:9px 11px 10px!important;transition:border-color .1s}
-.pod::before,.pod.p1::before{height:2px;background:var(--pc)!important;opacity:.8}
-.pod.p1::before{background:#f0c14b!important}
-.pod.p2::before{background:#a8b1bb!important}
-.pod.p3::before{background:#b08d6a!important}
-.pod:hover{transform:none;border-color:var(--accent)!important}
-.pod .medal,.pod.p1 .medal,.pod.p2 .medal,.pod.p3 .medal{min-width:0;height:20px;padding:0 6px;font-size:.74rem;font-weight:700;background:transparent!important;border:1px solid var(--line2)!important;color:#c9d1d9!important}
-.pod.p1 .medal{color:#f0c14b!important;border-color:rgba(240,193,75,.5)!important}
-.podTk,.pod.p1 .podTk,.pod.p2 .podTk,.pod.p3 .podTk{font-family:var(--mono);font-size:1.3rem!important;font-weight:700;margin-top:4px!important;letter-spacing:0}
-.podIss{font-size:.74rem}
-.podScore b,.pod.p1 .podScore b{font-family:var(--mono);font-size:1.35rem!important;font-weight:700;color:#e6edf3!important;letter-spacing:-.01em}
-.podStats div{background:#111622;border-color:var(--line);padding:4px 8px}
-.podStats b{font-family:var(--mono)}
-/* come up */
-.comeUpSec{background:#0d1117;border-color:var(--line2);padding:8px 10px;margin:8px 0}
-.comeUpGrid{gap:8px}
-.cuCard{background:#111622!important;border:1px solid var(--line2);border-left:2px solid var(--pos);padding:7px 10px;transition:border-color .1s}
-.cuCard:hover{transform:none;border-color:var(--accent)}
-.cuTk{font-family:var(--mono);font-weight:700;font-size:1rem}
-.cuAccel{background:rgba(52,211,153,.12);color:var(--pos);border:1px solid rgba(52,211,153,.4);font-weight:600}
-.cuTurn{font-weight:700}
-.cuStats{border-top-color:var(--line)}
+/* character tags: 5 distinct sharp flat terminal colors (dark + light) */
+.charTag,.riskTag{display:inline-block;margin-left:5px;padding:0 5px;font-family:var(--mono);font-size:.59rem;font-weight:700;line-height:1.55;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;vertical-align:1px;border-radius:2px;cursor:help;border:1px solid transparent}
+.charTag:focus-visible,.riskTag:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.charDmw{border-color:rgba(240,193,75,.72);color:#f0c14b;background:rgba(240,193,75,.13)}
+.charYieldTrap{border-color:rgba(248,113,113,.7);color:#f87171;background:rgba(248,113,113,.13)}
+.charRookie{border-color:rgba(56,189,248,.68);color:#38bdf8;background:rgba(56,189,248,.13)}
+.charHeavyweight{border-color:rgba(167,139,250,.68);color:#c4b5fd;background:rgba(167,139,250,.14)}
+.charCashCow{border-color:rgba(52,211,153,.68);color:#34d399;background:rgba(52,211,153,.13)}
+:root[data-theme="light"] .charDmw{border-color:#d97706;color:#92400e;background:#fef3c7}
+:root[data-theme="light"] .charYieldTrap{border-color:#dc2626;color:#991b1b;background:#fee2e2}
+:root[data-theme="light"] .charRookie{border-color:#0284c7;color:#0369a1;background:#e0f2fe}
+:root[data-theme="light"] .charHeavyweight{border-color:#7c3aed;color:#5b21b6;background:#ede9fe}
+:root[data-theme="light"] .charCashCow{border-color:#059669;color:#065f46;background:#d1fae5}
+.ssMeta .charTag,.ssMeta .riskTag{margin-left:6px;font-size:.66rem}
+.ssFundFacts{margin-top:12px}
+.charCallout,.riskCallout{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:2px;background:var(--surface);color:var(--ink2);font-size:.82rem;line-height:1.45}
+.charCallout b,.riskCallout b{font-family:var(--mono);font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;margin-right:6px}
+.charCallout.charDmw,.riskCallout{border-color:rgba(240,193,75,.55);border-left-color:#f0c14b;background:rgba(240,193,75,.07);color:#e6d3a3}
+.charCallout.charDmw b,.riskCallout b{color:#f0c14b}
+.charCallout.charYieldTrap{border-color:rgba(248,113,113,.55);border-left-color:#f87171;background:rgba(248,113,113,.07)}
+.charCallout.charYieldTrap b{color:#f87171}
+.charCallout.charRookie{border-color:rgba(56,189,248,.55);border-left-color:#38bdf8;background:rgba(56,189,248,.07)}
+.charCallout.charRookie b{color:#38bdf8}
+.charCallout.charHeavyweight{border-color:rgba(167,139,250,.55);border-left-color:#c4b5fd;background:rgba(167,139,250,.07)}
+.charCallout.charHeavyweight b{color:#c4b5fd}
+.charCallout.charCashCow{border-color:rgba(52,211,153,.55);border-left-color:#34d399;background:rgba(52,211,153,.07)}
+.charCallout.charCashCow b{color:#34d399}
+:root[data-theme="light"] .charCallout.charDmw,:root[data-theme="light"] .riskCallout{border-color:#f59e0b;border-left-color:#d97706;background:#fffbeb;color:#78350f}
+:root[data-theme="light"] .charCallout.charDmw b,:root[data-theme="light"] .riskCallout b{color:#92400e}
+:root[data-theme="light"] .charCallout.charYieldTrap{border-color:#f87171;border-left-color:#dc2626;background:#fef2f2;color:#7f1d1d}
+:root[data-theme="light"] .charCallout.charYieldTrap b{color:#991b1b}
+:root[data-theme="light"] .charCallout.charRookie{border-color:#38bdf8;border-left-color:#0284c7;background:#f0f9ff;color:#0c4a6e}
+:root[data-theme="light"] .charCallout.charRookie b{color:#0369a1}
+:root[data-theme="light"] .charCallout.charHeavyweight{border-color:#a78bfa;border-left-color:#7c3aed;background:#f5f3ff;color:#4c1d95}
+:root[data-theme="light"] .charCallout.charHeavyweight b{color:#5b21b6}
+:root[data-theme="light"] .charCallout.charCashCow{border-color:#34d399;border-left-color:#059669;background:#ecfdf5;color:#064e3b}
+:root[data-theme="light"] .charCallout.charCashCow b{color:#065f46}
 /* notes, details */
-.dataNote,.scoutNote,.pcWhy{background:#0d1117;border-radius:3px}
-.styleGuide{background:#0d1117;border-color:var(--line2)}
-a.stylePill{background:#111622;border-color:#30394a}
-details summary{font-size:.88rem}
-.footNote{font-family:var(--mono);font-size:.7rem;border-top-color:var(--line2)}
+.dataNote,.scoutNote,.pcWhy{background:var(--surface);border-color:var(--line2);color:var(--ink2)}
+.styleGuide{background:var(--surface);border-color:var(--line2);color:var(--ink2)}
+a.stylePill{background:var(--card);border-color:var(--border);color:var(--ink2)}
+details{border-color:var(--line2)}
+details summary{font-size:.88rem;color:var(--ink)}
+.footNote{font-family:var(--mono);font-size:.7rem;border-top-color:var(--line2);color:var(--muted)}
 /* stat sheet / cards / edge meter */
 .pcCard{background:var(--card)}
-.pillarCard{background:#0d1117!important;border-color:var(--line2)}
+.pillarCard{background:var(--surface)!important;border-color:var(--line2)}
 .pillarTrack,.pillarFill,.emTrack{border-radius:1px!important}
 .pillarFill{background-image:none!important}
-.edgeMeterCard{background:#0d1117!important;border-color:var(--line2)}
+.edgeMeterCard{background:var(--surface)!important;border-color:var(--line2)}
 .emTrack{background:linear-gradient(90deg,#f87171 0%,#f0c14b 45%,#34d399 100%)!important;height:6px}
-.emPin{background:#e6edf3}
-.emPills span{background:#111622;border-color:var(--line2)}
-.timeCallout{background:#0f2230!important;color:#cfe8f7;border:1px solid #1f4a63;font-weight:700;font-size:.88rem}
+.emPin{background:var(--ink)}
+.emPills span{background:var(--card);border-color:var(--line2);color:var(--ink2)}
+.timeCallout{background:var(--calloutBg)!important;color:var(--calloutInk);border:1px solid var(--calloutBorder);font-weight:700;font-size:.88rem}
 .timeCallout .tcWhy{color:var(--accent)}
 .tcDot{background:var(--accent);border-radius:50%!important}
-.podPill{background:rgba(56,189,248,.12);color:var(--accent);border-color:rgba(56,189,248,.4)}
-#tipPop{background:#111622;border:1px solid #30394a}
-@media(max-width:699px){
- main{padding:0 10px 28px}
- body>main>header{gap:4px 8px}
- .tagline{font-size:.8rem}
- body>main>header .headerPill{margin-left:0}
- .card{padding:10px}
- .pod,.pod.p1,.pod.p2,.pod.p3{padding:8px 10px 9px!important}
- .podTk,.pod.p1 .podTk{font-size:1.2rem!important}
- #tierTable th,#tierTable td{padding-left:5px;padding-right:5px}
-}
-/* pass 2 */
-#tipPop{background:#111622!important;color:#e6edf3!important;border:1px solid #30394a!important;font-weight:500}
-.ssHero{background:#111622!important;border-color:var(--line2)}
-.ssSection,.ssStat,.ssRank,.perfReadout,.perfToggle,.perfReinvBtn{background-color:#0d1117;border-color:var(--line2)}
-.ssSection{background:#111622}
-.ssTk,.ssBig,.ssRank{font-family:var(--mono)}
-.ssRank,.pcRank{background:#0d1117;border-color:var(--line2)}
+#tipPop{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--border)!important;font-weight:500;max-width:min(320px,calc(100vw - 24px))}
+.ssHero{background:var(--card)!important;border-color:var(--line2)}
+.ssSection,.ssStat,.ssRank,.perfReadout,.perfToggle,.perfReinvBtn{background-color:var(--surface);border-color:var(--line2);color:var(--ink)}
+.ssSection{background:var(--card)}
+.ssBack{background:var(--surface);color:var(--ink2);border:1px solid var(--line2)}
+.ssBack:hover{border-color:var(--accent);color:var(--accent);filter:none}
+.ssTk,.ssBig,.ssRank{font-family:var(--mono);color:var(--ink)}
+.ssName,.ssWhy{color:var(--muted)}
+.ssRank,.pcRank{background:var(--surface);border-color:var(--line2);color:var(--ink)}
+.perfBtn{background:transparent;color:var(--muted);border:0}
+.perfBtn.active{background:var(--card2);color:var(--ink)}
 a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!important;border-color:var(--accent)!important}
-.pillarFill.g70{background-color:#34d399}.pillarFill.g50{background-color:#38bdf8}.pillarFill.g30{background-color:#f0c14b}.pillarFill.g0{background-color:#f87171}
-.pillarRank.top10{background:rgba(52,211,153,.14);color:#34d399;border-color:rgba(52,211,153,.45)}
-.pillarRank.top25{background:rgba(56,189,248,.12);color:#38bdf8;border-color:rgba(56,189,248,.4)}
-.emBand.loaded{background:rgba(52,211,153,.14);color:#34d399;border:1px solid rgba(52,211,153,.45)}
+:root[data-theme="light"] a.stylePill.on{background:#e0f2fe!important}
+.pillarFill.g70{background-color:var(--pos)}.pillarFill.g50{background-color:var(--accent)}.pillarFill.g30{background-color:#d97706}.pillarFill.g0{background-color:var(--neg)}
+.pillarRank.top10{background:rgba(52,211,153,.14);color:var(--pos);border-color:rgba(52,211,153,.45)}
+.pillarRank.top25{background:rgba(56,189,248,.12);color:var(--accent);border-color:rgba(56,189,248,.4)}
+.emBand.loaded{background:rgba(52,211,153,.14);color:var(--pos);border:1px solid rgba(52,211,153,.45)}
 .emBand.strong{background:rgba(167,139,250,.14);color:#c4b5fd;border:1px solid rgba(167,139,250,.45)}
+:root[data-theme="light"] .emBand.strong{background:#ede9fe;color:#5b21b6;border-color:#7c3aed}
 .emBand.mixed{background:rgba(240,193,75,.14);color:#f0c14b;border:1px solid rgba(240,193,75,.45)}
-.emBand.uphill{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.45)}
+:root[data-theme="light"] .emBand.mixed{background:#fef3c7;color:#92400e;border-color:#d97706}
+.emBand.uphill{background:rgba(248,113,113,.12);color:var(--neg);border:1px solid rgba(248,113,113,.45)}
 .persona.pHidden{box-shadow:none!important}
 .perfDot{border-radius:1px!important}
-@media(min-width:700px){.tbl{overflow:visible}#tierTable thead th{position:sticky;top:0;z-index:3}}
-@media(max-width:699px){
- .podium{gap:6px}
- .podStats{margin-top:4px}
- .podStats div{padding:3px 7px}
+:root[data-theme="light"] .perfSvg text,:root[data-theme="light"] .paySvg text{fill:#4b5563}
+:root[data-theme="light"] .perfSvg line,:root[data-theme="light"] .paySvg line{stroke:#e5e7eb}
+@media(min-width:961px){.tbl{overflow:visible}#tierTable thead th{position:sticky;top:0;z-index:3}}
+@media(min-width:900px){#tierSearch{min-width:210px!important;flex:1 1 210px!important}}
+/* Small laptop (961px-1150px, incl. 1024px): keep all 9 columns crisp with zero horizontal scroll */
+@media(max-width:1150px){
+ #tierTable{table-layout:auto;width:100%}
+ #tierTable th,#tierTable td{padding:4px 4px;font-size:.76rem}
+ #tierTable thead .thTip,#tierTable th .th-sub{white-space:normal;line-height:1.15}
+ #tierTable td.col-ticker{white-space:normal}
+ #tierTable td.col-name{min-width:0!important;max-width:130px;white-space:normal;font-size:.73rem;line-height:1.25}
+ #tierTable td.col-name .iss{font-size:.66rem}
+ .scoretrack{width:26px!important}
+ .scoreval{min-width:28px!important}
+ .charTag,.riskTag{font-size:.54rem;padding:0 4px}
 }
-@media(min-width:900px){#tierSearch{min-width:230px!important;flex:1 1 230px!important}}
-/* closure risk: squared amber tag + stat sheet facts */
-.riskTag{display:inline-block;margin-left:6px;padding:0 5px;font-family:var(--mono);font-size:.6rem;font-weight:700;line-height:1.55;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;vertical-align:1px;border-radius:2px;border:1px solid rgba(240,193,75,.7);color:#f0c14b;background:rgba(240,193,75,.13);cursor:help}
-.riskTag:focus-visible{outline:2px solid #f0c14b;outline-offset:2px}
-.ssMeta .riskTag{margin-left:6px;font-size:.66rem}
-.ssFundFacts{margin-top:12px}
-.riskCallout{margin:10px 0 0;padding:8px 10px;border:1px solid rgba(240,193,75,.55);border-left:3px solid #f0c14b;border-radius:2px;background:rgba(240,193,75,.07);color:#e6d3a3;font-size:.82rem;line-height:1.45}
-.riskCallout b{color:#f0c14b;font-family:var(--mono);font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;margin-right:6px}
-@media(max-width:699px){#tierTable .riskTag{display:block;margin:3px 0 0;width:max-content;font-size:.56rem;padding:0 4px}}
+/* Tablet (601px-960px, incl. 768px): hide Name and Payout Stability so 7 columns fit cleanly */
+@media(max-width:960px){
+ #tierTable .col-name,#tierTable .col-cv{display:none}
+ #tierTable th,#tierTable td{padding:5px 5px;font-size:.79rem}
+ #tierTable td.col-ticker{white-space:normal}
+ #tierTable .charTag,#tierTable .riskTag{margin-left:4px}
+ #styleTable th:nth-child(4),#styleTable td:nth-child(4),#styleTable th:nth-child(9),#styleTable td:nth-child(9){display:none}
+}
+/* Mobile (<=600px, incl. 390px): show only Rank, Tier, Fund (ticker + tag), 12w Total Return, Yield -> zero horizontal scroll */
+@media(max-width:600px){
+ #tierTable thead .thTip{white-space:normal;line-height:1.15}
+ main{padding:0 8px 28px}
+ body>main>header{gap:4px 8px;padding:6px 0}
+ .tagline{font-size:.76rem}
+ .headerActions{margin-left:0;width:100%;justify-content:space-between}
+ .card{padding:8px}
+ .lbTools{gap:5px 6px}
+ .lbTools input[type=search]{min-width:0!important;flex:1 1 100%!important;width:100%!important}
+ .lbTools select{max-width:100%;font-size:.78rem;padding:4px 6px}
+ .lbCount{margin-left:0;width:100%}
+ #tierTable{table-layout:fixed;width:100%}
+ #tierTable .col-name,#tierTable .col-nav,#tierTable .col-cv,#tierTable .col-score,#tierTable .edgeCol,#tierTable .trendCol,#tierTable .meterCol{display:none!important}
+ #tierTable .src,#tierTable .pcell{display:none!important}
+ #tierTable th.col-rank,#tierTable td.col-rank{width:36px;padding:4px 3px 4px 3px;font-size:.74rem}
+ #tierTable th.col-tier,#tierTable td.col-tier{width:32px;padding:4px 2px;text-align:center}
+ #tierTable th.col-ticker,#tierTable td.col-ticker{width:auto;padding:4px 4px;overflow:hidden}
+ #tierTable th.col-tr,#tierTable td.col-tr{width:72px;padding:4px 4px;font-size:.75rem}
+ #tierTable th.col-yld,#tierTable td.col-yld{width:60px;padding:4px 4px;font-size:.75rem}
+ #tierTable th{font-size:.6rem;letter-spacing:.03em;white-space:normal;line-height:1.15}
+ #tierTable th .th-sub{display:none}
+ #tierTable .charTag,#tierTable .riskTag{display:block;margin:2px 0 0;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:.53rem;padding:0 3px;line-height:1.45}
+ #styleTable{table-layout:fixed;width:100%}
+ #styleTable th:nth-child(2),#styleTable td:nth-child(2),#styleTable th:nth-child(4),#styleTable td:nth-child(4),#styleTable th:nth-child(8),#styleTable td:nth-child(8),#styleTable th:nth-child(9),#styleTable td:nth-child(9){display:none}
+ #styleTable th,#styleTable td{padding:4px 4px;font-size:.75rem}
+ .ssHeroGrid{grid-template-columns:1fr!important}
+ .ssGrid,.ssFundFacts,.pillarGrid,.stats{grid-template-columns:1fr!important}
+ .perfHead{flex-direction:column;align-items:flex-start}
+ .perfControls{width:100%;flex-wrap:wrap}
+ .ssSection{padding:10px}
+ .ssSection table{table-layout:fixed;width:100%;font-size:.74rem}
+ .ssSection th,.ssSection td{padding:4px 3px;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
@@ -681,19 +745,15 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
 <span class="brandSep" aria-hidden="true">·</span>
 <span class="tagline" id="tagline">Weekly-pay ETFs, ranked every Friday.</span>
 </div>
-<span class="winPill timePill headerPill" id="windowPill">September 25 – December 18, 2026</span>
+<div class="headerActions"><span class="winPill timePill headerPill" id="windowPill">September 25 – December 18, 2026</span><button type="button" id="themeToggle" class="themeToggle" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg><span>Light</span></button></div>
 </header>
 <div id="tierView">
 <section class="card" aria-labelledby="tierH">
 <h2 id="tierH" class="srOnly">Weekly Rankings</h2>
-<div class="podHead"><h3 id="podH">Top 3 Leaders</h3><span class="podSub muted" id="podSub">Ranked across 151 weekly-pay ETFs</span></div>
-<div class="podium" id="podium" aria-labelledby="podH"></div>
-<div class="comeUpSec" id="comeUpSection" aria-labelledby="comeUpH">
-<div class="comeUpHead"><h3 id="comeUpH">On the Come Up</h3><span class="comeUpSub muted">Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks</span></div>
-<div class="comeUpGrid" id="comeUpGrid"></div>
-</div>
+
 <div class="row lbTools" role="group" aria-label="Leaderboard filters">
 <label for="tierSearch" class="muted" style="margin:0">Search</label><input id="tierSearch" type="search" placeholder="Search ticker, company, or issuer…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:auto;flex:1;min-width:160px">
+<label for="tagFilter" class="muted" style="margin:0">Tag</label><select id="tagFilter" style="width:auto;max-width:100%"><option value="">All Tags</option></select>
 <label for="styleFilter" class="muted" style="margin:0">Style</label><select id="styleFilter" style="width:auto;max-width:100%"><option value="">All Styles</option></select>
 <button type="button" id="beatBtn" class="beatBtn" aria-pressed="false">Beat the Underlying</button>
 <button type="button" id="riseBtn" class="beatBtn riseBtn" aria-pressed="false">Rising Payouts</button>
@@ -703,7 +763,7 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
 <span class="muted lbCount" id="tierCount">Showing 151 weekly-pay ETFs</span>
 </div>
 <p id="beatSummary" class="beatSummary" hidden></p>
-<div class="tbl"><table id="tierTable"><thead><tr><th><span class="thTip" data-tip="Rank" tabindex="0">Rank</span></th><th class="l"><span class="thTip" data-tip="Tier" tabindex="0">Tier</span></th><th class="l"><button type="button" class="thTip" data-sort="ticker" data-tip="Ticker">Ticker</button></th><th class="l"><button type="button" class="thTip" data-sort="name" data-tip="Name">Name</button></th><th><button type="button" class="thTip" data-sort="tr" data-tip="tr">Total Return</button><span class="th-sub">Last 12 weeks</span></th><th class="edgeCol"><button type="button" class="thTip" data-sort="edge" data-tip="edge">Edge versus Underlying</button><span class="th-sub">Dividends included</span></th><th class="trendCol"><button type="button" class="thTip" data-sort="trend" data-tip="trend">Payout Trend</button><span class="th-sub">Last 4 versus first 4</span></th><th class="meterCol"><button type="button" class="thTip" data-sort="meter" data-tip="meter">Edge Meter</button><span class="th-sub">Setup score</span></th><th><button type="button" class="thTip" data-sort="nav" data-tip="nav">Price Change</button><span class="th-sub">Last 12 weeks</span></th><th><button type="button" class="thTip" data-sort="cv" data-tip="cv">Payout Stability</button><span class="th-sub">Last 12 weeks</span></th><th><button type="button" class="thTip" data-sort="yld" data-tip="yld">Yearly Yield</button><span class="th-sub">Last 4 payouts</span></th><th><button type="button" class="thTip" data-sort="score" data-tip="score">PayRank</button></th></tr></thead><tbody></tbody></table></div>
+<div class="tbl"><table id="tierTable"><thead><tr><th class="col-rank"><span class="thTip" data-tip="Rank" tabindex="0">Rank</span></th><th class="l col-tier"><span class="thTip" data-tip="Tier" tabindex="0">Tier</span></th><th class="l col-ticker"><button type="button" class="thTip" data-sort="ticker" data-tip="Ticker">Fund</button></th><th class="l col-name"><button type="button" class="thTip" data-sort="name" data-tip="Name">Name</button></th><th class="col-tr"><button type="button" class="thTip" data-sort="tr" data-tip="tr">Total Return</button><span class="th-sub">Last 12 weeks</span></th><th class="edgeCol"><button type="button" class="thTip" data-sort="edge" data-tip="edge">Edge versus Underlying</button><span class="th-sub">Dividends included</span></th><th class="trendCol"><button type="button" class="thTip" data-sort="trend" data-tip="trend">Payout Trend</button><span class="th-sub">Last 4 versus first 4</span></th><th class="meterCol"><button type="button" class="thTip" data-sort="meter" data-tip="meter">Edge Meter</button><span class="th-sub">Setup score</span></th><th class="col-nav"><button type="button" class="thTip" data-sort="nav" data-tip="nav">Price Change</button><span class="th-sub">Last 12 weeks</span></th><th class="col-cv"><button type="button" class="thTip" data-sort="cv" data-tip="cv">Payout Stability</button><span class="th-sub">Last 12 weeks</span></th><th class="col-yld"><button type="button" class="thTip" data-sort="yld" data-tip="yld">Yearly Yield</button><span class="th-sub">Last 4 payouts</span></th><th class="col-score"><button type="button" class="thTip" data-sort="score" data-tip="score">PayRank</button></th></tr></thead><tbody></tbody></table></div>
 <p class="muted" id="tierEmpty" hidden>No funds match. Clear the search, style, or tier filter.</p>
 <p class="muted" style="margin-top:6px">Select any fund to open its stat sheet.</p>
 <p class="dataNote" id="dataNote"><strong>Updated every Friday after market close</strong> · Data as of <span data-meta="asOfLabel">December 17, 2026</span> · Window: last 12 weeks, <span data-meta="windowRange">September 24 – December 17, 2026</span> · Sources: StockAnalysis distribution history (S&amp;P Global Market Intelligence) and Yahoo Finance daily prices. Prices are market prices, used instead of the fund's net asset value.</p>
@@ -718,8 +778,8 @@ a.stylePill.on{background:rgba(56,189,248,.12)!important;color:var(--accent)!imp
 <p class="muted">Percentiles: S = top 10% of ranked funds, A = next 20%, B = next 30%, C = next 25%, D = bottom 15%. Fixed bands: S 80+, A 65–79.9, B 50–64.9, C 35–49.9, D below 35. Scaled scores are relative to the funds in this list, so adding or removing funds can move tiers. Funds with no metrics are unranked.</p>
 <p class="muted"><strong>4-Week Payout Trend</strong> (shown on each fund's stat sheet) does not affect the PayRank score. For verified funds it compares the average of the latest 4 weekly distributions with the average of the 4 before: Up if more than 5% higher, Down if more than 5% lower, otherwise Flat.</p>
 <p class="muted"><strong>Verified metrics</strong> (last 12 weeks, <span data-meta="windowRange">September 24 – December 17, 2026</span>): Total Return = (<span data-meta="windowEndNoYear">December 17</span> price + distributions with ex-dates from <span data-meta="windowStartNextLong">September 25</span> to <span data-meta="windowEndNoYear">December 17</span>) ÷ <span data-meta="windowStartLabel">September 24</span> closing price − 1. Price Change = price change over the same window. Payout Stability = 100 minus the variation of the last 12 weekly distributions (their standard deviation ÷ their average, as a %), floored at 0. Yearly Yield = average of the last 4 weekly distributions × 52 ÷ <span data-meta="windowEndNoYear">December 17</span> price.</p>
-<p class="muted" id="closureRiskNote"><strong>Dead Man Walking</strong> tag: shown next to a fund when it is at least 6 months old (180 days since its inception date) and it holds under $5 million in assets under management, or it holds under $10 million in assets under management and averages under $100,000 per day in trading volume (average of daily closing price times shares traded over the last 20 trading days). Funds younger than 6 months are never tagged, because new ETFs are still gathering assets. These small, thinly traded funds that have had time to grow carry higher issuer liquidation risk. Hover or tap the tag to see the fund's numbers. Assets under management and inception dates come from StockAnalysis; trading volume comes from Yahoo Finance daily prices.</p>
-<p class="muted"><strong>Persona</strong> badges describe each fund's numbers in the last 12 weeks, checked in this order: Glass Cannon (Yearly Yield 40% or more and Price Change of −25% or worse), Heavy Hitter (Total Return −5% or better and Yearly Yield 45% or more), High Voltage (Yearly Yield 40% or more and Payout Stability under 70%), Hidden OP (Yearly Yield under 40%, Total Return +10% or better, and positive Price Change), Steady Anchor (Payout Stability 85% or more and Price Change better than −15%), Rising Contender (payouts trending up and PayRank 50 or more), All-Rounder (PayRank 50 or more), Cold Streak (negative Total Return with a score under 42, or Total Return −10% or worse), otherwise Middle of the Pack. Personas are labels for the numbers only.</p>
+<p class="muted" id="closureRiskNote"><strong>Character Tags</strong> highlight standout storylines backed by live numbers, checked in priority order so each fund carries at most one primary tag: <strong>Dead Man Walking</strong> (at least 6 months / 180 days old and under $5 million in assets under management, or under $10 million in assets under management with under $100,000 per day in average daily volume), <strong>Yield Trap</strong> (Yearly Yield 70% or higher while 12-week Price Change is −25% or worse), <strong>Rookie</strong> (launched under 180 days ago and already ranked S-Tier or A-Tier), <strong>Heavyweight</strong> ($500 million or more in assets under management and $5 million or more per day in average daily volume), and <strong>Cash Cow</strong> (positive 12-week Price Change with Payout Stability of 75% or higher). Hover or tap any tag to see the exact numbers. Assets under management and inception dates come from StockAnalysis; trading volume comes from Yahoo Finance daily prices.</p>
+<p class="muted"><strong>Style</strong> badges describe each fund's numbers in the last 12 weeks, checked in this order: Glass Cannon (Yearly Yield 40% or more and Price Change of −25% or worse), Heavy Hitter (Total Return −5% or better and Yearly Yield 45% or more), High Voltage (Yearly Yield 40% or more and Payout Stability under 70%), Hidden OP (Yearly Yield under 40%, Total Return +10% or better, and positive Price Change), Clockwork (Payout Stability 85% or more and Price Change better than −15%), Breakout (payouts trending up and PayRank 50 or more), Workhorse (PayRank 50 or more), Ice Cold (negative Total Return with a score under 42, or Total Return −10% or worse), otherwise Grey Zone. Styles are labels for the numbers only.</p>
 </section>
 <section class="card" aria-labelledby="faqH">
 <h2 id="faqH">FAQ</h2>
@@ -899,7 +959,7 @@ function buildTierList(st, weights, mode) {
   return rows;
 }
 // Persona: deterministic label from a fund's own metrics. Checked in this order; first match wins.
-var PERSONAS = { glass: "Glass Cannon", volt: "High Voltage", heavy: "Heavy Hitter", hidden: "Hidden OP", steady: "Steady Anchor", rising: "Rising Contender", all: "All-Rounder", cold: "Cold Streak", mid: "Middle of the Pack" };
+var PERSONAS = { glass: "Glass Cannon", volt: "High Voltage", heavy: "Heavy Hitter", hidden: "Hidden OP", steady: "Clockwork", rising: "Breakout", all: "Workhorse", cold: "Ice Cold", mid: "Grey Zone" };
 function getPersona(f, score) {
   if (!f || score == null) return null;
   var yld = f.yld, pc = f.nav, tr = f.tr, stab = stabilityOf(f.cv);
@@ -913,7 +973,7 @@ function getPersona(f, score) {
   if (tr != null && (tr <= -10 || (tr < 0 && score < 42))) return "cold";
   return "mid";
 }
-// Plain-English reason a fund earned its persona, from its own last-12-weeks numbers.
+// Plain-English reason a fund earned its style, from its own last-12-weeks numbers.
 function personaWhy(f, score) {
   var k = getPersona(f, score); if (!k) return "";
   var pct = function (v, sign) { return v == null ? "—" : (sign && v > 0 ? "+" : sign ? "" : "") + v.toFixed(1) + "%"; };
@@ -922,23 +982,23 @@ function personaWhy(f, score) {
   if (k === "glass") return "Earned Glass Cannon with a " + pct(f.yld) + " yearly yield and a steep " + pct(f.nav, true) + " price change over the last 12 weeks.";
   if (k === "heavy") return "Earned Heavy Hitter with a " + pct(f.tr, true) + " total return and a " + pct(f.yld) + " yearly yield over the last 12 weeks.";
   if (k === "volt") return "Earned High Voltage with a " + pct(f.yld) + " yearly yield and " + pct(stab) + " payout stability over the last 12 weeks.";
-  if (k === "steady") return "Earned Steady Anchor with " + pct(stab) + " payout stability and a moderate " + pct(f.nav, true) + " price change over the last 12 weeks.";
+  if (k === "steady") return "Earned Clockwork with " + pct(stab) + " payout stability and a contained " + pct(f.nav, true) + " price change over the last 12 weeks.";
   if (k === "hidden") return "Earned Hidden OP with a quiet " + pct(f.yld) + " yearly yield, " + pct(f.tr, true) + " total return, and " + pct(f.nav, true) + " price change over the last 12 weeks.";
-  if (k === "rising") return "Earned Rising Contender with payouts trending up and a PayRank score of " + sc + " over the last 12 weeks.";
-  if (k === "all") return "Earned All-Rounder with a balanced PayRank score of " + sc + " over the last 12 weeks.";
-  if (k === "cold") return "In a Cold Streak with a " + pct(f.tr, true) + " total return and a PayRank score of " + sc + " over the last 12 weeks.";
-  return "Sitting Middle of the Pack with a PayRank score of " + sc + " over the last 12 weeks.";
+  if (k === "rising") return "Earned Breakout with payouts trending up and a PayRank score of " + sc + " over the last 12 weeks.";
+  if (k === "all") return "Earned Workhorse with a balanced PayRank score of " + sc + " over the last 12 weeks.";
+  if (k === "cold") return "Running Ice Cold with a " + pct(f.tr, true) + " total return and a PayRank score of " + sc + " over the last 12 weeks.";
+  return "Sitting in the Grey Zone with a PayRank score of " + sc + " over the last 12 weeks.";
 }
 var PERSONA_MEANS = {
   glass: "High yield paired with a steep price drop.",
   volt: "High yield paired with wide weekly payout swings.",
   heavy: "Strong total return paired with a high yield.",
   hidden: "Quiet yearly yield that still delivered strong total return and positive price change.",
-  steady: "Steady weekly payouts with a modest price change.",
+  steady: "Steady weekly payouts with a contained price change.",
   rising: "Payouts trending up with a solid PayRank score.",
   all: "Balanced PayRank score across all four metrics.",
   cold: "Negative total return and a low score over the last 12 weeks.",
-  mid: "Middle-of-the-pack performance with no extreme yield or price swings."
+  mid: "In-between performance with no extreme yield or price swings."
 };
 function personaTip(f) {
   var k = getPersona(f, f.score); if (!k) return "";
@@ -962,34 +1022,34 @@ var PERSONA_GUIDE = {
     watch: "A jumpy weekly payout can make the headline yield look steadier than the cash you actually receive."
   },
   hidden: {
-    means: "Hidden OP is the quiet kid who still won the game. The yearly yield stays under 40%, so it does not shout next to the loud funds, but the share price finished higher and total return was strong. It paid weekly cash while the principal grew over this window.",
+    means: "Hidden OP is the quiet kid who still won the game. The yearly yield stays under 40%, so it does not shout next to the loud funds, but the share price climbed and total return beat +10% over the last 12 weeks.",
     earns: "Yearly Yield under 40%, Total Return of +10% or better, and positive Price Change over the last 12 weeks.",
-    watch: "12 weeks is a snapshot, not a promise."
+    watch: "A strong 12-week run can cool off quickly if the underlying stock stalls."
   },
   steady: {
-    means: "Steady Anchor kept the weekly payouts in a tight band and kept the share price from falling off a cliff. The cash is less dramatic, and the path is easier to read. Steady in this window is a description, not a lock on the next one.",
+    means: "Clockwork is built on weekly payouts that barely budge from Friday to Friday while the share price stays within bounds. It will rarely top the yield chart, because predictability is the whole trade.",
     earns: "Payout Stability of 85% or more and Price Change better than −15% over the last 12 weeks.",
-    watch: "Tight payouts in this window do not guarantee the share price will keep holding up."
+    watch: "Steady payouts do not protect against a sudden regime shift in the underlying asset."
   },
   rising: {
-    means: "Rising Contender means the latest payouts are trending up and the PayRank score is 50 or higher. The cash has been growing across the window. Check the price change so you can see whether that extra cash is new return or your own principal coming back.",
-    earns: "Payouts trending up and a PayRank score of 50 or more, after the sharper styles did not match.",
-    watch: "A rising payout streak can fade, so read it next to the price change."
+    means: "Breakout means the weekly payouts moved higher in the second half of the window while the overall PayRank score held 50 or better. Momentum is leaning the right way.",
+    earns: "4-Week Payout Trend of Up and a PayRank score of 50 or more over the last 12 weeks.",
+    watch: "Check whether rising payouts came from a rising share price or just a brief volatility spike."
   },
   all: {
-    means: "All-Rounder is a balanced score of 50 or higher that did not match a sharper style. No single yield or price extreme took the label. Open the four metrics together, because a solid score can still hide one weak number.",
+    means: "Workhorse earned a PayRank score of 50 or higher without relying on any single extreme metric. No loud yield trap, no collapse—just solid execution across all four pillars.",
     earns: "A PayRank score of 50 or more, after the sharper styles did not match.",
     watch: "A balanced score can still hide one weak metric. Read Total Return beside Yearly Yield."
   },
   cold: {
-    means: "Cold Streak is a rough 12-week stretch. Total return is negative, and the score is low or the loss is steep. It describes this window only. The next stretch can look different.",
+    means: "Ice Cold marks a rough 12-week stretch. Total return is negative, and either the score is low or the loss is steep. It describes this window only; the next stretch can look different.",
     earns: "Negative Total Return with a PayRank score under 42, or Total Return of −10% or worse, after the styles above did not match.",
     watch: "A cold window can come from the market, the fund, or both, and the next 12 weeks can look different."
   },
   mid: {
-    means: "Middle of the Pack is the honest middle. Yield, price, and score stayed away from the loud edges, so no sharper style fit. Use it to compare trade-offs, not to assume the fund is stuck or safe.",
+    means: "Grey Zone is the honest middle. Yield, price, and score stayed away from the loud edges, so no sharper style fit. Use it to compare trade-offs rather than assuming the fund is stuck or safe.",
     earns: "None of the styles above matched. This is the fallback label.",
-    watch: "Middle of the pack describes this window. It is not a sign the fund is safe or stuck."
+    watch: "Grey Zone describes this window only. It is not a sign the fund is safe or stuck."
   }
 };
 function personaBadge(f) { var k = getPersona(f, f.score); if (!k) return ""; var cls = { glass: "pGlass", volt: "pVolt", heavy: "pHeavy", hidden: "pHidden", steady: "pSteady", rising: "pRising", all: "pAll", cold: "pCold", mid: "pMid" }[k]; return '<a href="#style/' + k + '" class="persona ' + cls + '" data-style="' + k + '" data-ptip="' + esc(personaTip(f)) + '" aria-label="' + esc(PERSONAS[k]) + " style. " + esc(personaTip(f)) + '">' + esc(PERSONAS[k]) + "</a>"; }
@@ -1409,7 +1469,125 @@ function pillarStats(row, rows, weights) {
   }
   return { cards: cards, total: row && row.score != null ? row.score : null };
 }
-var api = { comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
+// ---------- Character Tags: standout market storylines backed by live numbers ----------
+// Priority order (at most one primary tag per fund): Dead Man Walking > Yield Trap > Rookie > Heavyweight > Cash Cow.
+var DMW_AUM_DIRE = 5000000, DMW_AUM_THIN = 10000000, DMW_DOLLAR_VOL_THIN = 100000, DMW_MIN_AGE_DAYS = 180;
+var YT_MIN_YIELD = 70, YT_MAX_NAV = -25;
+var ROOKIE_MAX_AGE_DAYS = 180;
+var HW_MIN_AUM = 500000000, HW_MIN_DOLLAR_VOL = 5000000;
+var CC_MAX_CV = 25;
+var CHARACTER_TAG_ORDER = ["dmw", "yieldTrap", "rookie", "heavyweight", "cashCow"];
+var CHARACTER_TAGS = { dmw: "Dead Man Walking", yieldTrap: "Yield Trap", rookie: "Rookie", heavyweight: "Heavyweight", cashCow: "Cash Cow" };
+var CHARACTER_TAG_CLASS = { dmw: "charDmw riskTag", yieldTrap: "charYieldTrap", rookie: "charRookie", heavyweight: "charHeavyweight", cashCow: "charCashCow" };
+var INCEPTION_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function fundAgeDaysOf(f) {
+  if (!f) return null;
+  if (typeof f.fundAgeDays === "number" && isFinite(f.fundAgeDays) && f.fundAgeDays >= 0) return f.fundAgeDays;
+  if (typeof f.inceptionDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.inceptionDate) && typeof PAYRANK_META !== "undefined" && PAYRANK_META.asOfDate) {
+    var d = Math.round((Date.parse(PAYRANK_META.asOfDate + "T00:00:00Z") - Date.parse(f.inceptionDate + "T00:00:00Z")) / 86400000);
+    return isFinite(d) && d >= 0 ? d : null;
+  }
+  return null;
+}
+function closureRiskOf(f) {
+  if (!f || f.source !== "verified") return false;
+  var age = fundAgeDaysOf(f);
+  if (age == null || age < DMW_MIN_AGE_DAYS) return false;
+  if (f.aum == null || !isFinite(f.aum)) return false;
+  return f.aum < DMW_AUM_DIRE || (f.aum < DMW_AUM_THIN && f.avgDailyDollarVol != null && isFinite(f.avgDailyDollarVol) && f.avgDailyDollarVol < DMW_DOLLAR_VOL_THIN);
+}
+function fmtInceptionDate(iso) {
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "\u2014";
+  var p = iso.split("-");
+  return INCEPTION_MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
+}
+function fmtFundAge(days) {
+  if (days == null || !isFinite(days) || days < 0) return "";
+  var trim = function (x) { return String(Math.round(x * 10) / 10).replace(/\.0$/, ""); };
+  if (days < 365) return trim(days / 30.4375) + " months";
+  return (Math.round(days / 365.25 * 10) / 10).toFixed(1) + " years";
+}
+function inceptionText(f) {
+  var age = fundAgeDaysOf(f), a = fmtFundAge(age);
+  if (!f || !fmtInceptionDate(f.inceptionDate) || fmtInceptionDate(f.inceptionDate) === "\u2014") return "\u2014";
+  return fmtInceptionDate(f.inceptionDate) + (a ? " \u00b7 " + a : "");
+}
+function fmtCompactUsd(n) {
+  if (n == null || !isFinite(n) || n <= 0) return "\u2014";
+  var trim = function (x, d) { return x.toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); };
+  if (n >= 1e9) { var b = n / 1e9; return "$" + trim(b, b >= 100 ? 1 : 2) + "B"; }
+  if (n >= 1e6) { var m = n / 1e6; return "$" + trim(m, m >= 100 ? 0 : m >= 10 ? 1 : 2) + "M"; }
+  if (n >= 1e3) return "$" + Math.round(n / 1e3) + "K";
+  return "$" + Math.round(n);
+}
+function closureReasons(f) {
+  if (f.aum != null && isFinite(f.aum) && f.aum < DMW_AUM_DIRE) return "assets under management under $5 million";
+  return "assets under management under $10 million and average daily volume under $100,000";
+}
+function getCharacterTag(f) {
+  if (!f || f.source !== "verified") return null;
+  if (closureRiskOf(f)) return "dmw";
+  if (f.yld != null && isFinite(f.yld) && f.nav != null && isFinite(f.nav) && f.yld >= YT_MIN_YIELD && f.nav <= YT_MAX_NAV) return "yieldTrap";
+  var age = fundAgeDaysOf(f);
+  if (age != null && age < ROOKIE_MAX_AGE_DAYS && (f.tier === "S" || f.tier === "A")) return "rookie";
+  if (f.aum != null && isFinite(f.aum) && f.aum >= HW_MIN_AUM && f.avgDailyDollarVol != null && isFinite(f.avgDailyDollarVol) && f.avgDailyDollarVol >= HW_MIN_DOLLAR_VOL) return "heavyweight";
+  if (f.nav != null && isFinite(f.nav) && f.nav > 0 && f.cv != null && isFinite(f.cv) && f.cv <= CC_MAX_CV) return "cashCow";
+  return null;
+}
+function characterTagMatch(row, key) { if (!key) return true; return getCharacterTag(row) === key; }
+function characterTagCounts(rows) {
+  var c = {};
+  CHARACTER_TAG_ORDER.forEach(function (k) { c[k] = 0; });
+  (rows || []).forEach(function (r) { var k = getCharacterTag(r); if (k && c[k] != null) c[k]++; });
+  return c;
+}
+function characterTagTip(f) {
+  var k = getCharacterTag(f);
+  if (!k) return "";
+  if (k === "dmw") {
+    return "Dead Man Walking: inception " + fmtInceptionDate(f.inceptionDate) + (fmtFundAge(fundAgeDaysOf(f)) ? " (" + fmtFundAge(fundAgeDaysOf(f)) + " old)" : "") + ", assets under management " + fmtCompactUsd(f.aum) + ", average daily volume " + (f.avgDailyDollarVol > 0 ? fmtCompactUsd(f.avgDailyDollarVol) + " per day" : "not available") + ". Flagged for " + closureReasons(f) + " after at least 6 months on the market. Small, thinly traded funds that have had time to grow are more likely to be closed by their issuer.";
+  }
+  if (k === "yieldTrap") {
+    return "Yield Trap: " + f.yld.toFixed(1) + "% yearly yield while share price fell " + f.nav.toFixed(1) + "% over the last 12 weeks. Loud headline payouts paired with steep price erosion.";
+  }
+  if (k === "rookie") {
+    return "Rookie: launched " + fmtInceptionDate(f.inceptionDate) + (fmtFundAge(fundAgeDaysOf(f)) ? " (" + fmtFundAge(fundAgeDaysOf(f)) + " old)" : "") + " and already ranked #" + f.rank + " (" + f.tier + "-Tier). A newer fund punching straight into the top tiers.";
+  }
+  if (k === "heavyweight") {
+    return "Heavyweight: " + fmtCompactUsd(f.aum) + " in assets under management and " + fmtCompactUsd(f.avgDailyDollarVol) + " per day in average daily volume. Deep liquidity and major scale.";
+  }
+  if (k === "cashCow") {
+    return "Cash Cow: +" + f.nav.toFixed(1) + "% price change over the last 12 weeks with " + stabilityText(f.cv) + " payout stability. Growing share price paired with steady weekly payouts.";
+  }
+  return "";
+}
+function characterTagCalloutBody(f) {
+  var k = getCharacterTag(f);
+  if (!k) return "";
+  if (k === "dmw") {
+    return "Flagged for " + closureReasons(f) + ", and the fund is at least 6 months old (" + fmtInceptionDate(f.inceptionDate) + (fmtFundAge(fundAgeDaysOf(f)) ? ", " + fmtFundAge(fundAgeDaysOf(f)) : "") + "). Small, thinly traded funds that have had time to grow carry higher issuer liquidation risk, like the 8 Roundhill WeeklyPay funds that closed on December 16, 2026. If a fund closes, shareholders receive its final value in cash.";
+  }
+  if (k === "yieldTrap") {
+    return "Paying a " + f.yld.toFixed(1) + "% yearly yield while the share price dropped " + f.nav.toFixed(1) + "% over the last 12 weeks. Check Total Return beside Yearly Yield to see whether payouts are offsetting the price decline.";
+  }
+  if (k === "rookie") {
+    return "Launched " + fmtInceptionDate(f.inceptionDate) + (fmtFundAge(fundAgeDaysOf(f)) ? " (" + fmtFundAge(fundAgeDaysOf(f)) + " old)" : "") + " and already sitting at #" + f.rank + " (" + f.tier + "-Tier). Still early in its track record, but off to a fast start.";
+  }
+  if (k === "heavyweight") {
+    return "Holds " + fmtCompactUsd(f.aum) + " in assets under management with " + fmtCompactUsd(f.avgDailyDollarVol) + " per day in average daily volume. Deep liquidity and tight trading spreads compared with smaller weekly-pay funds.";
+  }
+  if (k === "cashCow") {
+    return "Gained +" + f.nav.toFixed(1) + "% in share price over the last 12 weeks while keeping " + stabilityText(f.cv) + " payout stability. Rare mix of positive price momentum and steady weekly distributions.";
+  }
+  return "";
+}
+function characterBadge(f) {
+  var k = getCharacterTag(f);
+  if (!k) return "";
+  var tip = characterTagTip(f);
+  return '<span class="charTag ' + CHARACTER_TAG_CLASS[k] + '" data-char="' + k + '" tabindex="0" data-ptip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + esc(CHARACTER_TAGS[k]) + "</span>";
+}
+var api = { CHARACTER_TAGS: CHARACTER_TAGS, CHARACTER_TAG_ORDER: CHARACTER_TAG_ORDER, fundAgeDaysOf: fundAgeDaysOf, closureRiskOf: closureRiskOf, getCharacterTag: getCharacterTag, characterTagTip: characterTagTip, characterTagMatch: characterTagMatch, characterTagCounts: characterTagCounts, fmtCompactUsd: fmtCompactUsd, fmtInceptionDate: fmtInceptionDate, fmtFundAge: fmtFundAge, inceptionText: inceptionText, comeUpFunds: comeUpFunds, perfSeries: perfSeries, normalizeUnderlying: normalizeUnderlying, underlyingTotalSeries: underlyingTotalSeries, compareSpread: compareSpread, windowPayoutTrend: windowPayoutTrend, payoutTrendText: payoutTrendText, fullDate: fullDate, UNDERLYING_NAMES: UNDERLYING_NAMES, fundMatchesQuery: fundMatchesQuery, PAYRANK_DATES: PAYRANK_DATES, PAYRANK_UNDERLYING: PAYRANK_UNDERLYING, PAYRANK_UNDERLYING_DIVS: PAYRANK_UNDERLYING_DIVS, PAYRANK_PROFILES: PAYRANK_PROFILES, personaWhy: personaWhy, scoutNote: scoutNote, PERSONA_GUIDE: PERSONA_GUIDE, STYLE_ORDER: STYLE_ORDER, styleMatch: styleMatch, styleCounts: styleCounts, pillarStats: pillarStats, fundEdge: fundEdge, payoutTrendOf: payoutTrendOf, edgeMeterOf: edgeMeterOf, edgeMeterTable: edgeMeterTable, edgeMeterBand: edgeMeterBand, annualizedVolPct: annualizedVolPct, personaTip: personaTip, PERSONA_MEANS: PERSONA_MEANS, getPersona: getPersona, PERSONAS: PERSONAS, topThree: topThree, personaBadge: personaBadge, payoutOf: payoutOf, rocOf: rocOf, applyReinvest: applyReinvest, fundMetrics: fundMetrics, portfolioMetrics: portfolioMetrics, weeklySeries: weeklySeries, project: project, weekKey: weekKey, validateBackup: validateBackup, findH: findH, cvOf: cvOf, payoutTrend: payoutTrend, metricValue: metricValue, stabilityOf: stabilityOf, YIELD_CAP: YIELD_CAP, tierRows: tierRows, scoreRows: scoreRows, tierOf: tierOf, buildTierList: buildTierList, DEFAULT_W: DEFAULT_W, verifiedFunds: verifiedFunds, DATA_VERSION: DATA_VERSION, PAYRANK_META: PAYRANK_META };
 if (typeof window !== "undefined") window.EtfTracker = api;
 if (typeof document === "undefined" || !document.getElementById) return;
 // ---------- Storage ----------
@@ -1693,119 +1871,26 @@ function writeScreenHash() {
   else history.replaceState(null, "", location.pathname + location.search);
 }
 var fmtP = function (v) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2) + "%"; };
-function renderComeUp(rows) {
-  var sec = $("comeUpSection"), grid = $("comeUpGrid");
-  if (!sec || !grid) return;
-  var list = comeUpFunds(rows, PAYRANK_DATES);
-  if (!list.length) { sec.hidden = true; return; }
-  sec.hidden = false;
-  var fSign = function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; };
-  grid.innerHTML = list.map(function (item) {
-    var r = item.fund;
-    var ptTxt = item.payoutTrendPct == null ? "—" : fSign(item.payoutTrendPct);
-    var ptCls = item.payoutTrendPct == null ? "" : (item.payoutTrendPct > 5 ? "pos" : item.payoutTrendPct < -5 ? "neg" : "");
-    var metaLine = (r.issuer ? esc(r.issuer) + " · " : "") + esc(r.name || r.ticker);
-    var turnBadge = item.isTurnaround ? '<span class="cuTurn">Turnaround</span>' : "";
-    return '<div class="cuCard" role="button" tabindex="0" data-fund="' + esc(r.ticker) + '" aria-label="Open stat sheet for ' + esc(r.ticker) + '">' +
-      '<div class="cuTop"><span class="cuTk">' + esc(r.ticker) + '</span><span class="cuRk">#' + r.rank + '</span><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + "</span>" + personaBadge(r) + turnBadge + '<span class="cuAccel">+' + item.accel.toFixed(1) + "% swing</span></div>" +
-      '<div class="cuMeta">' + metaLine + "</div>" +
-      '<div class="cuStats">' +
-        '<div class="cuStat"><span>4-Week Flip</span><b class="pos">' + fSign(item.recent4wTr) + "</b><small>From " + fSign(item.prior4wTr) + " to " + fSign(item.recent4wTr) + "</small></div>" +
-        '<div class="cuStat"><span>4-Week Payout Trend</span><b class="' + ptCls + '">' + ptTxt + "</b><small>versus prior 4 weeks</small></div>" +
-      "</div></div>";
-  }).join("");
-}
-function renderPodium(rows) {
-  var top = topThree(rows), box = $("podium");
-  if (!top.length) { box.innerHTML = ""; box.hidden = true; return; }
-  box.hidden = false;
-  var order = top.length === 3 ? [top[1], top[0], top[2]] : top;
-  box.innerHTML = order.map(function (r) {
-    var medal = r.rank === 1 ? "Gold" : r.rank === 2 ? "Silver" : "Bronze";
-    return '<div class="pod p' + r.rank + '" data-rank="' + r.rank + '" data-pc="' + esc(r.id) + '" role="button" tabindex="0" aria-label="Open stat sheet for ' + esc(r.ticker) + '"><div class="podTop"><span class="medal" aria-label="Rank ' + r.rank + ', ' + medal + '">#' + r.rank + '</span><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + '</span></div>' +
-      '<div class="podTk">' + esc(r.ticker) + '</div><div class="podIss">' + esc(r.issuer || r.name || "") + '</div>' +
-      '<div class="podScore"><b>' + r.score.toFixed(1) + '</b><span>PayRank</span></div>' + personaBadge(r) +
-      '<div class="podStats"><div><span>Total Return <br>(12 weeks)</span><b class="' + cls(r.tr) + '">' + fmtP(r.tr) + '</b></div><div><span>Yearly Yield</span><b>' + (r.yld == null ? "—" : r.yld.toFixed(1) + "%") + '</b></div></div></div>';
-  }).join("");
-}
 function fillStyleFilter(rows) {
   var sel = $("styleFilter"); if (!sel) return;
-  var cur = sel.value;
-  var counts = styleCounts(rows);
-  var html = '<option value="">All Styles</option>';
-  STYLE_ORDER.forEach(function (k) {
-    if (!counts[k]) return;
-    html += '<option value="' + k + '">' + esc(PERSONAS[k]) + " (" + counts[k] + ")</option>";
-  });
-  if (sel.getAttribute("data-built") !== html) {
-    sel.innerHTML = html;
-    sel.setAttribute("data-built", html);
-  }
-  var ok = false;
-  for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === cur) ok = true;
-  sel.value = ok ? cur : "";
+  var cur = sel.value, counts = styleCounts(rows);
+  sel.innerHTML = '<option value="">All Styles</option>' + STYLE_ORDER.filter(function (k) { return counts[k] > 0; }).map(function (k) {
+    return '<option value="' + k + '">' + esc(PERSONAS[k]) + " (" + counts[k] + ")</option>";
+  }).join("");
+  if (cur && counts[cur] > 0) sel.value = cur;
 }
-// ---------- Dead Man Walking: older funds stuck at a dire size ----------
-// Rule: flagged when the fund is at least 180 days (6 months) old AND Assets Under Management are under $5,000,000,
-// OR the fund is at least 180 days old AND Assets Under Management are under $10,000,000 AND Average Daily Volume is under $100,000 per day.
-// Funds younger than 180 days, or with an unknown inception date, are never flagged.
-var DMW_AUM_DIRE = 5000000, DMW_AUM_THIN = 10000000, DMW_DOLLAR_VOL_THIN = 100000, DMW_MIN_AGE_DAYS = 180;
-function fundAgeDaysOf(f) {
-  if (!f) return null;
-  if (typeof f.fundAgeDays === "number" && isFinite(f.fundAgeDays) && f.fundAgeDays >= 0) return f.fundAgeDays;
-  if (typeof f.inceptionDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.inceptionDate) && typeof PAYRANK_META !== "undefined" && PAYRANK_META.asOfDate) {
-    var d = Math.round((Date.parse(PAYRANK_META.asOfDate + "T00:00:00Z") - Date.parse(f.inceptionDate + "T00:00:00Z")) / 86400000);
-    return isFinite(d) && d >= 0 ? d : null;
-  }
-  return null;
-}
-function closureRiskOf(f) {
-  if (!f || f.source !== "verified") return false;
-  var age = fundAgeDaysOf(f);
-  if (age == null || age < DMW_MIN_AGE_DAYS) return false;
-  if (f.aum == null || !isFinite(f.aum)) return false;
-  return f.aum < DMW_AUM_DIRE || (f.aum < DMW_AUM_THIN && f.avgDailyDollarVol != null && isFinite(f.avgDailyDollarVol) && f.avgDailyDollarVol < DMW_DOLLAR_VOL_THIN);
-}
-var INCEPTION_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-function fmtInceptionDate(iso) {
-  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "\u2014";
-  var p = iso.split("-");
-  return INCEPTION_MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
-}
-function fmtFundAge(days) {
-  if (days == null || !isFinite(days) || days < 0) return "";
-  var trim = function (x) { return String(Math.round(x * 10) / 10).replace(/\.0$/, ""); };
-  if (days < 365) return trim(days / 30.4375) + " mo";
-  return (Math.round(days / 365.25 * 10) / 10).toFixed(1) + " yr";
-}
-function inceptionText(f) {
-  var age = fundAgeDaysOf(f), a = fmtFundAge(age);
-  if (!f || !fmtInceptionDate(f.inceptionDate) || fmtInceptionDate(f.inceptionDate) === "\u2014") return "\u2014";
-  return fmtInceptionDate(f.inceptionDate) + (a ? " \u00b7 " + a : "");
-}
-function fmtCompactUsd(n) {
-  if (n == null || !isFinite(n) || n <= 0) return "\u2014";
-  var trim = function (x, d) { return x.toFixed(d).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""); };
-  if (n >= 1e9) { var b = n / 1e9; return "$" + trim(b, b >= 100 ? 1 : 2) + "B"; }
-  if (n >= 1e6) { var m = n / 1e6; return "$" + trim(m, m >= 100 ? 0 : m >= 10 ? 1 : 2) + "M"; }
-  if (n >= 1e3) return "$" + Math.round(n / 1e3) + "K";
-  return "$" + Math.round(n);
-}
-function closureReasons(f) {
-  if (f.aum != null && isFinite(f.aum) && f.aum < DMW_AUM_DIRE) return "assets under management under $5 million";
-  return "assets under management under $10 million and average daily volume under $100,000";
-}
-function closureTip(f) {
-  return "Dead Man Walking: inception " + fmtInceptionDate(f.inceptionDate) + (fmtFundAge(fundAgeDaysOf(f)) ? " (" + fmtFundAge(fundAgeDaysOf(f)) + " old)" : "") + ", assets under management " + fmtCompactUsd(f.aum) + ", average daily volume " + (f.avgDailyDollarVol > 0 ? fmtCompactUsd(f.avgDailyDollarVol) + " per day" : "not available") + ". Flagged for " + closureReasons(f) + " after at least 6 months (180 days) on the market. Small, thinly traded funds that have had time to grow are more likely to be closed by their issuer.";
-}
-function closureBadge(f) {
-  if (!closureRiskOf(f)) return "";
-  var tip = closureTip(f);
-  return '<span class="riskTag" tabindex="0" data-ptip="' + esc(tip) + '" aria-label="' + esc(tip) + '">Dead Man Walking</span>';
+function fillTagFilter(rows) {
+  var sel = $("tagFilter"); if (!sel) return;
+  var cur = sel.value, counts = characterTagCounts(rows);
+  sel.innerHTML = '<option value="">All Tags</option>' + CHARACTER_TAG_ORDER.map(function (k) {
+    return '<option value="' + k + '">' + esc(CHARACTER_TAGS[k]) + " (" + counts[k] + ")</option>";
+  }).join("");
+  if (cur && counts[cur] != null) sel.value = cur;
 }
 function renderTiers() {
   var t = state.tier, rows = buildTierList(state, t.weights, t.mode);
   fillStyleFilter(rows);
+  fillTagFilter(rows);
   rows.forEach(function (r) {
     r._edge = fundEdge(r, false);
     var trend = payoutTrendOf(r);
@@ -1817,12 +1902,12 @@ function renderTiers() {
   var risers = rows.filter(function (r) { return r._trend != null && r._trend >= 5; });
   var meters = rows.filter(function (r) { return r._meter && r._meter.score >= 65; });
   var both = risers.filter(function (r) { return r._edge && r._edge.edge > 0; });
-  var q = $("tierSearch").value.trim().toLowerCase(), ft = $("tierFilter").value, st = $("styleFilter").value;
+  var q = $("tierSearch").value.trim().toLowerCase(), ft = $("tierFilter").value, st = $("styleFilter").value, tg = $("tagFilter") ? $("tagFilter").value : "";
   var view = rows.filter(function (r) {
     if (beatUnderlying && !(r._edge && r._edge.edge > 0)) return false;
     if (risingPayouts && !(r._trend != null && r._trend >= 5)) return false;
     if (edgeMeterOn && !(r._meter && r._meter.score >= 65)) return false;
-    return fundMatchesQuery(r, q) && (!ft || r.tier === ft) && styleMatch(r, st);
+    return fundMatchesQuery(r, q) && (!ft || r.tier === ft) && styleMatch(r, st) && characterTagMatch(r, tg);
   });
   var k = tierSort.k, dir = tierSort.dir;
   view.sort(function (a, b) {
@@ -1836,9 +1921,9 @@ function renderTiers() {
   $("tierTable").querySelector("tbody").innerHTML = view.map(function (r) {
     var src = r.source === "verified" ? (r.issuer || "verified") : r.source === "portfolio" ? "roster" : "manual";
     var nm = esc(r.name) + (r.source === "verified" && r.issuer ? '<span class="iss">' + esc(r.issuer) + (r.price != null ? " · $" + Number(r.price).toFixed(2) : "") + "</span>" : "");
-    return '<tr class="pcRow' + (r.rank && r.rank <= 3 ? " top3 rk" + r.rank : "") + '" data-pc="' + esc(r.id) + '" tabindex="0" aria-label="Open stat sheet for ' + esc(r.ticker) + '"><td>' + (r.rank || "–") + '</td><td class="l"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + '</span>' + '</td><td class="l"><button type="button" class="pcTick" tabindex="-1">' + esc(r.ticker) + "</button>" + closureBadge(r) + '<span class="src">' + src + '</span>' + (personaBadge(r) ? '<span class="pcell">' + personaBadge(r) + '</span>' : '') + '</td><td class="l">' + nm + "</td>" +
-      '<td class="' + cls(r.tr) + '">' + fmtP(r.tr) + '</td><td class="edgeCol">' + (beatUnderlying && r._edge ? '<span class="edgeBadge">' + fmtEdge(r._edge) + "</span>" : "") + '</td><td class="trendCol">' + (risingPayouts && r._trend != null ? '<span class="trendBadge">' + fmtTrend(r._trend) + "</span>" : "") + '</td><td class="meterCol">' + (edgeMeterOn && r._meter ? '<span class="meterBadge ' + meterClass(r._meter.band) + '">' + fmtMeter(r._meter) + "</span>" : "") + "</td><td class=\"" + cls(r.nav) + '">' + fmtP(r.nav) + "</td><td>" + stabilityText(r.cv) + "</td><td>" + (r.yld == null ? "–" : r.yld.toFixed(1) + "%") + "</td>" +
-      "<td>" + (r.score == null ? "–" : '<span class="scorecell"><span class="scoretrack" aria-hidden="true"><i class="scorebar" style="width:' + Math.max(0, Math.min(100, r.score)).toFixed(1) + '%"></i></span><span class="scoreval">' + r.score.toFixed(1) + "</span></span>") + "</td>" +
+    return '<tr class="pcRow' + (r.rank && r.rank <= 3 ? " top3 rk" + r.rank : "") + '" data-pc="' + esc(r.id) + '" tabindex="0" aria-label="Open stat sheet for ' + esc(r.ticker) + '"><td class="col-rank">' + (r.rank || "–") + '</td><td class="l col-tier"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '">' + r.tier + '</span></td><td class="l col-ticker"><button type="button" class="pcTick" tabindex="-1">' + esc(r.ticker) + "</button>" + characterBadge(r) + '<span class="src">' + src + '</span>' + (personaBadge(r) ? '<span class="pcell">' + personaBadge(r) + '</span>' : '') + '</td><td class="l col-name">' + nm + "</td>" +
+      '<td class="col-tr ' + cls(r.tr) + '">' + fmtP(r.tr) + '</td><td class="edgeCol">' + (beatUnderlying && r._edge ? '<span class="edgeBadge">' + fmtEdge(r._edge) + "</span>" : "") + '</td><td class="trendCol">' + (risingPayouts && r._trend != null ? '<span class="trendBadge">' + fmtTrend(r._trend) + "</span>" : "") + '</td><td class="meterCol">' + (edgeMeterOn && r._meter ? '<span class="meterBadge ' + meterClass(r._meter.band) + '">' + fmtMeter(r._meter) + "</span>" : "") + '</td><td class="col-nav ' + cls(r.nav) + '">' + fmtP(r.nav) + '</td><td class="col-cv">' + stabilityText(r.cv) + '</td><td class="col-yld">' + (r.yld == null ? "–" : r.yld.toFixed(1) + "%") + "</td>" +
+      '<td class="col-score">' + (r.score == null ? "–" : '<span class="scorecell"><span class="scoretrack" aria-hidden="true"><i class="scorebar" style="width:' + Math.max(0, Math.min(100, r.score)).toFixed(1) + '%"></i></span><span class="scoreval">' + r.score.toFixed(1) + "</span></span>") + "</td>" +
       "</tr>";
   }).join("");
   $("tierEmpty").hidden = view.length > 0;
@@ -1887,10 +1972,7 @@ function renderTiers() {
   }
   var cntEl = $("tierCount");
   if (cntEl) cntEl.textContent = view.length === rows.length ? "Showing " + rows.length + " weekly-pay ETFs" : "Showing " + view.length + " of " + rows.length + " weekly-pay ETFs";
-  var podSub = $("podSub");
-  if (podSub) podSub.textContent = "Ranked across " + rows.filter(function (r) { return r.score != null; }).length + " weekly-pay ETFs";
-  renderPodium(rows);
-  renderComeUp(rows);
+
   var tot = METRICS.reduce(function (s, m) { return s + Math.max(0, num(t.weights[m.k])); }, 0);
   $("weightBox").innerHTML = METRICS.map(function (m) { var w = Math.max(0, num(t.weights[m.k]));
     return '<div class="wrow"><label for="w_' + m.k + '">' + m.label + '</label><input type="range" id="w_' + m.k + '" data-w="' + m.k + '" min="0" max="100" step="5" value="' + w + '"><span>' + (tot ? Math.round(w / tot * 100) : 0) + "%</span></div>"; }).join("");
@@ -1900,7 +1982,7 @@ function renderTiers() {
 function showTab() { $("tierView").hidden = false; }
 $("tierTable").querySelector("thead").addEventListener("click", function (e) { var b = e.target.closest("button[data-sort]"); if (!b) return; var k = b.getAttribute("data-sort");
   if (tierSort.k === k) tierSort.dir = -tierSort.dir; else tierSort = { k: k, dir: k === "ticker" || k === "name" ? 1 : -1 }; renderTiers(); });
-$("tierSearch").addEventListener("input", renderTiers); $("tierFilter").addEventListener("change", renderTiers); $("styleFilter").addEventListener("change", renderTiers);
+$("tierSearch").addEventListener("input", renderTiers); $("tierFilter").addEventListener("change", renderTiers); $("styleFilter").addEventListener("change", renderTiers); if ($("tagFilter")) $("tagFilter").addEventListener("change", renderTiers);
 function fallbackSort() {
   if (edgeMeterOn) return { k: "meter", dir: -1 };
   if (risingPayouts) return { k: "trend", dir: -1 };
@@ -1993,14 +2075,14 @@ function hideTip() {
     e.preventDefault(); e.stopPropagation();
     if (tipAnchor === b && tipPinned) hideTip(); else { tipPinned = false; showTip(b, true); }
   });
-  document.addEventListener("click", function (e) { if (tipAnchor && !e.target.closest(".thTip") && !e.target.closest(".persona[data-ptip]") && !e.target.closest(".ssTip[data-ptip]") && !e.target.closest(".riskTag[data-ptip]") && !e.target.closest("#tipPop")) hideTip(); });
+  document.addEventListener("click", function (e) { if (tipAnchor && !e.target.closest(".thTip") && !e.target.closest(".persona[data-ptip]") && !e.target.closest(".ssTip[data-ptip]") && !e.target.closest(".charTag[data-ptip]") && !e.target.closest(".riskTag[data-ptip]") && !e.target.closest("#tipPop")) hideTip(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tipAnchor) hideTip(); });
   window.addEventListener("scroll", function () { if (tipAnchor) hideTip(); }, true);
   window.addEventListener("resize", function () { if (tipAnchor) hideTip(); });
 })();
 // ---------- Persona badge tooltips (same floating tooltip as column headers) ----------
 (function () {
-  function tipFor(el) { return el && el.closest ? (el.closest(".persona[data-ptip]") || el.closest(".ssTip[data-ptip]") || el.closest(".riskTag[data-ptip]")) : null; }
+  function tipFor(el) { return el && el.closest ? (el.closest(".persona[data-ptip]") || el.closest(".ssTip[data-ptip]") || el.closest(".charTag[data-ptip]") || el.closest(".riskTag[data-ptip]")) : null; }
   document.addEventListener("mouseover", function (e) { var b = tipFor(e.target); if (b && !tipPinned) showTip(b, false); });
   document.addEventListener("mouseout", function (e) { var b = tipFor(e.target); if (b && !tipPinned && !(e.relatedTarget && b.contains(e.relatedTarget))) hideTip(); });
   document.addEventListener("focusin", function (e) { var b = tipFor(e.target); if (b) showTip(b, false); });
@@ -2357,7 +2439,7 @@ function renderStatSheet(ticker) {
     '<div class="ssTop"><button type="button" class="ssBack" id="ssBack">← Back to Weekly Rankings</button></div>' +
     '<section class="ssHero" aria-labelledby="ssTicker"><div class="ssHeroGrid"><div class="ssId"><div class="ssRank" aria-label="Rank ' + (r.rank || "unranked") + '">' + (r.rank ? "#" + r.rank : "—") + '</div><div>' +
     '<div class="ssTk" id="ssTicker">' + esc(ticker) + '</div><div class="ssName">' + nameLine + "</div>" +
-    '<div class="ssMeta"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '" aria-label="Tier ' + r.tier + '">' + r.tier + "</span>" + personaBadge(r) + closureBadge(r) + "</div>" +
+    '<div class="ssMeta"><span class="tier t' + (r.tier === "-" ? "N" : r.tier) + '" aria-label="Tier ' + r.tier + '">' + r.tier + "</span>" + personaBadge(r) + characterBadge(r) + "</div>" +
     (personaWhy(r, r.score) ? '<p class="ssWhy" id="ssWhy">' + esc(personaWhy(r, r.score)) + "</p>" : "") +
     '</div></div><div class="ssSide"><div class="ssBig"><b id="ssScore">' + (r.score == null ? "—" : r.score.toFixed(1)) + '</b><span>PayRank Score</span></div>' +
     '<div class="ssPrice">Price <b>' + money2(price) + "</b></div>" +
@@ -2385,13 +2467,15 @@ function renderStatSheet(ticker) {
     '</div></div></div><div id="perfBody"></div></section>' +
     '<section class="ssSection" aria-labelledby="ssStatsH"><h2 id="ssStatsH">12-Week Key Stats</h2>' + stats + "</section>" +
     (verified ? (function () {
-      var flagged = closureRiskOf(r);
+      var cKey = getCharacterTag(r);
+      var calloutId = cKey === "dmw" ? "ssRiskCallout" : "ssCharCallout";
+      var calloutCls = cKey === "dmw" ? "riskCallout charCallout charDmw" : "charCallout " + (CHARACTER_TAG_CLASS[cKey] || "");
       return '<section class="ssSection" id="ssFundFacts" aria-labelledby="ssFactsH"><h2 id="ssFactsH">Fund Size and Trading Volume</h2><div class="ssGrid ssFundFacts" id="ssFacts">' +
         stat("Assets Under Management", fmtCompactUsd(r.aum), "", "ssAum") +
         stat("Average Daily Volume (Last 20 Trading Days)", r.avgDailyDollarVol > 0 ? fmtCompactUsd(r.avgDailyDollarVol) + "/day" : "—", "", "ssAdv") +
         stat("Inception Date", esc(inceptionText(r)), "", "ssInception") +
         "</div>" +
-        (flagged ? '<p class="riskCallout" id="ssRiskCallout"><b>Dead Man Walking</b>Flagged for ' + esc(closureReasons(r)) + ', and the fund is at least 6 months old (' + esc(fmtInceptionDate(r.inceptionDate)) + (fmtFundAge(fundAgeDaysOf(r)) ? ", " + esc(fmtFundAge(fundAgeDaysOf(r))) : "") + '). Small, thinly traded funds that have had time to grow carry higher issuer liquidation risk, like the 8 Roundhill WeeklyPay funds that closed on December 16, 2026. If a fund closes, shareholders receive its final value in cash.</p>' : "") +
+        (cKey ? '<p class="' + calloutCls + '" id="' + calloutId + '" data-char="' + cKey + '"><b>' + esc(CHARACTER_TAGS[cKey]) + "</b>" + esc(characterTagCalloutBody(r)) + "</p>" : "") +
         "</section>";
     })() : "") +
     '<section class="ssSection" id="ssBreak" aria-labelledby="ssBreakH"><div class="breakHead"><h2 id="ssBreakH">PayRank Score Breakdown · Last 12 Weeks</h2><p class="breakTotal" id="breakTotal">Total Score: ' + (r.score == null ? "—" : r.score.toFixed(1)) + " / 100</p></div><div class=\"pillarGrid\" id=\"pillarGrid\">" + pillars + "</div></section>" +
@@ -2539,7 +2623,7 @@ $("fundView").addEventListener("click", function (e) {
   }
 });
 $("tierTable").querySelector("tbody").addEventListener("click", function (e) {
-  if (e.target.closest("a.persona") || e.target.closest(".riskTag")) return;
+  if (e.target.closest("a.persona") || e.target.closest(".charTag") || e.target.closest(".riskTag")) return;
   var tr = e.target.closest("tr.pcRow"); if (!tr) return;
   var rows = currentTierRows(), r = rows.filter(function (x) { return x.id === tr.getAttribute("data-pc"); })[0];
   if (r) openStatSheet(r.ticker);
@@ -2549,18 +2633,7 @@ $("tierTable").querySelector("tbody").addEventListener("keydown", function (e) {
   var tr = e.target.closest("tr.pcRow"); if (!tr || e.target !== tr) return;
   e.preventDefault(); tr.click();
 });
-$("podium").addEventListener("click", function (e) {
-  if (e.target.closest("a.persona")) return;
-  var pod = e.target.closest(".pod"); if (!pod) return;
-  var r = currentTierRows().filter(function (x) { return x.id === pod.getAttribute("data-pc"); })[0];
-  if (r) openStatSheet(r.ticker);
-});
-$("podium").addEventListener("keydown", function (e) {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  if (e.target.closest("a.persona")) return;
-  var pod = e.target.closest(".pod"); if (!pod) return;
-  e.preventDefault(); pod.click();
-});
+
 $("styleView").addEventListener("click", function (e) {
   if (e.target.closest("#styleBack")) { showLeaderboard(); return; }
   var tr = e.target.closest("tr.styleRow");
@@ -2599,22 +2672,37 @@ function hydrateMeta() {
   });
 }
 hydrateMeta();
-var cuGrid = $("comeUpGrid");
-if (cuGrid) {
-  cuGrid.addEventListener("click", function (e) {
-    if (e.target.closest("a.persona")) return;
-    var c = e.target.closest(".cuCard[data-fund]");
-    if (c) openStatSheet(c.getAttribute("data-fund"));
-  });
-  cuGrid.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    if (e.target.closest("a.persona")) return;
-    var c = e.target.closest(".cuCard[data-fund]");
-    if (!c) return;
-    e.preventDefault();
-    openStatSheet(c.getAttribute("data-fund"));
-  });
-}
+// ---------- Light / Dark theme toggle ----------
+(function initThemeToggle() {
+  var THEME_KEY = "payrank_theme";
+  var btn = $("themeToggle");
+  var sunSvg = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>';
+  var moonSvg = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.5 5.5 0 1 0 7.4 7.4Z"/></svg>';
+  function applyTheme(t) {
+    t = t === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "light" ? "#f7f8fa" : "#0b0e14");
+    if (btn) {
+      var next = t === "dark" ? "light" : "dark";
+      btn.innerHTML = (t === "dark" ? sunSvg + "<span>Light</span>" : moonSvg + "<span>Dark</span>");
+      btn.setAttribute("aria-label", "Switch to " + next + " mode");
+      btn.setAttribute("title", "Switch to " + next + " mode");
+      btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
+    }
+  }
+  var initial = "dark";
+  try { var saved = localStorage.getItem(THEME_KEY); if (saved === "light" || saved === "dark") initial = saved; } catch (e) {}
+  applyTheme(initial);
+  if (btn) {
+    btn.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      var next = cur === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+})();
 if (location.hash === "#why12w") $("why12w").open = true;
 load();
 // Always rebuild verified rows from the embedded list. Saved visits keep weights and manual funds, but never a stripped price or payout history.

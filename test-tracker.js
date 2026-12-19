@@ -170,15 +170,15 @@ const P = (f, sc) => T.PERSONAS[T.getPersona(f, sc)] || null;
 eq("persona Glass Cannon", P({ yld: 60, nav: -30, tr: -20, cv: 10, trend: "down" }, 50) === "Glass Cannon" ? 1 : 0, 1);
 eq("persona Heavy Hitter", P({ yld: 55, nav: -12, tr: -2, cv: 35, trend: "up" }, 80) === "Heavy Hitter" ? 1 : 0, 1);
 eq("persona High Voltage", P({ yld: 42, nav: -20, tr: -12, cv: 35, trend: "flat" }, 60) === "High Voltage" ? 1 : 0, 1);
-eq("persona Steady Anchor", P({ yld: 25, nav: -10, tr: -6, cv: 5, trend: "down" }, 84) === "Steady Anchor" ? 1 : 0, 1);
+eq("persona Clockwork", P({ yld: 25, nav: -10, tr: -6, cv: 5, trend: "down" }, 84) === "Clockwork" ? 1 : 0, 1);
 eq("persona Hidden OP", P({ yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat" }, 40) === "Hidden OP" ? 1 : 0, 1);
-eq("persona Rising Contender", P({ yld: 30, nav: -20, tr: -12, cv: 22, trend: "up" }, 70) === "Rising Contender" ? 1 : 0, 1);
-eq("persona Rising Contender at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "up" }, 50) === "Rising Contender" ? 1 : 0, 1);
-eq("persona All-Rounder", P({ yld: 25, nav: -17, tr: -10, cv: 12, trend: "down" }, 75) === "All-Rounder" ? 1 : 0, 1);
-eq("persona All-Rounder at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "down" }, 50) === "All-Rounder" ? 1 : 0, 1);
-eq("persona Cold Streak", P({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "Cold Streak" ? 1 : 0, 1);
-eq("persona Cold Streak at -10% total return", P({ yld: 15, nav: -12, tr: -10, cv: 20, trend: "down" }, 48) === "Cold Streak" ? 1 : 0, 1);
-eq("persona Middle of the Pack", P({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Middle of the Pack" ? 1 : 0, 1);
+eq("persona Breakout", P({ yld: 30, nav: -20, tr: -12, cv: 22, trend: "up" }, 70) === "Breakout" ? 1 : 0, 1);
+eq("persona Breakout at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "up" }, 50) === "Breakout" ? 1 : 0, 1);
+eq("persona Workhorse", P({ yld: 25, nav: -17, tr: -10, cv: 12, trend: "down" }, 75) === "Workhorse" ? 1 : 0, 1);
+eq("persona Workhorse at 50", P({ yld: 20, nav: -5, tr: -2, cv: 20, trend: "down" }, 50) === "Workhorse" ? 1 : 0, 1);
+eq("persona Ice Cold", P({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "Ice Cold" ? 1 : 0, 1);
+eq("persona Ice Cold at -10% total return", P({ yld: 15, nav: -12, tr: -10, cv: 20, trend: "down" }, 48) === "Ice Cold" ? 1 : 0, 1);
+eq("persona Grey Zone", P({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Grey Zone" ? 1 : 0, 1);
 eq("persona Underdog is gone", !Object.values(T.PERSONAS).includes("Underdog") && !/Underdog/.test(htmlSrc) ? 1 : 0, 1);
 eq("persona is null without a score", T.getPersona({ yld: 25 }, null) === null ? 1 : 0, 1);
 eq("persona deterministic (same input, same output)", T.getPersona({ yld: 60, nav: -30, tr: -20, cv: 10 }, 50) === T.getPersona({ yld: 60, nav: -30, tr: -20, cv: 10 }, 50) ? 1 : 0, 1);
@@ -189,20 +189,20 @@ eq("topThree returns ranks 1,2,3 in order", t3.map(r => r.rank).join(","), "1,2,
 eq("topThree scores are descending", t3[0].score >= t3[1].score && t3[1].score >= t3[2].score ? 1 : 0, 1);
 const stabOnly = T.buildTierList({ holdings: [], dists: [], tier: { funds: vf } }, { tr: 0, nav: 0, cv: 100, yld: 0 }, "pct");
 eq("topThree updates when weights change", T.topThree(stabOnly)[0].ticker !== t3[0].ticker ? 1 : 0, 1);
-eq("podium sits above On the Come Up, which sits above the filter toolbar and rankings table", (() => { const a = htmlSrc.search(/id="podium"/), b = htmlSrc.search(/id="comeUpSection"/), c = htmlSrc.search(/class="row lbTools"/), d = htmlSrc.search(/<table id="tierTable"/); return a > 0 && a < b && b < c && c < d ? 1 : 0; })(), 1);
-eq("methodology documents persona rules", /Persona<\/strong> badges describe each fund's numbers in the last 12 weeks, checked in this order/.test(htmlSrc) ? 1 : 0, 1);
+eq("Top 3 Leaders and On the Come Up boxes are removed; toolbar sits directly above rankings table", (() => { const noPod = !/id="podium"/.test(htmlSrc) && !/id="podH"/.test(htmlSrc) && !/id="comeUpSection"/.test(htmlSrc) && !/id="comeUpGrid"/.test(htmlSrc); const c = htmlSrc.search(/class="row lbTools"/), d = htmlSrc.search(/<table id="tierTable"/); return noPod && c > 0 && c < d ? 1 : 0; })(), 1);
+eq("methodology documents style rules", /Style<\/strong> badges describe each fund's numbers in the last 12 weeks, checked in this order/.test(htmlSrc) ? 1 : 0, 1);
 
 // ---- PayRank v10: player card persona explanations ----
 const W = (f, sc) => T.personaWhy(f, sc);
 eq("why Glass Cannon", W({ yld: 61.64, nav: -26.62, tr: -14.71, cv: 12.39, trend: "down" }, 70.1) === "Earned Glass Cannon with a 61.6% yearly yield and a steep -26.6% price change over the last 12 weeks." ? 1 : 0, 1);
 eq("why Heavy Hitter", W({ yld: 57.26, nav: -12.63, tr: -2.55, cv: 35.86, trend: "up" }, 79.8) === "Earned Heavy Hitter with a -2.5% total return and a 57.3% yearly yield over the last 12 weeks." ? 1 : 0, 1);
 eq("why High Voltage", W({ yld: 42, nav: -20, tr: -12, cv: 35, trend: "flat" }, 60) === "Earned High Voltage with a 42.0% yearly yield and 65.0% payout stability over the last 12 weeks." ? 1 : 0, 1);
-eq("why Steady Anchor", W({ yld: 31.21, nav: -12.75, tr: -6.74, cv: 4.23, trend: "down" }, 84.9) === "Earned Steady Anchor with 95.8% payout stability and a moderate -12.8% price change over the last 12 weeks." ? 1 : 0, 1);
-eq("why Rising Contender", W({ yld: 41.08, nav: -20.92, tr: -13.2, cv: 19.38, trend: "up" }, 67.8) === "Earned Rising Contender with payouts trending up and a PayRank score of 67.8 over the last 12 weeks." ? 1 : 0, 1);
-eq("why All-Rounder", W({ yld: 23.37, nav: -10.27, tr: -5.47, cv: 20.68, trend: "down" }, 78.4) === "Earned All-Rounder with a balanced PayRank score of 78.4 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Clockwork", W({ yld: 31.21, nav: -12.75, tr: -6.74, cv: 4.23, trend: "down" }, 84.9) === "Earned Clockwork with 95.8% payout stability and a contained -12.8% price change over the last 12 weeks." ? 1 : 0, 1);
+eq("why Breakout", W({ yld: 41.08, nav: -20.92, tr: -13.2, cv: 19.38, trend: "up" }, 67.8) === "Earned Breakout with payouts trending up and a PayRank score of 67.8 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Workhorse", W({ yld: 23.37, nav: -10.27, tr: -5.47, cv: 20.68, trend: "down" }, 78.4) === "Earned Workhorse with a balanced PayRank score of 78.4 over the last 12 weeks." ? 1 : 0, 1);
 eq("why Hidden OP", W({ yld: 22, nav: 3, tr: 12, cv: 20, trend: "flat" }, 40) === "Earned Hidden OP with a quiet 22.0% yearly yield, +12.0% total return, and +3.0% price change over the last 12 weeks." ? 1 : 0, 1);
-eq("why Cold Streak", W({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "In a Cold Streak with a -15.0% total return and a PayRank score of 40.0 over the last 12 weeks." ? 1 : 0, 1);
-eq("why Middle of the Pack", W({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Sitting Middle of the Pack with a PayRank score of 45.0 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Ice Cold", W({ yld: 20, nav: -20, tr: -15, cv: 25, trend: "down" }, 40) === "Running Ice Cold with a -15.0% total return and a PayRank score of 40.0 over the last 12 weeks." ? 1 : 0, 1);
+eq("why Grey Zone", W({ yld: 20, nav: -8, tr: -4, cv: 20, trend: "down" }, 45) === "Sitting in the Grey Zone with a PayRank score of 45.0 over the last 12 weeks." ? 1 : 0, 1);
 eq("why is empty without a score", W({ yld: 20 }, null) === "" ? 1 : 0, 1);
 eq("every verified fund explanation names its own persona", vlist.filter(r => T.personaWhy(r, r.score).indexOf(T.PERSONAS[T.getPersona(r, r.score)]) > 0).length, vf.length);
 eq("verified explanations avoid abbreviations", vlist.some(r => /\b(12W|CV|NAV|ROC|avg|n\/a)\b/.test(T.personaWhy(r, r.score))) ? 1 : 0, 0);
@@ -211,9 +211,9 @@ eq("stat sheet container present", /id="fundView" class="statSheet"/.test(htmlSr
 
 // ---- PayRank v14: header tagline + pill, no top Why 12 weeks?, concise tooltips, Price label, Friday close schedule ----
 const pos = (re) => htmlSrc.search(re);
-eq("v14 DOM order: header(tagline + windowPill) < podHead < podium < toolbar < table < dataNote", (() => {
-  const a = pos(/<header>/), b = pos(/id="tagline"/), c = pos(/id="windowPill"/), d = pos(/<\/header>/), e = pos(/class="podHead"/), f = pos(/id="podium"/), g = pos(/class="row lbTools"/), h = pos(/<table id="tierTable"/), i = pos(/id="dataNote"/);
-  return a > 0 && a < b && b < c && c < d && d < e && e < f && f < g && g < h && h < i ? 1 : 0;
+eq("v14 DOM order: header(tagline + windowPill + themeToggle) < toolbar < table < dataNote", (() => {
+  const a = pos(/<header>/), b = pos(/id="tagline"/), c = pos(/id="windowPill"/), t = pos(/id="themeToggle"/), d = pos(/<\/header>/), g = pos(/class="row lbTools"/), h = pos(/<table id="tierTable"/), i = pos(/id="dataNote"/);
+  return a > 0 && a < b && b < c && c < t && t < d && d < g && g < h && h < i ? 1 : 0;
 })(), 1);
 eq("v14 header includes tagline Weekly-pay ETFs, ranked every Friday.", /id="tagline">Weekly-pay ETFs, ranked every Friday\.</.test(htmlSrc) ? 1 : 0, 1);
 eq("header pill shows the date range and not Last 12 Weeks", !!meta.windowLabel && htmlSrc.includes('id="windowPill">' + meta.windowLabel + '<') && htmlSrc.includes('"windowLabel":"' + meta.windowLabel + '"') && !/id="windowPill">[^<]*Last 12 Weeks/.test(htmlSrc) ? 1 : 0, 1);
@@ -455,7 +455,7 @@ eq("v16 comeUpFunds flags isTurnaround accurately", synCu.map(x => x.isTurnaroun
 eq("v16 comeUpFunds exact swing math for TRN1 (+45.0) and TRN2 (+20.0)", Math.abs(synCu[0].accel - 45) < 0.01 && Math.abs(synCu[1].accel - 20) < 0.01 ? 1 : 0, 1);
 const realCu = T.comeUpFunds(vlist, dates);
 eq("v16 real universe On the Come Up returns 3 non-podium turnaround climbers (prior < 0, recent > 0)", realCu.length === 3 && realCu.every(x => x.fund.rank > 3 && x.isTurnaround && x.prior4wTr < 0 && x.recent4wTr > 0 && x.accel > 0) ? 1 : 0, 1);
-eq("v16 On the Come Up turnaround subtitle present with zero abbreviations", /id="comeUpSection"/.test(htmlSrc) && /Turnaround stories — flipped from negative in the prior 4 weeks to positive in the last 4 weeks/.test(htmlSrc) && !/\b(4W|pts)\b/.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 1);
+eq("v16 On the Come Up section stripped cleanly from DOM and zero 4W/pts abbreviations", !/id="comeUpSection"/.test(htmlSrc) && !/id="comeUpGrid"/.test(htmlSrc) && !/\b(4W|pts)\b/.test(htmlSrc.replace(/<script[\s\S]*?<\/script>/g, "")) ? 1 : 0, 1);
 
 // ---- PayRank v21: styles, scout notes, pillar cards ----
 const coswRow = vlist.find(r => r.ticker === "COSW") || vlist.find(r => r.u && T.PAYRANK_UNDERLYING[r.u]) || vlist[0];
@@ -561,11 +561,28 @@ eq("dead man walking: funds younger than 180 days are never flagged (" + dmYoung
 eq("dead man walking: funds with unknown inception date are never flagged", vf.filter(f => dmAge(f) === null).every(f => f.closureRisk === false) ? 1 : 0, 1);
 eq("dead man walking: RBLY, CHPY, MRNY, and AMDW are not flagged", ["RBLY", "CHPY", "MRNY", "AMDW"].every(t => { const f = vf.find(x => x.ticker === t); return f && f.closureRisk === false; }) ? 1 : 0, 1);
 eq("dead man walking: tier rows carry aum, average daily volume, inception date, age, and the flag", vlist.length > 0 && vlist.filter(r => r.source === "verified").every(r => "aum" in r && "avgDailyDollarVol" in r && "inceptionDate" in r && "fundAgeDays" in r && typeof r.closureRisk === "boolean") ? 1 : 0, 1);
-eq("dead man walking markup: badge, tooltip hook, stat sheet facts with inception, and rule note are in the page", /class="riskTag"/.test(htmlSrc) && />Dead Man Walking<\/span>/.test(htmlSrc) && /\.riskTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /"ssInception"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /stat\("Inception Date", esc\(inceptionText\(r\)\)/.test(htmlSrc) && /id="ssRiskCallout"/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
+eq("character tags markup: badge, tooltip hook, tag filter, stat sheet facts, and rule note are in the page", /class="charTag /.test(htmlSrc) && /id="tagFilter"/.test(htmlSrc) && /\.charTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /"ssInception"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /stat\("Inception Date", esc\(inceptionText\(r\)\)/.test(htmlSrc) && /"ssRiskCallout"/.test(htmlSrc) && /"ssCharCallout"/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
 const dmNote = (htmlSrc.match(/<p class="muted" id="closureRiskNote">[\s\S]*?<\/p>/) || [""])[0];
-eq("dead man walking rule note names the label and states the 6-month / 180-day age rule with $5 million, $10 million, and $100,000", /Dead Man Walking/.test(dmNote) && /at least 6 months old \(180 days/.test(dmNote) && /under \$5 million/.test(dmNote) && /under \$10 million/.test(dmNote) && /under \$100,000 per day/.test(dmNote) ? 1 : 0, 1);
+eq("character tags rule note documents all 5 tags and Dead Man Walking thresholds", /Dead Man Walking/.test(dmNote) && /Yield Trap/.test(dmNote) && /Rookie/.test(dmNote) && /Heavyweight/.test(dmNote) && /Cash Cow/.test(dmNote) && /180 days/.test(dmNote) && /under \$5 million/.test(dmNote) && /under \$10 million/.test(dmNote) && /under \$100,000 per day/.test(dmNote) ? 1 : 0, 1);
 eq("dead man walking: old Closure Risk label is gone from visible page copy", /Closure Risk/.test(htmlSrc.replace(/\/\*[\s\S]*?\*\//g, "")) ? 1 : 0, 0);
-eq("dead man walking tag uses squared 2px corners and amber styling", /\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.riskTag\{[^}]*#f0c14b/.test(htmlSrc) ? 1 : 0, 1);
+eq("character tags use squared 2px corners and distinct dark/light colors", /\.charTag,\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.charDmw\{[^}]*#f0c14b/.test(htmlSrc) && /:root\[data-theme="light"\]/.test(htmlSrc) ? 1 : 0, 1);
+
+// ---- PayRank Character Tags, Sharp Labels, Theme Toggle, and Banned Copy ----
+const tagCounts = T.characterTagCounts(vlist);
+eq("character tags: all 5 tags are represented across the 143 funds", T.CHARACTER_TAG_ORDER.every(k => tagCounts[k] > 0) ? 1 : 0, 1);
+eq("character tags: Dead Man Walking count matches closureRiskOf exactly", tagCounts.dmw, vlist.filter(r => T.closureRiskOf(r)).length);
+eq("character tags: priority order DMW > Yield Trap > Rookie > Heavyweight > Cash Cow", (() => {
+  const synthDmw = { source: "verified", fundAgeDays: 200, aum: 3e6, avgDailyDollarVol: 50000, yld: 95, nav: -40, cv: 10, tier: "S" };
+  const synthYt = { source: "verified", fundAgeDays: 200, aum: 8e8, avgDailyDollarVol: 1e7, yld: 75, nav: -30, cv: 20, tier: "C" };
+  const synthRk = { source: "verified", fundAgeDays: 90, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: 5, cv: 10, tier: "A" };
+  const synthHw = { source: "verified", fundAgeDays: 300, aum: 6e8, avgDailyDollarVol: 8e6, yld: 30, nav: 5, cv: 10, tier: "B" };
+  const synthCc = { source: "verified", fundAgeDays: 300, aum: 5e7, avgDailyDollarVol: 1e6, yld: 30, nav: 2.5, cv: 18, tier: "A" };
+  const synthNone = { source: "verified", fundAgeDays: 300, aum: 5e7, avgDailyDollarVol: 1e6, yld: 30, nav: -5, cv: 35, tier: "B" };
+  return T.getCharacterTag(synthDmw) === "dmw" && T.getCharacterTag(synthYt) === "yieldTrap" && T.getCharacterTag(synthRk) === "rookie" && T.getCharacterTag(synthHw) === "heavyweight" && T.getCharacterTag(synthCc) === "cashCow" && T.getCharacterTag(synthNone) === null ? 1 : 0;
+})(), 1);
+eq("character tags: every tagged fund has a non-empty plain-English tooltip without banned abbreviations", vlist.filter(r => T.getCharacterTag(r)).every(r => { const tip = T.characterTagTip(r); return tip.length > 20 && !/\b(Sep|Dec|12W|CV|NAV|ROC|sh|avg|Ann\.|n\/a|vs\.)\b|\bEst\./i.test(tip); }) ? 1 : 0, 1);
+eq("boring labels eliminated: zero All-Rounder, Steady Anchor, Rising Contender, Cold Streak, or Middle of the Pack", !/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack)/.test(htmlSrc) ? 1 : 0, 1);
+eq("banned copy and privacy strings absent from index.html", !/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(htmlSrc) ? 1 : 0, 1);
 eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-143" ? 1 : 0, 1);
 
 console.log("\n" + passes + " passed, " + fails + " failed");
