@@ -535,19 +535,38 @@ eq("edge meter strong setups are 65 or higher", meterRows.filter(r => r.score >=
 eq("edge meter recovers a stripped fund", T.edgeMeterOf(strippedCosw.tier.funds[0]) && T.edgeMeterOf(strippedCosw.tier.funds[0]).ticker === stripSrc.ticker ? 1 : 0, 1);
 eq("edge meter markup and disclaimer", /id="meterBtn"/.test(htmlSrc) && /edge-meter/.test(htmlSrc) && /Structural setup only — not a prediction or financial advice/.test(htmlSrc) && !/id="lbReinvBtn"/.test(htmlSrc) ? 1 : 0, 1);
 
-// ---- PayRank Closure Risk: fund size and trading volume ----
+// ---- PayRank Dead Man Walking: fund age, size, and trading volume ----
 const crPos = v => typeof v === "number" && Number.isFinite(v) && v > 0;
 const crAumOk = vf.filter(f => crPos(f.aum)).length, crAdvOk = vf.filter(f => crPos(f.avgDailyDollarVol)).length;
-eq("closure risk: Assets Under Management coverage >= 90% finite positive (" + crAumOk + "/" + vf.length + ")", vf.length > 0 && crAumOk >= vf.length * 0.9 ? 1 : 0, 1);
-eq("closure risk: Average Daily Volume coverage >= 90% finite positive (" + crAdvOk + "/" + vf.length + ")", vf.length > 0 && crAdvOk >= vf.length * 0.9 ? 1 : 0, 1);
-const crRule = f => (f.aum !== null && f.aum < 15_000_000) || (f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 150_000);
-const crBad = vf.filter(f => typeof f.closureRisk !== "boolean" || f.closureRisk !== crRule(f)).map(f => f.ticker);
+eq("dead man walking: Assets Under Management coverage >= 90% finite positive (" + crAumOk + "/" + vf.length + ")", vf.length > 0 && crAumOk >= vf.length * 0.9 ? 1 : 0, 1);
+eq("dead man walking: Average Daily Volume coverage >= 90% finite positive (" + crAdvOk + "/" + vf.length + ")", vf.length > 0 && crAdvOk >= vf.length * 0.9 ? 1 : 0, 1);
+const dmMeta = JSON.parse(htmlSrc.match(/function payrankMeta\(\) \{ return (\{.*?\}); \}/)[1]);
+const dmAsOf = dmMeta.asOfDate;
+const dmAge = f => /^\d{4}-\d{2}-\d{2}$/.test(f.inceptionDate || "") ? Math.round((Date.parse(dmAsOf + "T00:00:00Z") - Date.parse(f.inceptionDate + "T00:00:00Z")) / 86400000) : null;
+const dmIsoOk = vf.filter(f => typeof f.inceptionDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.inceptionDate) && new Date(f.inceptionDate + "T00:00:00Z").toISOString().slice(0, 10) === f.inceptionDate && f.inceptionDate <= dmAsOf).length;
+eq("dead man walking: inception date coverage >= 90% with valid ISO YYYY-MM-DD (" + dmIsoOk + "/" + vf.length + ")", vf.length > 0 && dmIsoOk >= vf.length * 0.9 ? 1 : 0, 1);
+const dmAgeBad = vf.filter(f => f.fundAgeDays !== dmAge(f)).map(f => f.ticker);
+eq("dead man walking: fundAgeDays equals days from inception to as-of " + dmAsOf + " for every fund", dmAgeBad.length === 0 ? 1 : 0, 1);
+const dmRule = f => { const age = dmAge(f); return age !== null && age >= 180 && f.aum !== null && (f.aum < 5_000_000 || (f.aum < 10_000_000 && f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 100_000)); };
+const crBad = vf.filter(f => typeof f.closureRisk !== "boolean" || f.closureRisk !== dmRule(f)).map(f => f.ticker);
 const crFlagged = vf.filter(f => f.closureRisk === true).length;
-eq("closure risk flag matches the $15 million / $150,000 rule for every fund (" + crFlagged + " flagged)", crBad.length === 0 ? 1 : 0, 1);
+eq("dead man walking flag matches age >= 180 days AND (AUM < $5 million OR (AUM < $10 million AND volume < $100,000)) for every fund (" + crFlagged + " flagged)", crBad.length === 0 ? 1 : 0, 1);
 if (crBad.length) console.log("  mismatched:", crBad.join(", "));
-eq("closure risk: tier rows carry aum, average daily volume, and the flag", vlist.length > 0 && vlist.filter(r => r.source === "verified").every(r => "aum" in r && "avgDailyDollarVol" in r && typeof r.closureRisk === "boolean") ? 1 : 0, 1);
-eq("closure risk markup: badge, tooltip hook, stat sheet facts, and rule note are in the page", /class="riskTag"/.test(htmlSrc) && />Closure Risk<\/span>/.test(htmlSrc) && /\.riskTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /id="ssRiskCallout"/.test(htmlSrc) && /Assets Under Management/.test(htmlSrc) && /Average Daily Volume \(Last 20 Trading Days\)/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
-eq("closure risk tag uses squared 2px corners and amber styling", /\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.riskTag\{[^}]*#f0c14b/.test(htmlSrc) ? 1 : 0, 1);
+const dmSrc = JSON.parse(fs.readFileSync(__dirname + "/data-sources.json", "utf8"));
+const dmSrcBad = dmSrc.funds.filter(f => f.closureRisk !== dmRule(f) || f.fundAgeDays !== dmAge(f)).map(f => f.ticker);
+eq("dead man walking: data-sources.json flags and ages match the same rule", dmSrc.funds.length === vf.length && dmSrcBad.length === 0 && /Dead Man Walking/.test(dmSrc.definitions.closure_risk) && /180 days/.test(dmSrc.definitions.closure_risk) ? 1 : 0, 1);
+const dmYoung = vf.filter(f => dmAge(f) !== null && dmAge(f) < 180);
+const dmYoungDire = dmYoung.filter(f => f.aum !== null && (f.aum < 5_000_000 || (f.aum < 10_000_000 && f.avgDailyDollarVol !== null && f.avgDailyDollarVol < 100_000)));
+eq("dead man walking: funds younger than 180 days are never flagged (" + dmYoung.length + " young, " + dmYoungDire.length + " of them small)", dmYoung.every(f => f.closureRisk === false) ? 1 : 0, 1);
+eq("dead man walking: funds with unknown inception date are never flagged", vf.filter(f => dmAge(f) === null).every(f => f.closureRisk === false) ? 1 : 0, 1);
+eq("dead man walking: RBLY, CHPY, MRNY, and AMDW are not flagged", ["RBLY", "CHPY", "MRNY", "AMDW"].every(t => { const f = vf.find(x => x.ticker === t); return f && f.closureRisk === false; }) ? 1 : 0, 1);
+eq("dead man walking: tier rows carry aum, average daily volume, inception date, age, and the flag", vlist.length > 0 && vlist.filter(r => r.source === "verified").every(r => "aum" in r && "avgDailyDollarVol" in r && "inceptionDate" in r && "fundAgeDays" in r && typeof r.closureRisk === "boolean") ? 1 : 0, 1);
+eq("dead man walking markup: badge, tooltip hook, stat sheet facts with inception, and rule note are in the page", /class="riskTag"/.test(htmlSrc) && />Dead Man Walking<\/span>/.test(htmlSrc) && /\.riskTag\[data-ptip\]/.test(htmlSrc) && /id="ssFundFacts"/.test(htmlSrc) && /"ssAum"/.test(htmlSrc) && /"ssAdv"/.test(htmlSrc) && /"ssInception"/.test(htmlSrc) && /stat\("Assets Under Management", fmtCompactUsd\(r\.aum\)/.test(htmlSrc) && /stat\("Average Daily Volume \(Last 20 Trading Days\)"/.test(htmlSrc) && /stat\("Inception Date", esc\(inceptionText\(r\)\)/.test(htmlSrc) && /id="ssRiskCallout"/.test(htmlSrc) && /id="closureRiskNote"/.test(htmlSrc) ? 1 : 0, 1);
+const dmNote = (htmlSrc.match(/<p class="muted" id="closureRiskNote">[\s\S]*?<\/p>/) || [""])[0];
+eq("dead man walking rule note names the label and states the 6-month / 180-day age rule with $5 million, $10 million, and $100,000", /Dead Man Walking/.test(dmNote) && /at least 6 months old \(180 days/.test(dmNote) && /under \$5 million/.test(dmNote) && /under \$10 million/.test(dmNote) && /under \$100,000 per day/.test(dmNote) ? 1 : 0, 1);
+eq("dead man walking: old Closure Risk label is gone from visible page copy", /Closure Risk/.test(htmlSrc.replace(/\/\*[\s\S]*?\*\//g, "")) ? 1 : 0, 0);
+eq("dead man walking tag uses squared 2px corners and amber styling", /\.riskTag\{[^}]*border-radius:2px[^}]*\}/.test(htmlSrc) && /\.riskTag\{[^}]*#f0c14b/.test(htmlSrc) ? 1 : 0, 1);
+eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-143" ? 1 : 0, 1);
 
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

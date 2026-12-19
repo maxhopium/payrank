@@ -451,14 +451,41 @@ async function loadUnderlyingSeries(ticker, windowDates) {
 }
 
 // ---------- Fund size and liquidity (closure risk) ----------
-// Closure Risk rule (single boolean, documented on the page):
-//   closureRisk = (aum !== null && aum < 15,000,000) OR (avgDailyDollarVol !== null && avgDailyDollarVol < 150,000)
-const CLOSURE_AUM_MIN = 15_000_000;
-const CLOSURE_DOLLAR_VOL_MIN = 150_000;
+// "Dead Man Walking" rule (single boolean stored as closureRisk, documented on the page):
+//   isMature = fundAgeDays !== null && fundAgeDays >= 180
+//   dire = aum !== null && (aum < 5,000,000 OR (aum < 10,000,000 AND avgDailyDollarVol !== null AND avgDailyDollarVol < 100,000))
+//   closureRisk = isMature AND dire
+// A fund younger than 180 days (about 6 months) is never flagged, because new ETFs are still gathering assets.
+// If the inception date is unknown (fundAgeDays null), the fund is not flagged, so a new fund is never warned by mistake.
+const DMW_AUM_DIRE = 5_000_000;
+const DMW_AUM_THIN = 10_000_000;
+const DMW_DOLLAR_VOL_THIN = 100_000;
+const CLOSURE_MIN_AGE_DAYS = 180;
 const DOLLAR_VOL_DAYS = 20;
 const DOLLAR_VOL_MIN_DAYS = 10;
-function closureRiskOf(aum, avgDailyDollarVol) {
-  return (aum != null && aum < CLOSURE_AUM_MIN) || (avgDailyDollarVol != null && avgDailyDollarVol < CLOSURE_DOLLAR_VOL_MIN);
+function closureRiskOf(aum, avgDailyDollarVol, fundAgeDays) {
+  const isMature = fundAgeDays != null && fundAgeDays >= CLOSURE_MIN_AGE_DAYS;
+  const dire = aum != null && (aum < DMW_AUM_DIRE || (aum < DMW_AUM_THIN && avgDailyDollarVol != null && avgDailyDollarVol < DMW_DOLLAR_VOL_THIN));
+  return isMature && dire;
+}
+// Strict ISO calendar date "YYYY-MM-DD" -> same string; anything else -> null (never guessed).
+function isoDateOrNull(v, notAfter) {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const t = Date.parse(s + "T00:00:00Z");
+  if (!isFinite(t) || new Date(t).toISOString().slice(0, 10) !== s) return null;
+  if (s < "2000-01-01" || (notAfter && s > notAfter)) return null;
+  return s;
+}
+// "Jul 28, 2025" -> "2025-07-28"
+function longTextToIso(v) {
+  const m = String(v == null ? "" : v).trim().match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s+(\d{4})$/);
+  if (!m) return null;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const mi = months.indexOf(m[1].slice(0, 3).toLowerCase());
+  if (mi < 0) return null;
+  return m[3] + "-" + String(mi + 1).padStart(2, "0") + "-" + m[2].padStart(2, "0");
 }
 // "$1.02B", "$958.64K", "$17.88B" -> USD number; anything unparseable -> null (never guessed).
 function parseMoneyText(v) {
@@ -476,7 +503,21 @@ async function fetchAum(ticker) {
   let raw;
   for (const n of nodes) if (n && typeof n === "object" && !Array.isArray(n) && Object.prototype.hasOwnProperty.call(n, "aum")) { raw = n.aum; break; }
   if (raw === undefined) raw = findKey(nodes, "aum");
-  return { url, at: res.at.toISOString(), raw: raw == null ? null : String(raw), aum: parseMoneyText(raw) };
+  // Inception date from the same overview payload: info.inception is ISO; the page's "inception" text is a fallback.
+  let incIso = null, incText = null;
+  for (const n of nodes) if (n && typeof n === "object" && !Array.isArray(n) && n.info && typeof n.info === "object" && typeof n.info.inception === "string") { incIso = n.info.inception; break; }
+  for (const n of nodes) if (n && typeof n === "object" && !Array.isArray(n) && typeof n.inception === "string") { incText = n.inception; break; }
+  const inception = isoDateOrNull(incIso) || isoDateOrNull(longTextToIso(incText));
+  return { url, at: res.at.toISOString(), raw: raw == null ? null : String(raw), aum: parseMoneyText(raw), inception, inceptionRaw: incIso || incText || null };
+}
+// Fallback: Yahoo Finance chart metadata firstTradeDate (the first day the ETF traded), as a New York calendar date.
+async function fetchYahooFirstTrade(ticker, endDate) {
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?range=5d&interval=1d";
+  const res = await get(url, { json: true });
+  const meta = JSON.parse(res.text)?.chart?.result?.[0]?.meta || {};
+  const ft = meta.firstTradeDate;
+  if (!(typeof ft === "number" && ft > 0)) return { url, inception: null };
+  return { url, inception: isoDateOrNull(nyDate(ft), endDate) };
 }
 // Average daily dollar volume: mean of (daily close x daily share volume) over the last 20 trading days ending on endDate.
 // Yahoo Finance daily bars first; StockAnalysis daily history fills days Yahoo is missing.
@@ -716,14 +757,14 @@ async function main() {
     if (!underlyingProfiles[ticker]) underlyingProfiles[ticker] = { summary };
     else underlyingProfiles[ticker].summary = summary;
   }
-  // Fund size (AUM) and liquidity (average daily dollar volume), then the Closure Risk flag.
+  // Fund size (AUM) and liquidity (average daily dollar volume), then the Dead Man Walking flag (stored as closureRisk).
   const fetchedByTicker = new Map(fetched.map((f) => [f.ticker, f]));
   console.log("Fetching assets under management for " + included.length + " funds.");
   const aumByTicker = new Map();
-  const loadAum = async (t) => { const a = await fetchAum(t); if (a.aum != null) aumByTicker.set(t, a); else if (!aumByTicker.has(t)) aumByTicker.set(t, a); };
+  const loadAum = async (t) => { const a = await fetchAum(t); const old = aumByTicker.get(t); if (!old || a.aum != null || a.inception != null) aumByTicker.set(t, { ...(old || {}), ...a, aum: a.aum != null ? a.aum : old ? old.aum : null, raw: a.aum != null ? a.raw : old ? old.raw : a.raw, inception: a.inception || (old && old.inception) || null }); };
   await pool(included.map((f) => f.ticker), CONCURRENCY, async (t) => { try { await loadAum(t); } catch (e) { /* retried below */ } });
   for (let pass = 1; pass <= 2; pass++) {
-    const missing = included.map((f) => f.ticker).filter((t) => !(aumByTicker.get(t) && aumByTicker.get(t).aum != null));
+    const missing = included.map((f) => f.ticker).filter((t) => !(aumByTicker.get(t) && aumByTicker.get(t).aum != null && aumByTicker.get(t).inception));
     if (!missing.length) break;
     console.log("AUM retry pass " + pass + " for " + missing.length + " fund(s): " + missing.join(", "));
     await sleep(2500 * pass);
@@ -744,10 +785,23 @@ async function main() {
     if (aum == null && prev && typeof prev.aum === "number" && prev.aum > 0) { aum = prev.aum; aumCarried = true; }
     let adv = dv.value, advCarried = false;
     if (adv == null && prev && typeof prev.avgDailyDollarVol === "number" && prev.avgDailyDollarVol > 0) { adv = prev.avgDailyDollarVol; advCarried = true; }
+    // Inception date: StockAnalysis overview, then Yahoo Finance first trade date, then the previous weekly snapshot.
+    let inceptionDate = a && a.inception ? isoDateOrNull(a.inception, endDate) : null;
+    let inceptionSource = inceptionDate ? "StockAnalysis ETF overview (Inception)" : null;
+    let inceptionUrl = inceptionDate && a ? a.url : null;
+    if (!inceptionDate) {
+      try { const y = await fetchYahooFirstTrade(f.ticker, endDate); if (y.inception) { inceptionDate = y.inception; inceptionSource = "Yahoo Finance first trade date"; inceptionUrl = y.url; } } catch (e) { /* fall through */ }
+    }
+    if (!inceptionDate && prev && isoDateOrNull(prev.inceptionDate, endDate)) { inceptionDate = prev.inceptionDate; inceptionSource = "Previous weekly snapshot"; inceptionUrl = prev.liquidity ? prev.liquidity.inceptionUrl || null : null; }
+    const fundAgeDays = inceptionDate ? dayDiff(inceptionDate, endDate) : null;
     f.aum = aum;
     f.avgDailyDollarVol = adv;
-    f.closureRisk = closureRiskOf(aum, adv);
+    f.inceptionDate = inceptionDate;
+    f.fundAgeDays = fundAgeDays != null && fundAgeDays >= 0 ? fundAgeDays : null;
+    f.closureRisk = closureRiskOf(aum, adv, f.fundAgeDays);
     f.liquidity = {
+      inceptionSource,
+      inceptionUrl,
       aumSource: aumCarried ? "Previous weekly snapshot (StockAnalysis overview unavailable this week)" : aum != null ? "StockAnalysis ETF overview (Assets)" : null,
       aumText: a && a.aum != null ? a.raw : aumCarried && prev.liquidity ? prev.liquidity.aumText || null : null,
       aumUrl: aum != null && !aumCarried ? (a ? a.url : null) : null,
@@ -758,7 +812,11 @@ async function main() {
   }
   const aumCount = included.filter((f) => f.aum != null).length, advCount = included.filter((f) => f.avgDailyDollarVol != null).length;
   const riskCount = included.filter((f) => f.closureRisk).length;
-  console.log("AUM: " + aumCount + " of " + included.length + "; average daily dollar volume: " + advCount + " of " + included.length + " (last " + volDays.length + " trading days " + (volDays[0] || "") + " to " + (volDays[volDays.length - 1] || "") + "); Closure Risk flagged: " + riskCount + ".");
+  const incCount = included.filter((f) => f.inceptionDate != null).length;
+  const direOf = (f) => f.aum != null && (f.aum < DMW_AUM_DIRE || (f.aum < DMW_AUM_THIN && f.avgDailyDollarVol != null && f.avgDailyDollarVol < DMW_DOLLAR_VOL_THIN));
+  const youngDire = included.filter((f) => f.fundAgeDays != null && f.fundAgeDays < CLOSURE_MIN_AGE_DAYS && direOf(f)).map((f) => f.ticker);
+  console.log("AUM: " + aumCount + " of " + included.length + "; average daily dollar volume: " + advCount + " of " + included.length + " (last " + volDays.length + " trading days " + (volDays[0] || "") + " to " + (volDays[volDays.length - 1] || "") + "); inception dates: " + incCount + " of " + included.length + "; Dead Man Walking flagged: " + riskCount + " (dire size but younger than " + CLOSURE_MIN_AGE_DAYS + " days, not flagged: " + (youngDire.join(", ") || "none") + ").");
+  if (incCount < included.length * 0.9) throw new Error("Inception date coverage " + incCount + " of " + included.length + " is below 90%; refusing to overwrite data.");
   if (aumCount < included.length * 0.9) throw new Error("AUM coverage " + aumCount + " of " + included.length + " is below 90%; refusing to overwrite data.");
 
   const profileHits = uniqU.filter((t) => underlyingProfiles[t] && (underlyingProfiles[t].summary || underlyingProfiles[t].name)).length;
@@ -787,7 +845,9 @@ async function main() {
       trend: "average of latest 4 weekly distributions vs average of the 4 before: up if > +5%, down if < -5%, else flat",
       aum: "Assets under management in U.S. dollars, from the Assets figure on the StockAnalysis ETF overview page at refresh time; null if unavailable",
       avg_daily_dollar_vol: "average of (daily closing price x daily share volume) over the last 20 trading days ending on the window end date, from Yahoo Finance daily bars (StockAnalysis daily history fills gaps); null if fewer than 10 days are available",
-      closure_risk: "true when assets under management are below $15,000,000 or average daily dollar volume is below $150,000; a missing value never flags a fund by itself",
+      inception_date: "ETF inception date as YYYY-MM-DD, from the Inception figure on the StockAnalysis ETF overview page; falls back to the Yahoo Finance first trade date, then the previous weekly snapshot; null if unavailable",
+      fund_age_days: "calendar days from the inception date to the as-of date (" + endDate + "); null if the inception date is unavailable",
+      closure_risk: "Dead Man Walking flag: true only when the fund is at least 180 days old (about 6 months since inception) and assets under management are below $5,000,000, or assets under management are below $10,000,000 and average daily dollar volume is below $100,000; funds younger than 180 days are never flagged, and a fund with an unknown inception date or missing assets under management is not flagged",
     },
     counts: { discovered: disc.list.length, included: included.length, excluded: Object.keys(excluded).length },
     dates: windowDates,
@@ -809,9 +869,9 @@ async function main() {
     windowStartLong: longDate(startDate), windowEndLong: longDate(endDate),
     windowStartShort: shortDate(startDate), windowEndShort: shortDate(endDate),
     windowStartNextLong: longDate(startNext, false),
-    dataVersion: endDate + "-v23-" + included.length,
+    dataVersion: endDate + "-v24-" + included.length,
   };
-  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices, aum: f.aum, avgDailyDollarVol: f.avgDailyDollarVol, closureRisk: f.closureRisk }));
+  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices, aum: f.aum, avgDailyDollarVol: f.avgDailyDollarVol, inceptionDate: f.inceptionDate, fundAgeDays: f.fundAgeDays, closureRisk: f.closureRisk }));
   const block = S + "\nfunction payrankMeta() { return " + JSON.stringify(meta) + "; }\nfunction payrankDates() { return " + JSON.stringify(windowDates) + "; }\nfunction payrankUnderlying() { return " + JSON.stringify(underlyingPrices) + "; }\nfunction payrankUnderlyingDivs() { return " + JSON.stringify(underlyingDividends) + "; }\nfunction payrankProfiles() { return " + JSON.stringify(underlyingProfiles) + "; }\nfunction verifiedFunds() { return [\n" + rows.join(",\n") + "\n].map(function (f) { return Object.assign({}, f); }); }\n" + E;
   html = html.slice(0, html.indexOf(S)) + block + html.slice(html.indexOf(E) + E.length);
   html = html.replace(/(id="windowPill">)[^<]*(<)/, (m0, a, b) => a + windowLabel + b);
