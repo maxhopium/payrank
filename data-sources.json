@@ -3,7 +3,7 @@
  "as_of": "2026-12-24",
  "as_of_note": "Prices are closing prices on December 24, 2026.",
  "price_kind": "closing",
- "generated_at": "2026-12-26T01:27:23.747Z",
+ "generated_at": "2026-12-26T01:42:24.194Z",
  "refresh_schedule": "Every Friday after U.S. market close (GitHub Action, 21:45 UTC Fridays)",
  "window": {
   "label": "trailing 12 weeks",
@@ -16,7 +16,7 @@
   "pages": [
    {
     "url": "https://stockanalysis.com/list/weekly-dividend-etfs/?count=500",
-    "fetchedAt": "2026-12-26T01:27:07.919Z"
+    "fetchedAt": "2026-12-26T01:42:13.891Z"
    }
   ],
   "listed_count": 158,
@@ -181,191 +181,67 @@
    487.62,
    481.1
   ],
-  "AI": [
-   11.11,
-   11.01,
-   11.09,
-   11.24,
-   11.23,
-   11.34,
-   11.53,
-   11.61,
-   12.01,
-   11.67,
-   12.16,
-   11.32,
-   11.28,
-   11.69,
-   11.79,
-   12.03,
-   12.46,
-   12.79,
-   12.29,
-   12.33,
-   12.17,
-   11.85,
-   11.55,
-   11.54,
-   11.96,
-   11.38,
-   11.69,
-   12,
-   11.84,
-   12.19,
-   12.07,
-   11.82,
-   10.68,
-   9.95,
-   10.02,
-   10.04,
-   9.13,
-   9.96,
-   9.84,
-   10,
-   10.22,
-   10.46,
-   10.79,
-   10.97,
-   7.19,
-   6.73,
-   6.1,
-   5.85,
-   5.65,
-   5.28,
-   4.98,
-   4.58,
-   4.57,
-   4.64,
-   4.85,
-   4.81,
-   4.94,
-   4.86,
-   4.85,
-   4.79
-  ],
-  "ARKK": [
-   88.58,
-   89.83,
-   92.78,
-   90.49,
-   88.3,
-   87.6,
-   89.62,
-   88.02,
-   87.17,
-   84.48,
-   85.69,
-   81.65,
-   82.31,
-   83.42,
-   85.42,
-   81.86,
-   81.99,
-   81.84,
-   84.78,
-   86.12,
-   85.97,
-   80.75,
-   78.96,
-   80.32,
-   80.37,
-   73.15,
-   75.46,
-   78.98,
-   77.1,
-   78.47,
-   76.5,
-   74.99,
-   71.55,
-   70.84,
-   71.06,
-   68.93,
-   64.22,
-   69.36,
-   67.46,
-   67.36,
-   69.5,
-   71.47,
-   73.81,
-   74.79,
-   74.61,
-   71.99,
-   70.2,
-   70.98,
-   72.06,
-   68.83,
-   69.29,
-   69.12,
-   69.44,
-   71.04,
-   74.97,
-   76.7,
-   77.5,
-   75.71,
-   76.74,
-   77.2
-  ],
-  "AAPL": [
-   330.32,
-   333.69,
-   332.89,
-   333.63,
-   336.67,
-   340.42,
-   336.64,
-   340.97,
-   341.27,
-   342.96,
-   342,
-   343.46,
-   342.94,
-   339.5,
-   343.99,
-   348.22,
-   347.73,
-   343.91,
-   347.1,
-   343.83,
-   348.91,
-   344.63,
-   338.32,
-   331.9,
-   349.51,
-   344.17,
-   342.37,
-   350.69,
-   348.51,
-   355.63,
-   354.88,
-   356.27,
-   352.78,
-   351.91,
-   352.45,
-   349.21,
-   342.56,
-   349.08,
-   354.07,
-   355.58,
-   358.54,
-   354,
-   351.19,
-   350.95,
-   346.85,
-   345.87,
-   349.46,
-   354.05,
-   352.27,
-   341.43,
-   338.65,
-   332.67,
-   327.68,
-   326.57,
-   328.73,
-   337.76,
-   342.01,
-   341.54,
-   342.43,
-   345.67
+  "ARM": [
+   292.34,
+   307.49,
+   302.9,
+   302.56,
+   294.37,
+   275.29,
+   266.28,
+   255.24,
+   255.39,
+   238.01,
+   244.79,
+   227.8,
+   228.05,
+   221.06,
+   226.59,
+   210.1,
+   210.33,
+   223.35,
+   226.6,
+   235.9,
+   228.77,
+   205.97,
+   196.79,
+   202.49,
+   191.8,
+   166.72,
+   174.62,
+   186.3,
+   181.49,
+   203.36,
+   199.78,
+   190.53,
+   175.05,
+   183.39,
+   182.76,
+   177.17,
+   152.2,
+   176.67,
+   161.56,
+   161.51,
+   171.55,
+   171.32,
+   179.48,
+   173.82,
+   179.63,
+   161.39,
+   153.85,
+   153.43,
+   161.14,
+   152.12,
+   156.95,
+   151.9,
+   156.44,
+   170.79,
+   192.6,
+   195.25,
+   197.2,
+   187.13,
+   187.6,
+   184.79
   ],
   "AMZN": [
    248.23,
@@ -429,67 +305,191 @@
    273.24,
    274.21
   ],
-  "ARM": [
-   292.34,
-   307.49,
-   302.9,
-   302.56,
-   294.37,
-   275.29,
-   266.28,
-   255.24,
-   255.39,
-   238.01,
-   244.79,
-   227.8,
-   228.05,
-   221.06,
-   226.59,
-   210.1,
-   210.33,
-   223.35,
-   226.6,
-   235.9,
-   228.77,
-   205.97,
-   196.79,
-   202.49,
-   191.8,
-   166.72,
-   174.62,
-   186.3,
-   181.49,
-   203.36,
-   199.78,
-   190.53,
-   175.05,
-   183.39,
-   182.76,
-   177.17,
-   152.2,
-   176.67,
-   161.56,
-   161.51,
-   171.55,
-   171.32,
-   179.48,
-   173.82,
-   179.63,
-   161.39,
-   153.85,
-   153.43,
-   161.14,
-   152.12,
-   156.95,
-   151.9,
-   156.44,
-   170.79,
-   192.6,
-   195.25,
-   197.2,
-   187.13,
-   187.6,
-   184.79
+  "ARKK": [
+   88.58,
+   89.83,
+   92.78,
+   90.49,
+   88.3,
+   87.6,
+   89.62,
+   88.02,
+   87.17,
+   84.48,
+   85.69,
+   81.65,
+   82.31,
+   83.42,
+   85.42,
+   81.86,
+   81.99,
+   81.84,
+   84.78,
+   86.12,
+   85.97,
+   80.75,
+   78.96,
+   80.32,
+   80.37,
+   73.15,
+   75.46,
+   78.98,
+   77.1,
+   78.47,
+   76.5,
+   74.99,
+   71.55,
+   70.84,
+   71.06,
+   68.93,
+   64.22,
+   69.36,
+   67.46,
+   67.36,
+   69.5,
+   71.47,
+   73.81,
+   74.79,
+   74.61,
+   71.99,
+   70.2,
+   70.98,
+   72.06,
+   68.83,
+   69.29,
+   69.12,
+   69.44,
+   71.04,
+   74.97,
+   76.7,
+   77.5,
+   75.71,
+   76.74,
+   77.2
+  ],
+  "AI": [
+   11.11,
+   11.01,
+   11.09,
+   11.24,
+   11.23,
+   11.34,
+   11.53,
+   11.61,
+   12.01,
+   11.67,
+   12.16,
+   11.32,
+   11.28,
+   11.69,
+   11.79,
+   12.03,
+   12.46,
+   12.79,
+   12.29,
+   12.33,
+   12.17,
+   11.85,
+   11.55,
+   11.54,
+   11.96,
+   11.38,
+   11.69,
+   12,
+   11.84,
+   12.19,
+   12.07,
+   11.82,
+   10.68,
+   9.95,
+   10.02,
+   10.04,
+   9.13,
+   9.96,
+   9.84,
+   10,
+   10.22,
+   10.46,
+   10.79,
+   10.97,
+   7.19,
+   6.73,
+   6.1,
+   5.85,
+   5.65,
+   5.28,
+   4.98,
+   4.58,
+   4.57,
+   4.64,
+   4.85,
+   4.81,
+   4.94,
+   4.86,
+   4.85,
+   4.79
+  ],
+  "AAPL": [
+   330.32,
+   333.69,
+   332.89,
+   333.63,
+   336.67,
+   340.42,
+   336.64,
+   340.97,
+   341.27,
+   342.96,
+   342,
+   343.46,
+   342.94,
+   339.5,
+   343.99,
+   348.22,
+   347.73,
+   343.91,
+   347.1,
+   343.83,
+   348.91,
+   344.63,
+   338.32,
+   331.9,
+   349.51,
+   344.17,
+   342.37,
+   350.69,
+   348.51,
+   355.63,
+   354.88,
+   356.27,
+   352.78,
+   351.91,
+   352.45,
+   349.21,
+   342.56,
+   349.08,
+   354.07,
+   355.58,
+   358.54,
+   354,
+   351.19,
+   350.95,
+   346.85,
+   345.87,
+   349.46,
+   354.05,
+   352.27,
+   341.43,
+   338.65,
+   332.67,
+   327.68,
+   326.57,
+   328.73,
+   337.76,
+   342.01,
+   341.54,
+   342.43,
+   345.67
   ],
   "BRK-B": [
    500.5,
@@ -553,67 +553,67 @@
    585.42,
    587.84
   ],
-  "COIN": [
-   189.29,
-   183,
-   188.22,
-   185.74,
-   178.45,
-   172,
-   179.39,
-   180.39,
-   181.79,
-   172.89,
-   183.81,
-   173.16,
-   168.45,
-   170.85,
-   177.08,
-   169.09,
-   164.45,
-   159.6,
-   161.09,
-   162.32,
-   160.59,
-   143.54,
-   137.83,
-   145.45,
-   151.5,
-   136.82,
-   134.76,
-   136.1,
-   132.13,
-   136.27,
-   130.67,
-   127.65,
-   119.84,
-   115.02,
-   110.51,
-   108.87,
-   101.97,
-   108.78,
-   102.35,
-   103.72,
-   107.04,
-   103.91,
-   109.59,
-   108.1,
-   97.38,
-   91.32,
-   98.55,
-   98.67,
-   107.39,
-   100.59,
-   97.53,
-   94.69,
-   90.3,
-   86.57,
-   92.87,
-   93.67,
-   96.83,
-   97.08,
-   98.23,
-   101.72
+  "AVGO": [
+   343.64,
+   355.14,
+   362.51,
+   375.81,
+   376.51,
+   360.14,
+   361.54,
+   354.73,
+   357.31,
+   346.25,
+   344.33,
+   328.75,
+   334.59,
+   334.37,
+   337.8,
+   323.24,
+   321.68,
+   329.17,
+   342.33,
+   351.81,
+   345,
+   326.08,
+   322.23,
+   332.13,
+   325.48,
+   291.53,
+   293.69,
+   319.48,
+   331.98,
+   345.22,
+   364.36,
+   347.01,
+   333.4,
+   341.6,
+   354.05,
+   346.65,
+   304.41,
+   313.55,
+   301.08,
+   300.86,
+   312.34,
+   324.3,
+   341.86,
+   340.36,
+   344.08,
+   317.18,
+   310.22,
+   312.04,
+   316.37,
+   322.66,
+   350.8,
+   348.12,
+   349.95,
+   360.68,
+   389.05,
+   391.05,
+   399.79,
+   388.94,
+   399.65,
+   398.38
   ],
   "BABA": [
    107.45,
@@ -677,67 +677,67 @@
    85.12,
    85.29
   ],
-  "AVGO": [
-   343.64,
-   355.14,
-   362.51,
-   375.81,
-   376.51,
-   360.14,
-   361.54,
-   354.73,
-   357.31,
-   346.25,
-   344.33,
-   328.75,
-   334.59,
-   334.37,
-   337.8,
-   323.24,
-   321.68,
-   329.17,
-   342.33,
-   351.81,
-   345,
-   326.08,
-   322.23,
-   332.13,
-   325.48,
-   291.53,
-   293.69,
-   319.48,
-   331.98,
-   345.22,
-   364.36,
-   347.01,
-   333.4,
-   341.6,
-   354.05,
-   346.65,
-   304.41,
-   313.55,
-   301.08,
-   300.86,
-   312.34,
-   324.3,
-   341.86,
-   340.36,
-   344.08,
-   317.18,
-   310.22,
-   312.04,
-   316.37,
-   322.66,
-   350.8,
-   348.12,
-   349.95,
-   360.68,
-   389.05,
-   391.05,
-   399.79,
-   388.94,
-   399.65,
-   398.38
+  "COIN": [
+   189.29,
+   183,
+   188.22,
+   185.74,
+   178.45,
+   172,
+   179.39,
+   180.39,
+   181.79,
+   172.89,
+   183.81,
+   173.16,
+   168.45,
+   170.85,
+   177.08,
+   169.09,
+   164.45,
+   159.6,
+   161.09,
+   162.32,
+   160.59,
+   143.54,
+   137.83,
+   145.45,
+   151.5,
+   136.82,
+   134.76,
+   136.1,
+   132.13,
+   136.27,
+   130.67,
+   127.65,
+   119.84,
+   115.02,
+   110.51,
+   108.87,
+   101.97,
+   108.78,
+   102.35,
+   103.72,
+   107.04,
+   103.91,
+   109.59,
+   108.1,
+   97.38,
+   91.32,
+   98.55,
+   98.67,
+   107.39,
+   100.59,
+   97.53,
+   94.69,
+   90.3,
+   86.57,
+   92.87,
+   93.67,
+   96.83,
+   97.08,
+   98.23,
+   101.72
   ],
   "CRCL": [
    82.91,
@@ -863,6 +863,68 @@
    81.49,
    80.65
   ],
+  "DKNG": [
+   19.35,
+   18.59,
+   19.6,
+   19.75,
+   19.15,
+   19.87,
+   19.58,
+   19.66,
+   19.72,
+   18.9,
+   19.31,
+   18.9,
+   19.77,
+   20.48,
+   20.53,
+   20.94,
+   20.91,
+   21.22,
+   20.78,
+   20.3,
+   20.72,
+   20.91,
+   21.81,
+   21.93,
+   23.11,
+   23.52,
+   18.51,
+   18.7,
+   19.36,
+   19.64,
+   19.12,
+   18.89,
+   18.42,
+   18,
+   17.92,
+   16.82,
+   15.8,
+   15.76,
+   16.11,
+   17.65,
+   17.83,
+   17.83,
+   17.7,
+   17.13,
+   17.88,
+   17.66,
+   17.65,
+   17.75,
+   17.8,
+   16.54,
+   16.54,
+   16.07,
+   16.1,
+   15.7,
+   16.98,
+   17.05,
+   17.41,
+   17.25,
+   17.25,
+   17.7
+  ],
   "ETHA": [
    61.11,
    60.33,
@@ -924,68 +986,6 @@
    34.46,
    34.41,
    35.56
-  ],
-  "GLD": [
-   382.76,
-   380.14,
-   379.55,
-   382.27,
-   375.88,
-   378.62,
-   384.58,
-   382.15,
-   381.67,
-   375.99,
-   382.71,
-   382.01,
-   379.69,
-   377.65,
-   378.95,
-   369,
-   366.61,
-   367.82,
-   372.28,
-   373.51,
-   368.57,
-   355.78,
-   361.65,
-   359.26,
-   372.49,
-   375.49,
-   372.52,
-   379.53,
-   369.36,
-   365.17,
-   354.89,
-   355.45,
-   352.93,
-   352.48,
-   341.19,
-   335.18,
-   322.87,
-   333.02,
-   325.45,
-   327.45,
-   334.4,
-   332.15,
-   330.62,
-   335.41,
-   342.82,
-   346.91,
-   346.38,
-   344.61,
-   352.71,
-   338.14,
-   340.79,
-   335.36,
-   339.13,
-   335.09,
-   339.19,
-   333.99,
-   331.29,
-   329.68,
-   331.31,
-   332.44
   ],
   "GDX": [
    86.74,
@@ -1049,6 +1049,68 @@
    77.18,
    77.72
   ],
+  "GLD": [
+   382.76,
+   380.14,
+   379.55,
+   382.27,
+   375.88,
+   378.62,
+   384.58,
+   382.15,
+   381.67,
+   375.99,
+   382.71,
+   382.01,
+   379.69,
+   377.65,
+   378.95,
+   369,
+   366.61,
+   367.82,
+   372.28,
+   373.51,
+   368.57,
+   355.78,
+   361.65,
+   359.26,
+   372.49,
+   375.49,
+   372.52,
+   379.53,
+   369.36,
+   365.17,
+   354.89,
+   355.45,
+   352.93,
+   352.48,
+   341.19,
+   335.18,
+   322.87,
+   333.02,
+   325.45,
+   327.45,
+   334.4,
+   332.15,
+   330.62,
+   335.41,
+   342.82,
+   346.91,
+   346.38,
+   344.61,
+   352.71,
+   338.14,
+   340.79,
+   335.36,
+   339.13,
+   335.09,
+   339.19,
+   333.99,
+   331.29,
+   329.68,
+   331.31,
+   332.44
+  ],
   "GME": [
    24.11,
    24.7,
@@ -1111,67 +1173,67 @@
    21.4,
    22.22
   ],
-  "DKNG": [
-   19.35,
-   18.59,
-   19.6,
-   19.75,
-   19.15,
-   19.87,
-   19.58,
-   19.66,
-   19.72,
-   18.9,
-   19.31,
-   18.9,
-   19.77,
-   20.48,
-   20.53,
-   20.94,
-   20.91,
-   21.22,
-   20.78,
-   20.3,
-   20.72,
-   20.91,
-   21.81,
-   21.93,
-   23.11,
-   23.52,
-   18.51,
-   18.7,
-   19.36,
-   19.64,
-   19.12,
-   18.89,
-   18.42,
-   18,
-   17.92,
-   16.82,
-   15.8,
-   15.76,
-   16.11,
-   17.65,
-   17.83,
-   17.83,
-   17.7,
-   17.13,
-   17.88,
-   17.66,
-   17.65,
-   17.75,
-   17.8,
-   16.54,
-   16.54,
-   16.07,
-   16.1,
-   15.7,
-   16.98,
+  "HIMS": [
+   29.3,
+   29,
+   29.67,
+   29.47,
+   29.54,
+   28.06,
+   30.92,
+   30.64,
+   29.71,
+   27.72,
+   29.38,
+   28.07,
+   28.15,
+   29.21,
+   29.21,
+   29.13,
+   27.71,
+   27.59,
+   27.92,
+   29.32,
+   29.67,
+   27.68,
+   25.24,
+   25.7,
+   26.66,
+   24.06,
+   26,
+   22.94,
+   19.13,
+   20.81,
+   19.73,
+   19.73,
+   18.56,
+   17.55,
    17.05,
-   17.41,
-   17.25,
-   17.25,
-   17.7
+   16.02,
+   14.6,
+   15.06,
+   14.74,
+   14.65,
+   15,
+   15.42,
+   15.51,
+   15.16,
+   15.39,
+   14.87,
+   14.49,
+   14.24,
+   14.2,
+   13.32,
+   12.91,
+   12.05,
+   12.04,
+   12.45,
+   12.99,
+   13.31,
+   13.5,
+   13.13,
+   13.37,
+   13.26
   ],
   "GOOGL": [
    338.24,
@@ -1234,68 +1296,6 @@
    289.92,
    289.42,
    292.91
-  ],
-  "HIMS": [
-   29.3,
-   29,
-   29.67,
-   29.47,
-   29.54,
-   28.06,
-   30.92,
-   30.64,
-   29.71,
-   27.72,
-   29.38,
-   28.07,
-   28.15,
-   29.21,
-   29.21,
-   29.13,
-   27.71,
-   27.59,
-   27.92,
-   29.32,
-   29.67,
-   27.68,
-   25.24,
-   25.7,
-   26.66,
-   24.06,
-   26,
-   22.94,
-   19.13,
-   20.81,
-   19.73,
-   19.73,
-   18.56,
-   17.55,
-   17.05,
-   16.02,
-   14.6,
-   15.06,
-   14.74,
-   14.65,
-   15,
-   15.42,
-   15.51,
-   15.16,
-   15.39,
-   14.87,
-   14.49,
-   14.24,
-   14.2,
-   13.32,
-   12.91,
-   12.05,
-   12.04,
-   12.45,
-   12.99,
-   13.31,
-   13.5,
-   13.13,
-   13.37,
-   13.26
   ],
   "HOOD": [
    111.15,
@@ -1421,68 +1421,6 @@
    26.67,
    28.1
   ],
-  "INTC": [
-   120,
-   119.33,
-   116.19,
-   112.5,
-   113.12,
-   107.08,
-   104.7,
-   101.35,
-   102.81,
-   98.12,
-   95.37,
-   89.85,
-   92.03,
-   91.69,
-   92.96,
-   85.49,
-   86.96,
-   90.47,
-   93.74,
-   95.53,
-   92.07,
-   65.76,
-   59.97,
-   60.55,
-   58.27,
-   52.25,
-   56.28,
-   59.37,
-   58.13,
-   62.5,
-   61.2,
-   59.66,
-   55.47,
-   55.17,
-   54.67,
-   55.72,
-   51.28,
-   59.66,
-   54.8,
-   54.47,
-   57.4,
-   59.2,
-   62.54,
-   60.5,
-   63.06,
-   58.51,
-   55.64,
-   55.35,
-   57.55,
-   53.28,
-   54.65,
-   51.86,
-   51.32,
-   53.65,
-   58.59,
-   58.8,
-   59.2,
-   56.87,
-   58,
-   57.07
-  ],
   "IONQ": [
    43.99,
    43.77,
@@ -1545,6 +1483,68 @@
    31.21,
    31.02
   ],
+  "INTC": [
+   120,
+   119.33,
+   116.19,
+   112.5,
+   113.12,
+   107.08,
+   104.7,
+   101.35,
+   102.81,
+   98.12,
+   95.37,
+   89.85,
+   92.03,
+   91.69,
+   92.96,
+   85.49,
+   86.96,
+   90.47,
+   93.74,
+   95.53,
+   92.07,
+   65.76,
+   59.97,
+   60.55,
+   58.27,
+   52.25,
+   56.28,
+   59.37,
+   58.13,
+   62.5,
+   61.2,
+   59.66,
+   55.47,
+   55.17,
+   54.67,
+   55.72,
+   51.28,
+   59.66,
+   54.8,
+   54.47,
+   57.4,
+   59.2,
+   62.54,
+   60.5,
+   63.06,
+   58.51,
+   55.64,
+   55.35,
+   57.55,
+   53.28,
+   54.65,
+   51.86,
+   51.32,
+   53.65,
+   58.59,
+   58.8,
+   59.2,
+   56.87,
+   58,
+   57.07
+  ],
   "IWM": [
    279.02,
    281.52,
@@ -1606,6 +1606,68 @@
    265.58,
    266.77,
    268.07
+  ],
+  "JPM": [
+   333.18,
+   332.38,
+   332.38,
+   331.28,
+   329.58,
+   331.42,
+   332.99,
+   334.3,
+   331.43,
+   335.28,
+   335.53,
+   339.72,
+   333.53,
+   335.26,
+   335.19,
+   336.54,
+   331.58,
+   334.04,
+   335.79,
+   339.3,
+   343.58,
+   337.04,
+   340.58,
+   337.98,
+   352.11,
+   337.34,
+   334.49,
+   342.08,
+   342.07,
+   343.39,
+   342.82,
+   346.19,
+   338.21,
+   329.96,
+   324.11,
+   320.22,
+   310.53,
+   316.66,
+   317.1,
+   316.74,
+   322.96,
+   322.31,
+   324.11,
+   325.1,
+   320.91,
+   317.85,
+   314.78,
+   311.53,
+   312.69,
+   303.18,
+   302.9,
+   294.09,
+   290.41,
+   292.01,
+   300.9,
+   304.23,
+   305.93,
+   307.5,
+   308.99,
+   311.5
   ],
   "MAGS": [
    71.44,
@@ -1730,68 +1792,6 @@
    4.55,
    4.77,
    4.9
-  ],
-  "JPM": [
-   333.18,
-   332.38,
-   332.38,
-   331.28,
-   329.58,
-   331.42,
-   332.99,
-   334.3,
-   331.43,
-   335.28,
-   335.53,
-   339.72,
-   333.53,
-   335.26,
-   335.19,
-   336.54,
-   331.58,
-   334.04,
-   335.79,
-   339.3,
-   343.58,
-   337.04,
-   340.58,
-   337.98,
-   352.11,
-   337.34,
-   334.49,
-   342.08,
-   342.07,
-   343.39,
-   342.82,
-   346.19,
-   338.21,
-   329.96,
-   324.11,
-   320.22,
-   310.53,
-   316.66,
-   317.1,
-   316.74,
-   322.96,
-   322.31,
-   324.11,
-   325.1,
-   320.91,
-   317.85,
-   314.78,
-   311.53,
-   312.69,
-   303.18,
-   302.9,
-   294.09,
-   290.41,
-   292.01,
-   300.9,
-   304.23,
-   305.93,
-   307.5,
-   308.99,
-   311.5
   ],
   "META": [
    725.93,
@@ -2041,6 +2041,68 @@
    460.21,
    466.63
   ],
+  "NFLX": [
+   67.85,
+   67.06,
+   67.5,
+   68.69,
+   69.7,
+   71.57,
+   70.3,
+   70.61,
+   70.46,
+   70.57,
+   72.61,
+   70.53,
+   69.85,
+   68.69,
+   65.04,
+   67.05,
+   65.85,
+   63.9,
+   62.52,
+   61.99,
+   62.05,
+   62.08,
+   62.34,
+   63.42,
+   66.39,
+   65.56,
+   63.41,
+   63.95,
+   63.26,
+   64.54,
+   62.69,
+   62.15,
+   60.75,
+   59.68,
+   59.82,
+   58.46,
+   56.73,
+   58.1,
+   58.87,
+   59.41,
+   60.93,
+   61.58,
+   61.02,
+   60.2,
+   59.78,
+   57.98,
+   58.98,
+   59.46,
+   59.94,
+   59.99,
+   61.89,
+   59.41,
+   58.57,
+   59.6,
+   60.48,
+   61.53,
+   63.07,
+   63.2,
+   64.75,
+   65.59
+  ],
   "MU": [
    1097.39,
    1074.89,
@@ -2164,68 +2226,6 @@
    205.75,
    207.83,
    208.16
-  ],
-  "NFLX": [
-   67.85,
-   67.06,
-   67.5,
-   68.69,
-   69.7,
-   71.57,
-   70.3,
-   70.61,
-   70.46,
-   70.57,
-   72.61,
-   70.53,
-   69.85,
-   68.69,
-   65.04,
-   67.05,
-   65.85,
-   63.9,
-   62.52,
-   61.99,
-   62.05,
-   62.08,
-   62.34,
-   63.42,
-   66.39,
-   65.56,
-   63.41,
-   63.95,
-   63.26,
-   64.54,
-   62.69,
-   62.15,
-   60.75,
-   59.68,
-   59.82,
-   58.46,
-   56.73,
-   58.1,
-   58.87,
-   59.41,
-   60.93,
-   61.58,
-   61.02,
-   60.2,
-   59.78,
-   57.98,
-   58.98,
-   59.46,
-   59.94,
-   59.99,
-   61.89,
-   59.41,
-   58.57,
-   59.6,
-   60.48,
-   61.53,
-   63.07,
-   63.2,
-   64.75,
-   65.59
   ],
   "NVDA": [
    230.86,
@@ -2413,68 +2413,6 @@
    8.965,
    9.18
   ],
-  "QQQ": [
-   742.03,
-   749.58,
-   756.2,
-   759.66,
-   757.73,
-   747.58,
-   751.27,
-   746.04,
-   743.57,
-   728.95,
-   728,
-   709.8,
-   718.36,
-   717.63,
-   725.2,
-   704.47,
-   704.4,
-   712.2,
-   721.25,
-   725.61,
-   715.34,
-   690.49,
-   681.09,
-   685.28,
-   691.95,
-   647.05,
-   656.1,
-   679.35,
-   674.76,
-   690.38,
-   688.17,
-   679.89,
-   661.75,
-   656.95,
-   659.51,
-   645.04,
-   608.45,
-   651.03,
-   638.1,
-   633.93,
-   650.99,
-   658.15,
-   670.01,
-   666.26,
-   672.16,
-   654.41,
-   644.16,
-   649.73,
-   653.69,
-   632.6,
-   640.57,
-   631.8,
-   626.53,
-   638.94,
-   667.39,
-   677.9,
-   677.99,
-   669.19,
-   677.26,
-   680.84
-  ],
   "RBLX": [
    43,
    44.12,
@@ -2536,6 +2474,68 @@
    75.43,
    76.75,
    77.61
+  ],
+  "QQQ": [
+   742.03,
+   749.58,
+   756.2,
+   759.66,
+   757.73,
+   747.58,
+   751.27,
+   746.04,
+   743.57,
+   728.95,
+   728,
+   709.8,
+   718.36,
+   717.63,
+   725.2,
+   704.47,
+   704.4,
+   712.2,
+   721.25,
+   725.61,
+   715.34,
+   690.49,
+   681.09,
+   685.28,
+   691.95,
+   647.05,
+   656.1,
+   679.35,
+   674.76,
+   690.38,
+   688.17,
+   679.89,
+   661.75,
+   656.95,
+   659.51,
+   645.04,
+   608.45,
+   651.03,
+   638.1,
+   633.93,
+   650.99,
+   658.15,
+   670.01,
+   666.26,
+   672.16,
+   654.41,
+   644.16,
+   649.73,
+   653.69,
+   632.6,
+   640.57,
+   631.8,
+   626.53,
+   638.94,
+   667.39,
+   677.9,
+   677.99,
+   669.19,
+   677.26,
+   680.84
   ],
   "RDDT": [
    149.53,
@@ -2599,68 +2599,6 @@
    115.46,
    115.27
   ],
-  "RIOT": [
-   19.61,
-   19.73,
-   19.32,
-   18.93,
-   18.54,
-   16.84,
-   16.885,
-   16.47,
-   16.67,
-   15.1,
-   15.5,
-   13.72,
-   13.97,
-   13.77,
-   14.02,
-   12.89,
-   12.53,
-   12.59,
-   13.56,
-   14.45,
-   13.74,
-   12.81,
-   11.84,
-   14.02,
-   15.37,
-   14.76,
-   16.71,
-   17.66,
-   18.08,
-   18.28,
-   17.83,
-   17.52,
-   17.06,
-   17.05,
-   18.24,
-   17.73,
-   16.23,
-   17.15,
-   16.34,
-   16.65,
-   17.65,
-   18.83,
-   19.89,
-   20.71,
-   20.41,
-   18.63,
-   17.54,
-   17.15,
-   18.88,
-   17.81,
-   16.47,
-   16.17,
-   16.28,
-   16.74,
-   17.52,
-   18.39,
-   17.55,
-   17.24,
-   17.81,
-   17.63
-  ],
   "RGTI": [
    15.62,
    15.25,
@@ -2722,6 +2660,68 @@
    11.39,
    10.66,
    10.78
+  ],
+  "RIOT": [
+   19.61,
+   19.73,
+   19.32,
+   18.93,
+   18.54,
+   16.84,
+   16.885,
+   16.47,
+   16.67,
+   15.1,
+   15.5,
+   13.72,
+   13.97,
+   13.77,
+   14.02,
+   12.89,
+   12.53,
+   12.59,
+   13.56,
+   14.45,
+   13.74,
+   12.81,
+   11.84,
+   14.02,
+   15.37,
+   14.76,
+   16.71,
+   17.66,
+   18.08,
+   18.28,
+   17.83,
+   17.52,
+   17.06,
+   17.05,
+   18.24,
+   17.73,
+   16.23,
+   17.15,
+   16.34,
+   16.65,
+   17.65,
+   18.83,
+   19.89,
+   20.71,
+   20.41,
+   18.63,
+   17.54,
+   17.15,
+   18.88,
+   17.81,
+   16.47,
+   16.17,
+   16.28,
+   16.74,
+   17.52,
+   18.39,
+   17.55,
+   17.24,
+   17.81,
+   17.63
   ],
   "SMCI": [
    41.92,
@@ -2971,6 +2971,68 @@
    154.91,
    155.15
   ],
+  "SPY": [
+   763.99,
+   769.64,
+   774.83,
+   779.09,
+   777.22,
+   773.93,
+   778.57,
+   778.1,
+   778.01,
+   769.6,
+   771.79,
+   763.25,
+   766.48,
+   769.05,
+   773.09,
+   763.96,
+   759.97,
+   765.37,
+   769.66,
+   772.31,
+   769.36,
+   755.72,
+   752.1,
+   754.35,
+   766.81,
+   733,
+   735.29,
+   752.69,
+   749.92,
+   759.81,
+   757.12,
+   754.37,
+   739.95,
+   732.44,
+   730.2,
+   715.87,
+   689.81,
+   722.29,
+   718.78,
+   716.7,
+   728.32,
+   732.92,
+   739.05,
+   738.86,
+   739.18,
+   728.08,
+   721.14,
+   724.36,
+   724.75,
+   703.5,
+   705.29,
+   697.43,
+   688.57,
+   696.15,
+   719.14,
+   727.39,
+   731.48,
+   728.7,
+   734.44,
+   740.23
+  ],
   "TDAQ": [
    27.4,
    27.64,
@@ -3094,68 +3156,6 @@
    392.16,
    394.02,
    393.52
-  ],
-  "SPY": [
-   763.99,
-   769.64,
-   774.83,
-   779.09,
-   777.22,
-   773.93,
-   778.57,
-   778.1,
-   778.01,
-   769.6,
-   771.79,
-   763.25,
-   766.48,
-   769.05,
-   773.09,
-   763.96,
-   759.97,
-   765.37,
-   769.66,
-   772.31,
-   769.36,
-   755.72,
-   752.1,
-   754.35,
-   766.81,
-   733,
-   735.29,
-   752.69,
-   749.92,
-   759.81,
-   757.12,
-   754.37,
-   739.95,
-   732.44,
-   730.2,
-   715.87,
-   689.81,
-   722.29,
-   718.78,
-   716.7,
-   728.32,
-   732.92,
-   739.05,
-   738.86,
-   739.18,
-   728.08,
-   721.14,
-   724.36,
-   724.75,
-   703.5,
-   705.29,
-   697.43,
-   688.57,
-   696.15,
-   719.14,
-   727.39,
-   731.48,
-   728.7,
-   734.44,
-   740.23
   ],
   "TSM": [
    459.2,
@@ -3343,68 +3343,6 @@
    137.47,
    136.02
   ],
-  "WMT": [
-   104.26,
-   104.26,
-   105.07,
-   107.2,
-   108.16,
-   110.56,
-   111.35,
-   113.08,
-   112.28,
-   116.16,
-   117.87,
-   118.81,
-   118.7,
-   117.85,
-   117.8,
-   121.12,
-   119.89,
-   120.29,
-   119.32,
-   118.77,
-   121.25,
-   123.51,
-   127.69,
-   124.86,
-   129.17,
-   127.72,
-   125.52,
-   125.66,
-   125.55,
-   125.67,
-   126.19,
-   128.09,
-   128.41,
-   127.52,
-   127.36,
-   126.04,
-   127.95,
-   129.58,
-   132.31,
-   131.94,
-   133.13,
-   130.03,
-   127.35,
-   126.64,
-   126.04,
-   126.76,
-   125.72,
-   126.31,
-   126.22,
-   124.62,
-   124.17,
-   122.6,
-   120.36,
-   119.43,
-   120.12,
-   121.78,
-   121.66,
-   122.94,
-   123.35,
-   124.71
-  ],
   "XBI": [
    154.51,
    154.43,
@@ -3467,67 +3405,67 @@
    157.14,
    157.14
   ],
-  "XOM": [
-   163.82,
-   164.01,
-   164,
-   164.48,
-   164.05,
-   168.5,
-   168.94,
-   172.15,
-   174.08,
-   177.01,
-   174.68,
-   178.98,
-   178.28,
-   177.86,
-   178.09,
-   178.23,
-   183.21,
-   184.54,
-   179.91,
-   182.02,
-   183.29,
-   187.25,
-   179.67,
-   177.46,
-   169.27,
-   165.3,
-   165.87,
-   164.73,
-   164.47,
-   166.71,
-   169.78,
-   170.59,
-   166.87,
-   167.21,
-   160.58,
-   158.93,
-   159.99,
-   156.9,
-   158.23,
-   158.08,
-   160.18,
-   161.5,
-   162.11,
-   163.06,
-   161.37,
-   162.3,
-   162.15,
-   162.74,
-   163.31,
-   161.01,
-   152.54,
-   151.23,
-   146.63,
-   146.9,
-   150.13,
-   154.31,
-   155.9,
-   158.67,
-   159.18,
-   160.16
+  "WMT": [
+   104.26,
+   104.26,
+   105.07,
+   107.2,
+   108.16,
+   110.56,
+   111.35,
+   113.08,
+   112.28,
+   116.16,
+   117.87,
+   118.81,
+   118.7,
+   117.85,
+   117.8,
+   121.12,
+   119.89,
+   120.29,
+   119.32,
+   118.77,
+   121.25,
+   123.51,
+   127.69,
+   124.86,
+   129.17,
+   127.72,
+   125.52,
+   125.66,
+   125.55,
+   125.67,
+   126.19,
+   128.09,
+   128.41,
+   127.52,
+   127.36,
+   126.04,
+   127.95,
+   129.58,
+   132.31,
+   131.94,
+   133.13,
+   130.03,
+   127.35,
+   126.64,
+   126.04,
+   126.76,
+   125.72,
+   126.31,
+   126.22,
+   124.62,
+   124.17,
+   122.6,
+   120.36,
+   119.43,
+   120.12,
+   121.78,
+   121.66,
+   122.94,
+   123.35,
+   124.71
   ],
   "XYZ": [
    74.04,
@@ -3590,6 +3528,68 @@
    74.27,
    73.88,
    74.35
+  ],
+  "XOM": [
+   163.82,
+   164.01,
+   164,
+   164.48,
+   164.05,
+   168.5,
+   168.94,
+   172.15,
+   174.08,
+   177.01,
+   174.68,
+   178.98,
+   178.28,
+   177.86,
+   178.09,
+   178.23,
+   183.21,
+   184.54,
+   179.91,
+   182.02,
+   183.29,
+   187.25,
+   179.67,
+   177.46,
+   169.27,
+   165.3,
+   165.87,
+   164.73,
+   164.47,
+   166.71,
+   169.78,
+   170.59,
+   166.87,
+   167.21,
+   160.58,
+   158.93,
+   159.99,
+   156.9,
+   158.23,
+   158.08,
+   160.18,
+   161.5,
+   162.11,
+   163.06,
+   161.37,
+   162.3,
+   162.15,
+   162.74,
+   163.31,
+   161.01,
+   152.54,
+   151.23,
+   146.63,
+   146.9,
+   150.13,
+   154.31,
+   155.9,
+   158.67,
+   159.18,
+   160.16
   ]
  },
  "underlyingDividends": {
@@ -3607,13 +3607,6 @@
     "2026-12-31"
    ]
   ],
-  "GDX": [
-   [
-    "2026-12-21",
-    0.808,
-    "2026-12-23"
-   ]
-  ],
   "GOOGL": [
    [
     "2026-12-07",
@@ -3621,11 +3614,11 @@
     "2026-12-14"
    ]
   ],
-  "IWM": [
+  "GDX": [
    [
-    "2026-12-15",
-    1.054,
-    "2026-12-18"
+    "2026-12-21",
+    0.808,
+    "2026-12-23"
    ]
   ],
   "JPM": [
@@ -3642,6 +3635,13 @@
     "2026-12-22"
    ]
   ],
+  "IWM": [
+   [
+    "2026-12-15",
+    1.054,
+    "2026-12-18"
+   ]
+  ],
   "MSFT": [
    [
     "2026-11-19",
@@ -3656,18 +3656,18 @@
     "2026-10-29"
    ]
   ],
-  "NVDA": [
-   [
-    "2026-12-02",
-    0.25,
-    "2026-12-23"
-   ]
-  ],
   "PYPL": [
    [
     "2026-12-04",
     0.14,
     "2026-12-24"
+   ]
+  ],
+  "NVDA": [
+   [
+    "2026-12-02",
+    0.25,
+    "2026-12-23"
    ]
   ],
   "QQQ": [
@@ -3682,6 +3682,13 @@
     "2026-12-15",
     0.198,
     "2026-12-18"
+   ]
+  ],
+  "TSM": [
+   [
+    "2026-12-10",
+    1.06,
+    "2027-01-07"
    ]
   ],
   "TDAQ": [
@@ -3699,13 +3706,6 @@
     "2026-12-15",
     0.337,
     "2026-12-16"
-   ]
-  ],
-  "TSM": [
-   [
-    "2026-12-10",
-    1.06,
-    "2027-01-07"
    ]
   ],
   "SPY": [
@@ -3732,35 +3732,42 @@
     "2026-12-02"
    ]
   ],
-  "XOM": [
-   [
-    "2026-11-16",
-    1.07,
-    "2026-12-10"
-   ]
-  ],
   "WMT": [
    [
     "2026-12-11",
     0.248,
     "2027-01-04"
    ]
+  ],
+  "XOM": [
+   [
+    "2026-11-16",
+    1.07,
+    "2026-12-10"
+   ]
   ]
  },
  "underlyingProfiles": {
-  "AI": {
-   "name": "C3.ai, Inc.",
-   "sector": "Technology",
-   "industry": "Software - Infrastructure",
-   "summary": "ai, Inc.operates as an enterprise artificial intelligence application software company in North America, Europe, the Middle East, Africa, the Asia Pacific, and internationally.",
-   "website": "https://www.c3.ai"
-  },
   "AAPL": {
    "name": "Apple Inc.",
    "sector": "Technology",
    "industry": "Consumer Electronics",
    "summary": "Apple Inc.designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories.",
    "website": "https://www.apple.com"
+  },
+  "AMZN": {
+   "name": "Amazon.com, Inc.",
+   "sector": "Consumer Discretionary",
+   "industry": "Internet Retail",
+   "summary": "com, Inc.engages in the retail sale of consumer products, advertising, and subscriptions service through online and physical stores in North America and internationally.The company operates through three segments: North America, International, and Amazon Web Services (AWS).",
+   "website": "https://www.amazon.com"
+  },
+  "AI": {
+   "name": "C3.ai, Inc.",
+   "sector": "Technology",
+   "industry": "Software - Infrastructure",
+   "summary": "ai, Inc.operates as an enterprise artificial intelligence application software company in North America, Europe, the Middle East, Africa, the Asia Pacific, and internationally.",
+   "website": "https://www.c3.ai"
   },
   "AMD": {
    "name": "Advanced Micro Devices, Inc.",
@@ -3769,12 +3776,10 @@
    "summary": "Advanced Micro Devices, Inc.operates as a semiconductor company internationally.It operates in three segments: Data Center, Client and Gaming, and Embedded.",
    "website": "https://www.amd.com"
   },
-  "AMZN": {
-   "name": "Amazon.com, Inc.",
-   "sector": "Consumer Discretionary",
-   "industry": "Internet Retail",
-   "summary": "com, Inc.engages in the retail sale of consumer products, advertising, and subscriptions service through online and physical stores in North America and internationally.The company operates through three segments: North America, International, and Amazon Web Services (AWS).",
-   "website": "https://www.amazon.com"
+  "AIPI": {
+   "name": "REX AI Equity Premium Income ETF",
+   "summary": "The REX AI Equity Premium Income ETF (AIPI) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is actively managed, investing in leading Artificial Intelligence (AI) companies selected from the holdings of the BITA AI Leaders Select Index.",
+   "website": "https://www.rexshares.com/aipi/"
   },
   "ARM": {
    "name": "Arm Holdings plc",
@@ -3790,11 +3795,6 @@
    "summary": "Broadcom Inc.designs, develops, and supplies various semiconductor devices and infrastructure software solutions internationally.It operates through Semiconductor Solutions and Infrastructure Software segments.",
    "website": "https://www.broadcom.com"
   },
-  "ARKK": {
-   "name": "ARK Innovation ETF",
-   "summary": "The ARK Innovation ETF (ARKK) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed fund that seeks long-term capital growth from companies globally involved with, or that benefit from, disruptive innovation.ARKK was launched on Oct 31, 2014 and is issued by ARK.",
-   "website": "https://ark-funds.com/funds/arkk/"
-  },
   "BABA": {
    "name": "Alibaba Group Holding Limited",
    "sector": "Consumer Discretionary",
@@ -3802,10 +3802,10 @@
    "summary": "Alibaba Group Holding Limited, through its subsidiaries, provides technology infrastructure and marketing reach to help merchants, brands, retailers, and other businesses in the People's Republic of China and internationally.It operates through the Alibaba China E-Commerce Group, Alibaba International Digital Commerce Group, Cloud Intelligence Group, and All Others segments.",
    "website": "https://www.alibabagroup.com"
   },
-  "AIPI": {
-   "name": "REX AI Equity Premium Income ETF",
-   "summary": "The REX AI Equity Premium Income ETF (AIPI) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is actively managed, investing in leading Artificial Intelligence (AI) companies selected from the holdings of the BITA AI Leaders Select Index.",
-   "website": "https://www.rexshares.com/aipi/"
+  "ARKK": {
+   "name": "ARK Innovation ETF",
+   "summary": "The ARK Innovation ETF (ARKK) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed fund that seeks long-term capital growth from companies globally involved with, or that benefit from, disruptive innovation.ARKK was launched on Oct 31, 2014 and is issued by ARK.",
+   "website": "https://ark-funds.com/funds/arkk/"
   },
   "COIN": {
    "name": "Coinbase Global, Inc.",
@@ -3813,6 +3813,11 @@
    "industry": "Financial Data & Stock Exchanges",
    "summary": "Coinbase Global, Inc.operates platform for crypto assets in the United States and internationally.It provides the primary financial account in the crypto economy for consumers; a brokerage platform with a pool of liquidity across the crypto marketplace for institutions; and a suite of products granting access to build onchain for developers.",
    "website": "https://www.coinbase.com"
+  },
+  "BLOX": {
+   "name": "Nicholas Crypto Income ETF",
+   "summary": "The Nicholas Crypto Income ETF (BLOX) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund is an actively managed fund that consists of crypto companies stocks, underlying funds that provide exposure to bitcoin and ether, and an options overlay.The fund does not invest directly in cryptocurrencies.",
+   "website": "https://nicholasx.com/blox/"
   },
   "CRCL": {
    "name": "Circle Internet Group, Inc.",
@@ -3826,6 +3831,13 @@
    "summary": "The REX Crypto Equity Premium Income ETF (CEPI) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is actively managed, investing in crypto-related and digital payment solutions stocks selected from the index.",
    "website": "https://www.rexshares.com/cepi/"
   },
+  "BRK-B": {
+   "name": "Berkshire Hathaway Inc.",
+   "sector": "Financials",
+   "industry": "Insurance - Diversified",
+   "summary": ", together with its subsidiaries, engages in the insurance, freight rail transportation, and utility businesses.",
+   "website": "https://www.berkshirehathaway.com"
+  },
   "CHPY": {
    "name": "YieldMax Semiconductor Portfolio Option Income ETF",
    "summary": "The YieldMax Semiconductor Portfolio Option Income ETF (CHPY) is an exchange-traded fund that mostly invests in technology stocks.The fund is an actively managed portfolio of 15 to 30 US-listed semiconductor companies, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
@@ -3838,11 +3850,6 @@
    "summary": ", together with its subsidiaries, operates an e-commerce platform for buying and selling used cars.It provides vehicle acquisition, inspection and reconditioning, online search and shopping experience, financing, complementary products, logistics network and distinctive fulfillment experience, and post-sale customer support services.The company also operates auction sites.",
    "website": "https://www.carvana.com"
   },
-  "BLOX": {
-   "name": "Nicholas Crypto Income ETF",
-   "summary": "The Nicholas Crypto Income ETF (BLOX) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund is an actively managed fund that consists of crypto companies stocks, underlying funds that provide exposure to bitcoin and ether, and an options overlay.The fund does not invest directly in cryptocurrencies.",
-   "website": "https://nicholasx.com/blox/"
-  },
   "DKNG": {
    "name": "DraftKings Inc.",
    "sector": "Consumer Discretionary",
@@ -3854,12 +3861,15 @@
    "name": "T-Strive Digital Credit Preferred Income ETF",
    "summary": "The T-Strive Digital Credit Preferred Income ETF (DCAP) is an exchange-traded fund that mostly invests in a broad mix of bonds.The fund is an actively managed fund that invests in digital credit preferred securities issued by Bitcoin (BTC) treasury companies.These securities typically have no specified maturity date or investment rating."
   },
-  "BRK-B": {
-   "name": "Berkshire Hathaway Inc.",
-   "sector": "Financials",
-   "industry": "Insurance - Diversified",
-   "summary": ", together with its subsidiaries, engages in the insurance, freight rail transportation, and utility businesses.",
-   "website": "https://www.berkshirehathaway.com"
+  "DRMP": {
+   "name": "Tuttle Capital Memory Stack Income Blast ETF",
+   "summary": "The Tuttle Capital Memory Stack Income Blast ETF (DRMP) is an exchange-traded fund that mostly invests in technology stocks.The fund is an actively managed ETF that invests in companies across the memory semiconductor ecosystem.The fund seeks current income through a put credit spread strategy while maintaining exposure to memory-related equities.",
+   "website": "https://www.incomeblastetfs.com/etf/drmp"
+  },
+  "ETHA": {
+   "name": "iShares Ethereum Trust ETF",
+   "summary": "The iShares Ethereum Trust ETF (ETHA) is an exchange-traded fund that mostly invests in ether.The fund is a passively managed fund that seeks to track the spot price of Ether, less expenses and fees.ETHA was launched on Jul 24, 2024 and is issued by BlackRock.",
+   "website": "https://www.ishares.com/us/products/337614/"
   },
   "DRMY": {
    "name": "XFUNDS Memory Income ETF",
@@ -3871,20 +3881,10 @@
    "summary": "The REX FANG & Innovation Equity Premium Income ETF (FEPI) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is actively managed, seeking to provide similar returns as the Solactive FANG Innovation Index and monthly income.The fund invests in the securities comprising the index while writing call options on them.",
    "website": "https://www.rexshares.com/fepi/"
   },
-  "ETHA": {
-   "name": "iShares Ethereum Trust ETF",
-   "summary": "The iShares Ethereum Trust ETF (ETHA) is an exchange-traded fund that mostly invests in ether.The fund is a passively managed fund that seeks to track the spot price of Ether, less expenses and fees.ETHA was launched on Jul 24, 2024 and is issued by BlackRock.",
-   "website": "https://www.ishares.com/us/products/337614/"
-  },
   "FIZY": {
    "name": "Fitz-Gerald Must Have Portfolio and Options Overlay ETF",
    "summary": "The Fitz-Gerald Must Have Portfolio and Options Overlay ETF (FIZY) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed ETF that combines Keith Fitz-Gerald's proprietary Must Have Portfolio equity approach with a multi-strategy options overlay.",
    "website": "https://nicholasx.com/FIZY/"
-  },
-  "DRMP": {
-   "name": "Tuttle Capital Memory Stack Income Blast ETF",
-   "summary": "The Tuttle Capital Memory Stack Income Blast ETF (DRMP) is an exchange-traded fund that mostly invests in technology stocks.The fund is an actively managed ETF that invests in companies across the memory semiconductor ecosystem.The fund seeks current income through a put credit spread strategy while maintaining exposure to memory-related equities.",
-   "website": "https://www.incomeblastetfs.com/etf/drmp"
   },
   "GDX": {
    "name": "VanEck Gold Miners ETF",
@@ -3903,11 +3903,6 @@
    "summary": "The Nicholas Global Equity and Income ETF (GIAX) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund invests in globally listed stocks of index-tracking ETFs while employing a daily credit call spread strategy.The actively managed fund-of-funds primarily seeks high current income and, secondarily, capital appreciation.",
    "website": "https://nicholasx.com/giax/"
   },
-  "GMMF": {
-   "name": "iShares Government Money Market ETF",
-   "summary": "The iShares Government Money Market ETF (GMMF) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund is an actively managed fund which invests in US government money market instruments with short-term maturities.The fund seeks current income.",
-   "website": "https://www.ishares.com/us/products/341466/ishares-government-money-market-etf"
-  },
   "GOOGL": {
    "name": "Alphabet Inc.",
    "sector": "Communication Services",
@@ -3920,6 +3915,11 @@
    "summary": "The Nicholas Gold Income ETF (GLDN) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund actively manages a portfolio composed of gold companies, gold commodities, and options overlay.",
    "website": "https://nicholasx.com/gldn/"
   },
+  "GMMF": {
+   "name": "iShares Government Money Market ETF",
+   "summary": "The iShares Government Money Market ETF (GMMF) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund is an actively managed fund which invests in US government money market instruments with short-term maturities.The fund seeks current income.",
+   "website": "https://www.ishares.com/us/products/341466/ishares-government-money-market-etf"
+  },
   "GLD": {
    "name": "SPDR Gold Shares",
    "summary": "The SPDR Gold Shares (GLD) is an exchange-traded fund that is based on the LBMA Gold Price index.The fund tracks the gold spot price, less expenses and liabilities, using gold bars held in London vaults.GLD was launched on Nov 18, 2004 and is issued by State Street."
@@ -3930,6 +3930,18 @@
    "industry": "Drug Manufacturers - Specialty & Generic",
    "summary": "Hims & Hers Health, Inc.operates as a consumer-first health and wellness platform that connects consumers to licensed healthcare professionals in the United States, the United Kingdom, Canada, Germany, the Republic of Ireland, France, Spain, Australia, and internationally.",
    "website": "https://www.hims.com"
+  },
+  "HOOD": {
+   "name": "Robinhood Markets, Inc.",
+   "sector": "Financials",
+   "industry": "Capital Markets",
+   "summary": "Robinhood Markets, Inc.operates financial services platform in the United States.The company’s platform allows users to invest in stocks, exchange-traded funds (ETFs), and American depository receipts.",
+   "website": "https://robinhood.com"
+  },
+  "GPTY": {
+   "name": "YieldMax AI & Tech Portfolio Option Income ETF",
+   "summary": "The YieldMax AI & Tech Portfolio Option Income ETF (GPTY) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed portfolio of 15 to 30 US-listed companies deriving significant revenue from AI and technology, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
+   "website": "https://www.yieldmaxetfs.com/gpty/"
   },
   "INTC": {
    "name": "Intel Corporation",
@@ -3945,18 +3957,6 @@
    "summary": "IonQ, Inc.develops quantum computing systems in the United States, Switzerland, and Internationally.It sells access to quantum computers of various qubit capacities.",
    "website": "https://www.ionq.com"
   },
-  "GPTY": {
-   "name": "YieldMax AI & Tech Portfolio Option Income ETF",
-   "summary": "The YieldMax AI & Tech Portfolio Option Income ETF (GPTY) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed portfolio of 15 to 30 US-listed companies deriving significant revenue from AI and technology, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
-   "website": "https://www.yieldmaxetfs.com/gpty/"
-  },
-  "HOOD": {
-   "name": "Robinhood Markets, Inc.",
-   "sector": "Financials",
-   "industry": "Capital Markets",
-   "summary": "Robinhood Markets, Inc.operates financial services platform in the United States.The company’s platform allows users to invest in stocks, exchange-traded funds (ETFs), and American depository receipts.",
-   "website": "https://robinhood.com"
-  },
   "IBIT": {
    "name": "iShares Bitcoin Trust ETF",
    "summary": "The iShares Bitcoin Trust ETF (IBIT) is an exchange-traded fund that mostly invests in bitcoin.The fund is a passively managed fund that seeks to track the spot price of Bitcoin.IBIT was launched on Jan 5, 2024 and is issued by BlackRock.",
@@ -3966,11 +3966,6 @@
    "name": "ProShares GENIUS Money Market ETF",
    "summary": "The ProShares GENIUS Money Market ETF (IQMM) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund actively invests in US Treasury bills, notes or bonds maturing in or less than 93 days, aiming to adhere to the GENIUS Act requirements.IQMM was launched on Feb 17, 2026 and is issued by ProShares.",
    "website": "https://www.proshares.com/our-etfs/strategic/iqmm"
-  },
-  "ISBG": {
-   "name": "IncomeSTKd 1x Bitcoin & 1x Gold Premium ETF",
-   "summary": "The IncomeSTKd 1x Bitcoin & 1x Gold Premium ETF (ISBG) is an exchange-traded fund that mostly invests in target outcome asset allocation.0.The fund uses leverage to stack the total return of its bitcoin holdings with the potential returns of the gold strategy ISBG was launched on Jan 20, 2026 and is issued by IncomeSTKd.",
-   "website": "https://quantifyfunds.com/optionsbasedincome/isbg/"
   },
   "JPM": {
    "name": "JPMorgan Chase & Co.",
@@ -3984,32 +3979,20 @@
    "summary": "The IncomeSTKd 1x US Stocks & 1x Bitcoin Premium ETF (ISSB) is an exchange-traded fund that mostly invests in target outcome asset allocation.0.The fund uses leverage to stack the total return of its bitcoin holdings with the potential returns of the equity strategy ISSB was launched on Jan 20, 2026 and is issued by IncomeSTKd.",
    "website": "https://quantifyfunds.com/optionsbasedincome/issb/"
   },
-  "IWM": {
-   "name": "iShares Russell 2000 ETF",
-   "summary": "The iShares Russell 2000 ETF (IWM) is an exchange-traded fund that is based on the Russell 2000 index, a market-cap-weighted index of US small-cap stocks IWM was launched on May 22, 2000 and is issued by BlackRock.",
-   "website": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"
+  "ISBG": {
+   "name": "IncomeSTKd 1x Bitcoin & 1x Gold Premium ETF",
+   "summary": "The IncomeSTKd 1x Bitcoin & 1x Gold Premium ETF (ISBG) is an exchange-traded fund that mostly invests in target outcome asset allocation.0.The fund uses leverage to stack the total return of its bitcoin holdings with the potential returns of the gold strategy ISBG was launched on Jan 20, 2026 and is issued by IncomeSTKd.",
+   "website": "https://quantifyfunds.com/optionsbasedincome/isbg/"
   },
   "JMMF": {
    "name": "JPMorgan 100% U.S. Treasury Securities Money Market ETF",
    "summary": "S.Treasury Securities Money Market ETF (JMMF) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund is an actively managed ETF that invests in debt securities of the US Treasury with remaining maturities of 397 days or less.",
    "website": "https://am.jpmorgan.com/us/en/asset-management/liq/products/jpmorgan-100-us-treasury-securities-money-market-etf-etf-shares-46654q542"
   },
-  "KEO": {
-   "name": "Kurv Equity Option Income ETF",
-   "summary": "The Kurv Equity Option Income ETF (KEO) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund is an actively managed fund-of-funds, seeking current income, with total return as a secondary objective.The fund holds affiliate KURV ETFs that provide exposure to individual stocks, metals, or fixed-income securities.",
-   "website": "https://www.kurvinvest.com/etf/keo"
-  },
-  "KYLD": {
-   "name": "Kurv High Income ETF",
-   "summary": "The Kurv High Income ETF (KYLD) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund seeks income by actively managing exposure to global equity securities and various sophisticated options strategies, involving leverage.The fund holds fixed income securities as collateral for the derivative positions and to potentially enhance returns.",
-   "website": "https://www.kurvinvest.com/etfs"
-  },
-  "META": {
-   "name": "Meta Platforms, Inc.",
-   "sector": "Communication Services",
-   "industry": "Internet Content & Information",
-   "summary": "Meta Platforms, Inc.engages in the development of products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality (VR) headsets, and AI glasses in the United States, Canada, Europe, Asia-Pacific, and internationally.It operates through two segments, Family of Apps (FoA) and Reality Labs (RL).",
-   "website": "https://www.meta.com"
+  "IWM": {
+   "name": "iShares Russell 2000 ETF",
+   "summary": "The iShares Russell 2000 ETF (IWM) is an exchange-traded fund that is based on the Russell 2000 index, a market-cap-weighted index of US small-cap stocks IWM was launched on May 22, 2000 and is issued by BlackRock.",
+   "website": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf"
   },
   "MARA": {
    "name": "MARA Holdings, Inc.",
@@ -4018,22 +4001,37 @@
    "summary": "MARA Holdings, Inc.operates as an energy and digital infrastructure company in North America, the Middle East, Europe, and Latin America.The company leverages Bitcoin Mining and Artificial Intelligence compute to monetize excess energy and underutilized power, optimize power management across operations and support AI inference applications.",
    "website": "https://www.mara.com"
   },
-  "LFGY": {
-   "name": "YieldMax Crypto Industry & Tech Portfolio Option Income ETF",
-   "summary": "The YieldMax Crypto Industry & Tech Portfolio Option Income ETF (LFGY) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed portfolio of 15 to 30 US-listed crypto-related companies, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
-   "website": "https://www.yieldmaxetfs.com/lfgy/"
+  "META": {
+   "name": "Meta Platforms, Inc.",
+   "sector": "Communication Services",
+   "industry": "Internet Content & Information",
+   "summary": "Meta Platforms, Inc.engages in the development of products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality (VR) headsets, and AI glasses in the United States, Canada, Europe, Asia-Pacific, and internationally.It operates through two segments, Family of Apps (FoA) and Reality Labs (RL).",
+   "website": "https://www.meta.com"
+  },
+  "KEO": {
+   "name": "Kurv Equity Option Income ETF",
+   "summary": "The Kurv Equity Option Income ETF (KEO) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund is an actively managed fund-of-funds, seeking current income, with total return as a secondary objective.The fund holds affiliate KURV ETFs that provide exposure to individual stocks, metals, or fixed-income securities.",
+   "website": "https://www.kurvinvest.com/etf/keo"
   },
   "MAGS": {
    "name": "Roundhill Magnificent Seven ETF",
    "summary": "The Roundhill Magnificent Seven ETF (MAGS) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed fund that offers highly concentrated exposure to the largest and most liquid leading technology stocks.The fund invests primarily through swaps and forwards.",
    "website": "https://www.roundhillinvestments.com/etf/mags/"
   },
-  "MSTR": {
-   "name": "Strategy Inc",
-   "sector": "Technology",
-   "industry": "Software - Application",
-   "summary": "Strategy Inc, together with its subsidiaries, operates as a bitcoin treasury company in the United States, Europe, the Middle East, Africa, and internationally.It offers investors varying degrees of economic exposure to Bitcoin by offering a range of securities, including equity and fixed income instruments.",
-   "website": "https://www.strategy.com"
+  "LFGY": {
+   "name": "YieldMax Crypto Industry & Tech Portfolio Option Income ETF",
+   "summary": "The YieldMax Crypto Industry & Tech Portfolio Option Income ETF (LFGY) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is an actively managed portfolio of 15 to 30 US-listed crypto-related companies, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
+   "website": "https://www.yieldmaxetfs.com/lfgy/"
+  },
+  "KYLD": {
+   "name": "Kurv High Income ETF",
+   "summary": "The Kurv High Income ETF (KYLD) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund seeks income by actively managing exposure to global equity securities and various sophisticated options strategies, involving leverage.The fund holds fixed income securities as collateral for the derivative positions and to potentially enhance returns.",
+   "website": "https://www.kurvinvest.com/etfs"
+  },
+  "MINY": {
+   "name": "YieldMax Strategic Metals & Mining Portfolio Option Income ETF",
+   "summary": "The YieldMax Strategic Metals & Mining Portfolio Option Income ETF (MINY) is an exchange-traded fund that mostly invests in materials stocks.The fund is an actively managed portfolio of US-listed metals and mining companies, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
+   "website": "https://www.yieldmaxetfs.com/miny/"
   },
   "MRNA": {
    "name": "Moderna, Inc.",
@@ -4042,10 +4040,10 @@
    "summary": ", a biotechnology company, provides messenger RNA medicines in the United States, Europe, and internationally.",
    "website": "https://www.modernatx.com"
   },
-  "MINY": {
-   "name": "YieldMax Strategic Metals & Mining Portfolio Option Income ETF",
-   "summary": "The YieldMax Strategic Metals & Mining Portfolio Option Income ETF (MINY) is an exchange-traded fund that mostly invests in materials stocks.The fund is an actively managed portfolio of US-listed metals and mining companies, complemented by various complex options strategies.The fund seeks to provide current income and, secondarily, capital appreciation.",
-   "website": "https://www.yieldmaxetfs.com/miny/"
+  "MMKT": {
+   "name": "Texas Capital Government Money Market ETF",
+   "summary": "The Texas Capital Government Money Market ETF (MMKT) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund is actively managed, investing in US government money market instruments, particularly overnight repurchase agreements with short-term maturities.The fund aims to balance income, liquidity, and capital preservation.",
+   "website": "https://www.texascapitalbank.com/etf-funds-management/mmkt"
   },
   "MSFT": {
    "name": "Microsoft Corporation",
@@ -4054,17 +4052,19 @@
    "summary": "Microsoft Corporation, a technology company, develops and supports a portfolio of technology solutions for individuals and businesses worldwide.",
    "website": "https://www.microsoft.com"
   },
+  "MSTR": {
+   "name": "Strategy Inc",
+   "sector": "Technology",
+   "industry": "Software - Application",
+   "summary": "Strategy Inc, together with its subsidiaries, operates as a bitcoin treasury company in the United States, Europe, the Middle East, Africa, and internationally.It offers investors varying degrees of economic exposure to Bitcoin by offering a range of securities, including equity and fixed income instruments.",
+   "website": "https://www.strategy.com"
+  },
   "MU": {
    "name": "Micron Technology, Inc.",
    "sector": "Technology",
    "industry": "Semiconductors",
    "summary": "Micron Technology, Inc.engages in the provision of semiconductor memory and storage products in the United States, Taiwan, Mainland China, other Asia Pacific countries, Japan, Europe, and internationally.It operates through Cloud Memory Business Unit, Core Data Center Business Unit, Mobile and Client Business Unit, and Automotive and Embedded Business Unit segments.",
    "website": "https://www.micron.com"
-  },
-  "MMKT": {
-   "name": "Texas Capital Government Money Market ETF",
-   "summary": "The Texas Capital Government Money Market ETF (MMKT) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund is actively managed, investing in US government money market instruments, particularly overnight repurchase agreements with short-term maturities.The fund aims to balance income, liquidity, and capital preservation.",
-   "website": "https://www.texascapitalbank.com/etf-funds-management/mmkt"
   },
   "NFLX": {
    "name": "Netflix, Inc.",
@@ -4080,11 +4080,6 @@
    "summary": "NVIDIA Corporation operates as a data center scale AI infrastructure company in the United States, Taiwan, China, Hong Kong, Europe, and internationally.It operates through Compute & Networking, and Graphics segments.",
    "website": "https://www.nvidia.com"
   },
-  "NUKX": {
-   "name": "Nicholas Nuclear Income ETF",
-   "summary": "The Nicholas Nuclear Income ETF (NUKX) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund actively manages a portfolio composed of nuclear industry companies, uranium commodities, and options overlay.The funds selection process is based on valuation, implied volatility, company fundamentals, and macroeconomic factors, including real interest rates and inflation.",
-   "website": "https://nicholasx.com/nukx/"
-  },
   "PLTR": {
    "name": "Palantir Technologies Inc.",
    "sector": "Technology",
@@ -4092,12 +4087,15 @@
    "summary": "Palantir Technologies Inc.builds and deploys software platforms for the intelligence community to assist in counterterrorism investigations and operations in the United States, the United Kingdom, and internationally.",
    "website": "https://www.palantir.com"
   },
-  "PYPL": {
-   "name": "PayPal Holdings, Inc.",
-   "sector": "Financials",
-   "industry": "Credit Services",
-   "summary": "PayPal Holdings, Inc.operates a technology platform that enables digital payments for merchants and consumers worldwide.",
-   "website": "https://www.paypal.com"
+  "NUKX": {
+   "name": "Nicholas Nuclear Income ETF",
+   "summary": "The Nicholas Nuclear Income ETF (NUKX) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund actively manages a portfolio composed of nuclear industry companies, uranium commodities, and options overlay.The funds selection process is based on valuation, implied volatility, company fundamentals, and macroeconomic factors, including real interest rates and inflation.",
+   "website": "https://nicholasx.com/nukx/"
+  },
+  "ODTE": {
+   "name": "VegaShares SPX NDX RTY Premium Income ETF",
+   "summary": "The VegaShares SPX NDX RTY Premium Income ETF (ODTE) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund is an actively managed ETF pursuing a buy-write strategy based on three broad US stock indexes.The fund seeks to generate current income and provide exposure to the price returns of the indexes ODTE was launched on Apr 2, 2026 and is issued by Vegashares.",
+   "website": "https://vegasharesetfs.com/ODTE"
   },
   "QBTS": {
    "name": "D-Wave Quantum Inc.",
@@ -4106,29 +4104,17 @@
    "summary": "D-Wave Quantum Inc.engages in the development and delivery of quantum computing systems, software, and services worldwide.",
    "website": "https://www.dwavequantum.com"
   },
-  "ODTE": {
-   "name": "VegaShares SPX NDX RTY Premium Income ETF",
-   "summary": "The VegaShares SPX NDX RTY Premium Income ETF (ODTE) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund is an actively managed ETF pursuing a buy-write strategy based on three broad US stock indexes.The fund seeks to generate current income and provide exposure to the price returns of the indexes ODTE was launched on Apr 2, 2026 and is issued by Vegashares.",
-   "website": "https://vegasharesetfs.com/ODTE"
-  },
   "PMMF": {
    "name": "iShares Prime Money Market ETF",
    "summary": "The iShares Prime Money Market ETF (PMMF) is an exchange-traded fund that mostly invests in a broad mix of bonds.The fund is an actively managed fund which invests in USD-denominated money market instruments with short-term maturities.The fund seeks a high level of current income.",
    "website": "https://www.ishares.com/us/products/341467/ishares-prime-money-market-etf"
   },
-  "RGTI": {
-   "name": "Rigetti Computing, Inc.",
-   "sector": "Technology",
-   "industry": "Computer Hardware",
-   "summary": ", through its subsidiaries, builds and operates quantum computers and the superconducting quantum processors the United States, the United Kingdom, rest of Europe, Asia, and internationally.The company offers quantum processing units (QPUs) and quantum computing systems to provide access to quantum computing systems through the cloud in the form of quantum computing as a service (QCaaS).",
-   "website": "https://www.rigetti.com"
-  },
-  "RDDT": {
-   "name": "Reddit, Inc.",
-   "sector": "Communication Services",
-   "industry": "Internet Content & Information",
-   "summary": "Reddit, Inc.operates a digital community in the United States and internationally.The company’s platform enables user to engage in conversations, explore passions, research new hobbies, exchange goods and services, create new communities and experiences, share laughs, and find belonging.",
-   "website": "https://redditinc.com"
+  "PYPL": {
+   "name": "PayPal Holdings, Inc.",
+   "sector": "Financials",
+   "industry": "Credit Services",
+   "summary": "PayPal Holdings, Inc.operates a technology platform that enables digital payments for merchants and consumers worldwide.",
+   "website": "https://www.paypal.com"
   },
   "RBLX": {
    "name": "Roblox Corporation",
@@ -4137,17 +4123,31 @@
    "summary": "Roblox Corporation operates an immersive platform for connection and communication in the United States and internationally.",
    "website": "https://corp.roblox.com"
   },
+  "RDDT": {
+   "name": "Reddit, Inc.",
+   "sector": "Communication Services",
+   "industry": "Internet Content & Information",
+   "summary": "Reddit, Inc.operates a digital community in the United States and internationally.The company’s platform enables user to engage in conversations, explore passions, research new hobbies, exchange goods and services, create new communities and experiences, share laughs, and find belonging.",
+   "website": "https://redditinc.com"
+  },
+  "RGTI": {
+   "name": "Rigetti Computing, Inc.",
+   "sector": "Technology",
+   "industry": "Computer Hardware",
+   "summary": ", through its subsidiaries, builds and operates quantum computers and the superconducting quantum processors the United States, the United Kingdom, rest of Europe, Asia, and internationally.The company offers quantum processing units (QPUs) and quantum computing systems to provide access to quantum computing systems through the cloud in the form of quantum computing as a service (QCaaS).",
+   "website": "https://www.rigetti.com"
+  },
+  "QQQ": {
+   "name": "Invesco QQQ Trust Series I",
+   "summary": "The Invesco QQQ Trust Series I (QQQ) is an exchange-traded fund that is based on the NASDAQ 100 index, a modified-market-cap-weighted index of 100 NASDAQ-listed stocks.QQQ was launched on Mar 10, 1999 and is issued by Invesco.",
+   "website": "https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=investor&ticker=qqq"
+  },
   "RIOT": {
    "name": "Riot Platforms, Inc.",
    "sector": "Financials",
    "industry": "Capital Markets",
    "summary": ", together with its subsidiaries, operates as a Bitcoin mining company in the United States.It operates in two segments, Bitcoin Mining and Engineering.The company offers comprehensive and critical infrastructure for bitcoin mining and data center services at its facilities.",
    "website": "https://www.riotplatforms.com"
-  },
-  "QQQ": {
-   "name": "Invesco QQQ Trust Series I",
-   "summary": "The Invesco QQQ Trust Series I (QQQ) is an exchange-traded fund that is based on the NASDAQ 100 index, a modified-market-cap-weighted index of 100 NASDAQ-listed stocks.QQQ was launched on Mar 10, 1999 and is issued by Invesco.",
-   "website": "https://www.invesco.com/us/financial-products/etfs/product-detail?audienceType=investor&ticker=qqq"
   },
   "SMCI": {
    "name": "Super Micro Computer, Inc.",
@@ -4189,15 +4189,12 @@
    "summary": "The Tuttle Capital Space Industry Income Blast ETF (SPCI) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund aims to provide exposure to the performance of companies in the Syntax Space Index through an actively managed portfolio.It seeks current income and weekly distribution through a structured options overlay strategy.",
    "website": "https://www.incomeblastetfs.com/etf/spci"
   },
-  "TDAQ": {
-   "name": "TappAlpha Innovation 100 Growth & Daily Income ETF",
-   "summary": "The TappAlpha Innovation 100 Growth & Daily Income ETF (TDAQ) is an exchange-traded fund that mostly invests in large-cap stocks.The fund is actively managed, aiming to provide a balanced approached to growth and income from US large-cap equities.The fund holds long exposure to the Nasdaq-100 Index and writes daily out-of-the-money calls, using 0DTE options TDAQ was launched on Sep 4, 2025 and is issued by TappAlpha.",
-   "website": "https://www.tappalphafunds.com/etfs/tdaq"
-  },
-  "SPY": {
-   "name": "State Street SPDR S&P 500 ETF",
-   "summary": "The State Street SPDR S&P 500 ETF (SPY) is an exchange-traded fund that is based on the S&P 500 index.The fund tracks a market cap-weighted index of US large- and mid-cap stocks selected by the S&P Committee.SPY was launched on Jan 22, 1993 and is issued by State Street.",
-   "website": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"
+  "TSLA": {
+   "name": "Tesla, Inc.",
+   "sector": "Consumer Discretionary",
+   "industry": "Auto Manufacturers",
+   "summary": "Tesla, Inc.designs, develops, manufactures, leases, and sells electric vehicles, and energy generation and storage systems in the United States, China, and internationally.The company operates in two segments, Automotive; and Energy Generation and Storage.",
+   "website": "https://www.tesla.com"
   },
   "TSM": {
    "name": "Taiwan Semiconductor Manufacturing Company Limited",
@@ -4206,12 +4203,15 @@
    "summary": "Taiwan Semiconductor Manufacturing Company Limited, together with its subsidiaries, manufactures, packages, tests, and sells integrated circuits and other semiconductor devices in Taiwan, China, Europe, the Middle East, Africa, Japan, the United States, and internationally.",
    "website": "https://www.tsmc.com"
   },
-  "TSLA": {
-   "name": "Tesla, Inc.",
-   "sector": "Consumer Discretionary",
-   "industry": "Auto Manufacturers",
-   "summary": "Tesla, Inc.designs, develops, manufactures, leases, and sells electric vehicles, and energy generation and storage systems in the United States, China, and internationally.The company operates in two segments, Automotive; and Energy Generation and Storage.",
-   "website": "https://www.tesla.com"
+  "SPY": {
+   "name": "State Street SPDR S&P 500 ETF",
+   "summary": "The State Street SPDR S&P 500 ETF (SPY) is an exchange-traded fund that is based on the S&P 500 index.The fund tracks a market cap-weighted index of US large- and mid-cap stocks selected by the S&P Committee.SPY was launched on Jan 22, 1993 and is issued by State Street.",
+   "website": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy"
+  },
+  "TDAQ": {
+   "name": "TappAlpha Innovation 100 Growth & Daily Income ETF",
+   "summary": "The TappAlpha Innovation 100 Growth & Daily Income ETF (TDAQ) is an exchange-traded fund that mostly invests in large-cap stocks.The fund is actively managed, aiming to provide a balanced approached to growth and income from US large-cap equities.The fund holds long exposure to the Nasdaq-100 Index and writes daily out-of-the-money calls, using 0DTE options TDAQ was launched on Sep 4, 2025 and is issued by TappAlpha.",
+   "website": "https://www.tappalphafunds.com/etfs/tdaq"
   },
   "TOPW": {
    "name": "Roundhill Top WeeklyPay ETF",
@@ -4228,6 +4228,21 @@
    "summary": "The YieldMax Ultra Option Income Strategy ETF (ULTY) is an exchange-traded fund that mostly invests in stocks across the whole market.The fund is actively managed, seeking to provide monthly income through a portfolio of covered call strategies.The fund generates income via option premiums, dividends from directly held US stocks, and US treasuries ULTY was launched on Feb 28, 2024 and is issued by YieldMax.",
    "website": "https://www.yieldmaxetfs.com/ulty/"
   },
+  "USO": {
+   "name": "United States Oil Fund LP",
+   "summary": "The United States Oil Fund LP (USO) is an exchange-traded fund that is based on the Front Month Light Sweet Crude Oil index.The fund holds predominantly short-term NYMEX futures contracts on WTI crude oil.USO was launched on Apr 10, 2006 and is issued by Marygold.",
+   "website": "https://www.uscfinvestments.com/filings/commodities/uso"
+  },
+  "VAIC": {
+   "name": "VegaShares US Equity Autocallable Conservative Income ETF",
+   "summary": "The VegaShares US Equity Autocallable Conservative Income ETF (VAIC) is an exchange-traded fund that mostly invests in income alternatives.The fund is an actively managed ETF that uses derivatives to synthetically invest in a laddered portfolio of autocallable notes.The fund aims to provide income with reduced downside risk.",
+   "website": "https://vegasharesetfs.com/VAIC"
+  },
+  "VAIE": {
+   "name": "VegaShares US Equity Autocallable Income ETF",
+   "summary": "The VegaShares US Equity Autocallable Income ETF (VAIE) is an exchange-traded fund that mostly invests in income alternatives.The fund is an actively managed ETF aiming to provide income with reduced downside risk.The ETF uses derivatives to create a theoretically laddered portfolio of autocallable contracts.",
+   "website": "https://vegasharesetfs.com/VAIE"
+  },
   "WEEK": {
    "name": "Roundhill Weekly T-Bill ETF",
    "summary": "The Roundhill Weekly T-Bill ETF (WEEK) is an exchange-traded fund that mostly invests in investment-grade bonds.The fund seeks to provide weekly distributions and stable NAV through an actively managed portfolio of US Treasury Bills with maturities of between 0 and 3 months.WEEK was launched on Mar 6, 2025 and is issued by Roundhill.",
@@ -4239,26 +4254,6 @@
    "industry": "Discount Stores",
    "summary": "Walmart Inc.engages in the operation of retail and wholesale stores and clubs, ecommerce websites, and mobile applications worldwide.S.",
    "website": "https://www.stock.walmart.com"
-  },
-  "VAIC": {
-   "name": "VegaShares US Equity Autocallable Conservative Income ETF",
-   "summary": "The VegaShares US Equity Autocallable Conservative Income ETF (VAIC) is an exchange-traded fund that mostly invests in income alternatives.The fund is an actively managed ETF that uses derivatives to synthetically invest in a laddered portfolio of autocallable notes.The fund aims to provide income with reduced downside risk.",
-   "website": "https://vegasharesetfs.com/VAIC"
-  },
-  "WEPN": {
-   "name": "Nicholas Defense and Rare Earth Income ETF",
-   "summary": "The Nicholas Defense and Rare Earth Income ETF (WEPN) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund actively manages a portfolio composed of defense and rare earth industry companies, strategic metals and minerals commodities, and options overlay.",
-   "website": "https://nicholasx.com/wepn/"
-  },
-  "VAIE": {
-   "name": "VegaShares US Equity Autocallable Income ETF",
-   "summary": "The VegaShares US Equity Autocallable Income ETF (VAIE) is an exchange-traded fund that mostly invests in income alternatives.The fund is an actively managed ETF aiming to provide income with reduced downside risk.The ETF uses derivatives to create a theoretically laddered portfolio of autocallable contracts.",
-   "website": "https://vegasharesetfs.com/VAIE"
-  },
-  "USO": {
-   "name": "United States Oil Fund LP",
-   "summary": "The United States Oil Fund LP (USO) is an exchange-traded fund that is based on the Front Month Light Sweet Crude Oil index.The fund holds predominantly short-term NYMEX futures contracts on WTI crude oil.USO was launched on Apr 10, 2006 and is issued by Marygold.",
-   "website": "https://www.uscfinvestments.com/filings/commodities/uso"
   },
   "XOM": {
    "name": "ExxonMobil Holdings Corporation",
@@ -4274,10 +4269,20 @@
    "summary": ", together with its subsidiaries, builds ecosystems focused on commerce and financial products and services in the United States and internationally.It operates through two segments: Square and Cash App.",
    "website": "https://www.block.xyz"
   },
+  "WEPN": {
+   "name": "Nicholas Defense and Rare Earth Income ETF",
+   "summary": "The Nicholas Defense and Rare Earth Income ETF (WEPN) is an exchange-traded fund that mostly invests in target outcome asset allocation.The fund actively manages a portfolio composed of defense and rare earth industry companies, strategic metals and minerals commodities, and options overlay.",
+   "website": "https://nicholasx.com/wepn/"
+  },
   "XBI": {
    "name": "State Street SPDR S&P Biotech ETF",
    "summary": "The State Street SPDR S&P Biotech ETF (XBI) is an exchange-traded fund that is based on the S&P Biotechnology Select Industry index.The fund tracks an equal-weighted index of US biotechnology stocks.XBI was launched on Jan 31, 2006 and is issued by State Street.",
    "website": "https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-biotech-etf-xbi"
+  },
+  "YMAG": {
+   "name": "YieldMax Magnificent 7 Fund of Option Income ETFs",
+   "summary": "The YieldMax Magnificent 7 Fund of Option Income ETFs (YMAG) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is a fund-of-funds that invests in seven mega-cap ETFs considered to be driving the market through technology.The underlying ETFs seek to provide current income and capped gains of these stocks through a synthetic covered call strategy.",
+   "website": "https://www.yieldmaxetfs.com/ymag/"
   },
   "YMAX": {
    "name": "YieldMax Universe Fund of Option Income ETFs",
@@ -4288,11 +4293,6 @@
    "name": "YieldMax Memory and Storage Portfolio Option Income ETF",
    "summary": "The YieldMax Memory and Storage Portfolio Option Income ETF (YRAM) is an exchange-traded fund that mostly invests in technology stocks.The fund is actively managed and seeks to generate weekly distributions by pursing options-based strategies on global companies that design and manufacture memory semiconductors and data storage hardware.YRAM was launched on Aug 24, 2026 and is issued by YieldMax.",
    "website": "https://www.yieldmaxetfs.com/yram/"
-  },
-  "YMAG": {
-   "name": "YieldMax Magnificent 7 Fund of Option Income ETFs",
-   "summary": "The YieldMax Magnificent 7 Fund of Option Income ETFs (YMAG) is an exchange-traded fund that mostly invests in stocks based on a particular theme.The fund is a fund-of-funds that invests in seven mega-cap ETFs considered to be driving the market through technology.The underlying ETFs seek to provide current income and capped gains of these stocks through a synthetic covered call strategy.",
-   "website": "https://www.yieldmaxetfs.com/ymag/"
   }
  },
  "funds": [
@@ -4523,14 +4523,14 @@
      "page": "https://stockanalysis.com/etf/aapw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.676Z"
+     "fetchedAt": "2026-12-26T01:42:17.227Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AAPW/history/",
-     "fetchedAt": "2026-12-26T01:27:14.806Z",
+     "fetchedAt": "2026-12-26T01:42:17.267Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:59.000Z"
     }
    },
@@ -4780,14 +4780,14 @@
      "page": "https://stockanalysis.com/etf/aipi/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.252Z"
+     "fetchedAt": "2026-12-26T01:42:16.668Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AIPI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AIPI/history/",
-     "fetchedAt": "2026-12-26T01:27:13.521Z",
+     "fetchedAt": "2026-12-26T01:42:16.715Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:58.000Z"
     }
    },
@@ -5037,14 +5037,14 @@
      "page": "https://stockanalysis.com/etf/aiyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.475Z"
+     "fetchedAt": "2026-12-26T01:42:14.235Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AIYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AIYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.635Z",
+     "fetchedAt": "2026-12-26T01:42:14.314Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -5294,14 +5294,14 @@
      "page": "https://stockanalysis.com/etf/amdw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.772Z"
+     "fetchedAt": "2026-12-26T01:42:15.371Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMDW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AMDW/history/",
-     "fetchedAt": "2026-12-26T01:27:10.861Z",
+     "fetchedAt": "2026-12-26T01:42:15.414Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:48.000Z"
     }
    },
@@ -5551,14 +5551,14 @@
      "page": "https://stockanalysis.com/etf/amdy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.863Z"
+     "fetchedAt": "2026-12-26T01:42:14.952Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMDY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AMDY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.931Z",
+     "fetchedAt": "2026-12-26T01:42:14.997Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -5819,14 +5819,14 @@
      "page": "https://stockanalysis.com/etf/amyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.233Z"
+     "fetchedAt": "2026-12-26T01:42:14.581Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AMYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.347Z",
+     "fetchedAt": "2026-12-26T01:42:14.624Z",
      "regularMarketTimeUtc": "2026-12-24T17:48:51.000Z"
     }
    },
@@ -6076,14 +6076,14 @@
      "page": "https://stockanalysis.com/etf/amzw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.029Z"
+     "fetchedAt": "2026-12-26T01:42:16.605Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AMZW/history/",
-     "fetchedAt": "2026-12-26T01:27:13.154Z",
+     "fetchedAt": "2026-12-26T01:42:16.642Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:09.000Z"
     }
    },
@@ -6333,14 +6333,14 @@
      "page": "https://stockanalysis.com/etf/amzy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.545Z"
+     "fetchedAt": "2026-12-26T01:42:16.369Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AMZY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.701Z",
+     "fetchedAt": "2026-12-26T01:42:16.411Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -6590,14 +6590,14 @@
      "page": "https://stockanalysis.com/etf/aply/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.182Z"
+     "fetchedAt": "2026-12-26T01:42:16.981Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/APLY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/APLY/history/",
-     "fetchedAt": "2026-12-26T01:27:14.362Z",
+     "fetchedAt": "2026-12-26T01:42:17.078Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -6847,14 +6847,14 @@
      "page": "https://stockanalysis.com/etf/armw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.838Z"
+     "fetchedAt": "2026-12-26T01:42:14.458Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ARMW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/ARMW/history/",
-     "fetchedAt": "2026-12-26T01:27:09.154Z",
+     "fetchedAt": "2026-12-26T01:42:14.500Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:44.000Z"
     }
    },
@@ -7104,14 +7104,14 @@
      "page": "https://stockanalysis.com/etf/avgw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.277Z"
+     "fetchedAt": "2026-12-26T01:42:15.738Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AVGW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AVGW/history/",
-     "fetchedAt": "2026-12-26T01:27:11.501Z",
+     "fetchedAt": "2026-12-26T01:42:15.776Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:31.000Z"
     }
    },
@@ -7372,14 +7372,14 @@
      "page": "https://stockanalysis.com/etf/azyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.160Z"
+     "fetchedAt": "2026-12-26T01:42:16.195Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AZYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/AZYY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.271Z",
+     "fetchedAt": "2026-12-26T01:42:16.234Z",
      "regularMarketTimeUtc": "2026-12-24T21:00:00.000Z"
     }
    },
@@ -7629,14 +7629,14 @@
      "page": "https://stockanalysis.com/etf/babo/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.263Z"
+     "fetchedAt": "2026-12-26T01:42:15.174Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BABO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/BABO/history/",
-     "fetchedAt": "2026-12-26T01:27:10.439Z",
+     "fetchedAt": "2026-12-26T01:42:15.215Z",
      "regularMarketTimeUtc": "2026-12-24T17:26:54.000Z"
     }
    },
@@ -7886,14 +7886,14 @@
      "page": "https://stockanalysis.com/etf/bccc/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.611Z"
+     "fetchedAt": "2026-12-26T01:42:15.893Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BCCC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/BCCC/history/",
-     "fetchedAt": "2026-12-26T01:27:11.735Z",
+     "fetchedAt": "2026-12-26T01:42:15.943Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:54.000Z"
     }
    },
@@ -8154,14 +8154,14 @@
      "page": "https://stockanalysis.com/etf/bioy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.257Z"
+     "fetchedAt": "2026-12-26T01:42:16.217Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BIOY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/BIOY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.428Z",
+     "fetchedAt": "2026-12-26T01:42:16.265Z",
      "regularMarketTimeUtc": "2026-12-23T21:00:00.000Z"
     }
    },
@@ -8411,14 +8411,14 @@
      "page": "https://stockanalysis.com/etf/blox/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.775Z"
+     "fetchedAt": "2026-12-26T01:42:15.374Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BLOX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/BLOX/history/",
-     "fetchedAt": "2026-12-26T01:27:10.895Z",
+     "fetchedAt": "2026-12-26T01:42:15.426Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -8668,14 +8668,14 @@
      "page": "https://stockanalysis.com/etf/brkc/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.982Z"
+     "fetchedAt": "2026-12-26T01:42:17.438Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRKC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/BRKC/history/",
-     "fetchedAt": "2026-12-26T01:27:15.081Z",
+     "fetchedAt": "2026-12-26T01:42:17.475Z",
      "regularMarketTimeUtc": "2026-12-24T16:44:10.000Z"
     }
    },
@@ -8925,14 +8925,14 @@
      "page": "https://stockanalysis.com/etf/cepi/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.832Z"
+     "fetchedAt": "2026-12-26T01:42:16.029Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CEPI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CEPI/history/",
-     "fetchedAt": "2026-12-26T01:27:12.027Z",
+     "fetchedAt": "2026-12-26T01:42:16.072Z",
      "regularMarketTimeUtc": "2026-12-24T17:16:45.000Z"
     }
    },
@@ -9182,14 +9182,14 @@
      "page": "https://stockanalysis.com/etf/chpy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.499Z"
+     "fetchedAt": "2026-12-26T01:42:15.891Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CHPY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CHPY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.613Z",
+     "fetchedAt": "2026-12-26T01:42:15.933Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -9439,14 +9439,14 @@
      "page": "https://stockanalysis.com/etf/coiw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.685Z"
+     "fetchedAt": "2026-12-26T01:42:14.349Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/COIW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/COIW/history/",
-     "fetchedAt": "2026-12-26T01:27:08.785Z",
+     "fetchedAt": "2026-12-26T01:42:14.392Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:46.000Z"
     }
    },
@@ -9696,14 +9696,14 @@
      "page": "https://stockanalysis.com/etf/cony/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.824Z"
+     "fetchedAt": "2026-12-26T01:42:14.425Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CONY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CONY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.993Z",
+     "fetchedAt": "2026-12-26T01:42:14.470Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -9964,14 +9964,14 @@
      "page": "https://stockanalysis.com/etf/coyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.474Z"
+     "fetchedAt": "2026-12-26T01:42:14.222Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/COYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/COYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.599Z",
+     "fetchedAt": "2026-12-26T01:42:14.263Z",
      "regularMarketTimeUtc": "2026-12-24T17:27:45.000Z"
     }
    },
@@ -10221,14 +10221,14 @@
      "page": "https://stockanalysis.com/etf/crco/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.496Z"
+     "fetchedAt": "2026-12-26T01:42:14.245Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRCO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CRCO/history/",
-     "fetchedAt": "2026-12-26T01:27:08.688Z",
+     "fetchedAt": "2026-12-26T01:42:14.285Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -10478,14 +10478,14 @@
      "page": "https://stockanalysis.com/etf/crsh/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.437Z"
+     "fetchedAt": "2026-12-26T01:42:15.231Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRSH?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CRSH/history/",
-     "fetchedAt": "2026-12-26T01:27:10.575Z",
+     "fetchedAt": "2026-12-26T01:42:15.276Z",
      "regularMarketTimeUtc": "2026-12-24T17:53:41.000Z"
     }
    },
@@ -10746,14 +10746,14 @@
      "page": "https://stockanalysis.com/etf/cry/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.591Z"
+     "fetchedAt": "2026-12-26T01:42:14.747Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CRY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.658Z",
+     "fetchedAt": "2026-12-26T01:42:14.790Z",
      "regularMarketTimeUtc": "2026-12-24T17:45:00.000Z"
     }
    },
@@ -11003,14 +11003,14 @@
      "page": "https://stockanalysis.com/etf/cvny/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.920Z"
+     "fetchedAt": "2026-12-26T01:42:14.964Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CVNY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/CVNY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.033Z",
+     "fetchedAt": "2026-12-26T01:42:15.008Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:42.000Z"
     }
    },
@@ -11260,14 +11260,14 @@
      "page": "https://stockanalysis.com/etf/dcap/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.972Z"
+     "fetchedAt": "2026-12-26T01:42:18.047Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DCAP?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/DCAP/history/",
-     "fetchedAt": "2026-12-26T01:27:16.052Z",
+     "fetchedAt": "2026-12-26T01:42:18.089Z",
      "regularMarketTimeUtc": "2026-12-24T15:21:43.000Z"
     }
    },
@@ -11517,14 +11517,14 @@
      "page": "https://stockanalysis.com/etf/dips/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.609Z"
+     "fetchedAt": "2026-12-26T01:42:15.893Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DIPS?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/DIPS/history/",
-     "fetchedAt": "2026-12-26T01:27:11.777Z",
+     "fetchedAt": "2026-12-26T01:42:15.970Z",
      "regularMarketTimeUtc": "2026-12-24T17:07:59.000Z"
     }
    },
@@ -11774,14 +11774,14 @@
      "page": "https://stockanalysis.com/etf/dray/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.403Z"
+     "fetchedAt": "2026-12-26T01:42:14.656Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DRAY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/DRAY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.532Z",
+     "fetchedAt": "2026-12-26T01:42:14.706Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:46.000Z"
     }
    },
@@ -12042,14 +12042,14 @@
      "page": "https://stockanalysis.com/etf/drmp/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.801Z"
+     "fetchedAt": "2026-12-26T01:42:17.311Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DRMP?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/DRMP/history/",
-     "fetchedAt": "2026-12-26T01:27:14.914Z",
+     "fetchedAt": "2026-12-26T01:42:17.355Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:35.000Z"
     }
    },
@@ -12299,14 +12299,14 @@
      "page": "https://stockanalysis.com/etf/drmy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.914Z"
+     "fetchedAt": "2026-12-26T01:42:17.365Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DRMY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/DRMY/history/",
-     "fetchedAt": "2026-12-26T01:27:15.024Z",
+     "fetchedAt": "2026-12-26T01:42:17.402Z",
      "regularMarketTimeUtc": "2026-12-24T16:56:30.000Z"
     }
    },
@@ -12556,14 +12556,14 @@
      "page": "https://stockanalysis.com/etf/edgq/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.390Z"
+     "fetchedAt": "2026-12-26T01:42:17.632Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/EDGQ?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/EDGQ/history/",
-     "fetchedAt": "2026-12-26T01:27:15.455Z",
+     "fetchedAt": "2026-12-26T01:42:17.679Z",
      "regularMarketTimeUtc": "2026-12-24T16:07:53.000Z"
     }
    },
@@ -12813,14 +12813,14 @@
      "page": "https://stockanalysis.com/etf/edgx/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.510Z"
+     "fetchedAt": "2026-12-26T01:42:17.747Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/EDGX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/EDGX/history/",
-     "fetchedAt": "2026-12-26T01:27:15.598Z",
+     "fetchedAt": "2026-12-26T01:42:17.787Z",
      "regularMarketTimeUtc": "2026-12-24T15:45:04.000Z"
     }
    },
@@ -13070,14 +13070,14 @@
      "page": "https://stockanalysis.com/etf/ehcc/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.505Z"
+     "fetchedAt": "2026-12-26T01:42:16.735Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/EHCC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/EHCC/history/",
-     "fetchedAt": "2026-12-26T01:27:13.725Z",
+     "fetchedAt": "2026-12-26T01:42:16.772Z",
      "regularMarketTimeUtc": "2026-12-24T15:16:03.000Z"
     }
    },
@@ -13327,14 +13327,14 @@
      "page": "https://stockanalysis.com/etf/fby/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.166Z"
+     "fetchedAt": "2026-12-26T01:42:16.181Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/FBY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/FBY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.391Z",
+     "fetchedAt": "2026-12-26T01:42:16.222Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:10.000Z"
     }
    },
@@ -13584,14 +13584,14 @@
      "page": "https://stockanalysis.com/etf/fepi/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.678Z"
+     "fetchedAt": "2026-12-26T01:42:17.298Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/FEPI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/FEPI/history/",
-     "fetchedAt": "2026-12-26T01:27:14.851Z",
+     "fetchedAt": "2026-12-26T01:42:17.338Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -13841,14 +13841,14 @@
      "page": "https://stockanalysis.com/etf/fiat/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.860Z"
+     "fetchedAt": "2026-12-26T01:42:14.899Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/FIAT?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/FIAT/history/",
-     "fetchedAt": "2026-12-26T01:27:10.078Z",
+     "fetchedAt": "2026-12-26T01:42:14.941Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -14098,14 +14098,14 @@
      "page": "https://stockanalysis.com/etf/fizy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.568Z"
+     "fetchedAt": "2026-12-26T01:42:17.797Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/FIZY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/FIZY/history/",
-     "fetchedAt": "2026-12-26T01:27:15.684Z",
+     "fetchedAt": "2026-12-26T01:42:17.834Z",
      "regularMarketTimeUtc": "2026-12-24T17:49:33.000Z"
     }
    },
@@ -14355,14 +14355,14 @@
      "page": "https://stockanalysis.com/etf/gdxw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.136Z"
+     "fetchedAt": "2026-12-26T01:42:15.071Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDXW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GDXW/history/",
-     "fetchedAt": "2026-12-26T01:27:10.267Z",
+     "fetchedAt": "2026-12-26T01:42:15.110Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:24.000Z"
     }
    },
@@ -14612,14 +14612,14 @@
      "page": "https://stockanalysis.com/etf/gdxy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.438Z"
+     "fetchedAt": "2026-12-26T01:42:15.244Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDXY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GDXY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.647Z",
+     "fetchedAt": "2026-12-26T01:42:15.290Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -14869,14 +14869,14 @@
      "page": "https://stockanalysis.com/etf/giax/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.438Z"
+     "fetchedAt": "2026-12-26T01:42:17.164Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GIAX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GIAX/history/",
-     "fetchedAt": "2026-12-26T01:27:14.619Z",
+     "fetchedAt": "2026-12-26T01:42:17.208Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:41.000Z"
     }
    },
@@ -15126,14 +15126,14 @@
      "page": "https://stockanalysis.com/etf/gldn/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.121Z"
+     "fetchedAt": "2026-12-26T01:42:17.500Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GLDN?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GLDN/history/",
-     "fetchedAt": "2026-12-26T01:27:15.253Z",
+     "fetchedAt": "2026-12-26T01:42:17.540Z",
      "regularMarketTimeUtc": "2026-12-24T16:01:18.000Z"
     }
    },
@@ -15383,14 +15383,14 @@
      "page": "https://stockanalysis.com/etf/gmey/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.645Z"
+     "fetchedAt": "2026-12-26T01:42:15.321Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GMEY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GMEY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.777Z",
+     "fetchedAt": "2026-12-26T01:42:15.360Z",
      "regularMarketTimeUtc": "2026-12-24T17:23:02.000Z"
     }
    },
@@ -15640,14 +15640,14 @@
      "page": "https://stockanalysis.com/etf/gmmf/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.821Z"
+     "fetchedAt": "2026-12-26T01:42:17.935Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GMMF?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GMMF/history/",
-     "fetchedAt": "2026-12-26T01:27:15.989Z",
+     "fetchedAt": "2026-12-26T01:42:17.979Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:24.000Z"
     }
    },
@@ -15897,18 +15897,18 @@
      "page": "https://stockanalysis.com/etf/goli/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.900Z"
+     "fetchedAt": "2026-12-26T01:42:16.499Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOLI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GOLI/history/",
-     "fetchedAt": "2026-12-26T01:27:13.033Z",
+     "fetchedAt": "2026-12-26T01:42:16.541Z",
      "regularMarketTimeUtc": "2026-12-24T16:39:44.000Z"
     }
    },
-   "aum": 16730000,
+   "aum": 16810000,
    "avgDailyDollarVol": 121281,
    "inceptionDate": "2025-04-01",
    "fundAgeDays": 632,
@@ -15917,7 +15917,7 @@
     "inceptionSource": "StockAnalysis ETF overview (Inception)",
     "inceptionUrl": "https://stockanalysis.com/etf/goli/__data.json",
     "aumSource": "StockAnalysis ETF overview (Assets)",
-    "aumText": "$16.73M",
+    "aumText": "$16.81M",
     "aumUrl": "https://stockanalysis.com/etf/goli/__data.json",
     "dollarVolumeDays": 20,
     "dollarVolumeWindow": {
@@ -16154,14 +16154,14 @@
      "page": "https://stockanalysis.com/etf/goow/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.890Z"
+     "fetchedAt": "2026-12-26T01:42:16.067Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GOOW/history/",
-     "fetchedAt": "2026-12-26T01:27:12.120Z",
+     "fetchedAt": "2026-12-26T01:42:16.113Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -16411,14 +16411,14 @@
      "page": "https://stockanalysis.com/etf/gooy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.837Z"
+     "fetchedAt": "2026-12-26T01:42:16.036Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GOOY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.974Z",
+     "fetchedAt": "2026-12-26T01:42:16.082Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -16668,18 +16668,18 @@
      "page": "https://stockanalysis.com/etf/gpty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.501Z"
+     "fetchedAt": "2026-12-26T01:42:16.357Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GPTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/GPTY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.586Z",
+     "fetchedAt": "2026-12-26T01:42:16.401Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
-   "aum": 108070000,
+   "aum": 108990000,
    "avgDailyDollarVol": 1144616,
    "inceptionDate": "2025-01-22",
    "fundAgeDays": 701,
@@ -16688,7 +16688,7 @@
     "inceptionSource": "StockAnalysis ETF overview (Inception)",
     "inceptionUrl": "https://stockanalysis.com/etf/gpty/__data.json",
     "aumSource": "StockAnalysis ETF overview (Assets)",
-    "aumText": "$108.07M",
+    "aumText": "$108.99M",
     "aumUrl": "https://stockanalysis.com/etf/gpty/__data.json",
     "dollarVolumeDays": 20,
     "dollarVolumeWindow": {
@@ -16925,14 +16925,14 @@
      "page": "https://stockanalysis.com/etf/hiyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.433Z"
+     "fetchedAt": "2026-12-26T01:42:14.202Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HIYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/HIYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.508Z",
+     "fetchedAt": "2026-12-26T01:42:14.245Z",
      "regularMarketTimeUtc": "2026-12-24T17:56:13.000Z"
     }
    },
@@ -17182,14 +17182,14 @@
      "page": "https://stockanalysis.com/etf/hoow/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.378Z"
+     "fetchedAt": "2026-12-26T01:42:14.602Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HOOW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/HOOW/history/",
-     "fetchedAt": "2026-12-26T01:27:09.490Z",
+     "fetchedAt": "2026-12-26T01:42:14.644Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:42.000Z"
     }
    },
@@ -17439,14 +17439,14 @@
      "page": "https://stockanalysis.com/etf/hooy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.182Z"
+     "fetchedAt": "2026-12-26T01:42:14.519Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HOOY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/HOOY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.319Z",
+     "fetchedAt": "2026-12-26T01:42:14.559Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:44.000Z"
     }
    },
@@ -17707,14 +17707,14 @@
      "page": "https://stockanalysis.com/etf/hoyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.776Z"
+     "fetchedAt": "2026-12-26T01:42:14.376Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HOYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/HOYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.841Z",
+     "fetchedAt": "2026-12-26T01:42:14.415Z",
      "regularMarketTimeUtc": "2026-12-24T17:48:08.000Z"
     }
    },
@@ -17964,14 +17964,14 @@
      "page": "https://stockanalysis.com/etf/inyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.709Z"
+     "fetchedAt": "2026-12-26T01:42:14.880Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/INYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/INYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.866Z",
+     "fetchedAt": "2026-12-26T01:42:14.918Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:44.000Z"
     }
    },
@@ -18232,14 +18232,14 @@
      "page": "https://stockanalysis.com/etf/ioyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.554Z"
+     "fetchedAt": "2026-12-26T01:42:14.324Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/IOYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/IOYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.728Z",
+     "fetchedAt": "2026-12-26T01:42:14.366Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:57.000Z"
     }
    },
@@ -18489,14 +18489,14 @@
      "page": "https://stockanalysis.com/etf/iqmm/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.956Z"
+     "fetchedAt": "2026-12-26T01:42:18.030Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/IQMM?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/IQMM/history/",
-     "fetchedAt": "2026-12-26T01:27:16.116Z",
+     "fetchedAt": "2026-12-26T01:42:18.080Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -18746,14 +18746,14 @@
      "page": "https://stockanalysis.com/etf/isbg/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.345Z"
+     "fetchedAt": "2026-12-26T01:42:16.243Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ISBG?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/ISBG/history/",
-     "fetchedAt": "2026-12-26T01:27:12.467Z",
+     "fetchedAt": "2026-12-26T01:42:16.282Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:46.000Z"
     }
    },
@@ -19003,14 +19003,14 @@
      "page": "https://stockanalysis.com/etf/issb/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.053Z"
+     "fetchedAt": "2026-12-26T01:42:16.971Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ISSB?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/ISSB/history/",
-     "fetchedAt": "2026-12-26T01:27:14.319Z",
+     "fetchedAt": "2026-12-26T01:42:17.058Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:56.000Z"
     }
    },
@@ -19260,14 +19260,14 @@
      "page": "https://stockanalysis.com/etf/iwmy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.280Z"
+     "fetchedAt": "2026-12-26T01:42:16.684Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/IWMY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/IWMY/history/",
-     "fetchedAt": "2026-12-26T01:27:13.609Z",
+     "fetchedAt": "2026-12-26T01:42:16.726Z",
      "regularMarketTimeUtc": "2026-12-24T17:09:03.000Z"
     }
    },
@@ -19528,14 +19528,14 @@
      "page": "https://stockanalysis.com/etf/jmmf/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.768Z"
+     "fetchedAt": "2026-12-26T01:42:17.895Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JMMF?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/JMMF/history/",
-     "fetchedAt": "2026-12-26T01:27:15.894Z",
+     "fetchedAt": "2026-12-26T01:42:17.935Z",
      "regularMarketTimeUtc": "2026-12-24T17:37:17.000Z"
     }
    },
@@ -19785,14 +19785,14 @@
      "page": "https://stockanalysis.com/etf/jpo/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.361Z"
+     "fetchedAt": "2026-12-26T01:42:17.088Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/JPO/history/",
-     "fetchedAt": "2026-12-26T01:27:14.498Z",
+     "fetchedAt": "2026-12-26T01:42:17.127Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:41.000Z"
     }
    },
@@ -20042,14 +20042,14 @@
      "page": "https://stockanalysis.com/etf/keo/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.511Z"
+     "fetchedAt": "2026-12-26T01:42:17.753Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/KEO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/KEO/history/",
-     "fetchedAt": "2026-12-26T01:27:15.572Z",
+     "fetchedAt": "2026-12-26T01:42:17.797Z",
      "regularMarketTimeUtc": "2026-12-24T17:40:48.000Z"
     }
    },
@@ -20299,14 +20299,14 @@
      "page": "https://stockanalysis.com/etf/kyld/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.040Z"
+     "fetchedAt": "2026-12-26T01:42:16.941Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/KYLD?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/KYLD/history/",
-     "fetchedAt": "2026-12-26T01:27:14.214Z",
+     "fetchedAt": "2026-12-26T01:42:16.983Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:40.000Z"
     }
    },
@@ -20556,14 +20556,14 @@
      "page": "https://stockanalysis.com/etf/lfgy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.127Z"
+     "fetchedAt": "2026-12-26T01:42:15.046Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/LFGY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/LFGY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.200Z",
+     "fetchedAt": "2026-12-26T01:42:15.086Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:09.000Z"
     }
    },
@@ -20824,14 +20824,14 @@
      "page": "https://stockanalysis.com/etf/maay/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.115Z"
+     "fetchedAt": "2026-12-26T01:42:14.009Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MAAY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MAAY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.321Z",
+     "fetchedAt": "2026-12-26T01:42:14.073Z",
      "regularMarketTimeUtc": "2026-12-24T17:53:29.000Z"
     }
    },
@@ -21092,14 +21092,14 @@
      "page": "https://stockanalysis.com/etf/magy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.872Z"
+     "fetchedAt": "2026-12-26T01:42:16.932Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MAGY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MAGY/history/",
-     "fetchedAt": "2026-12-26T01:27:14.121Z",
+     "fetchedAt": "2026-12-26T01:42:16.972Z",
      "regularMarketTimeUtc": "2026-12-24T17:54:10.000Z"
     }
    },
@@ -21349,14 +21349,14 @@
      "page": "https://stockanalysis.com/etf/maro/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.103Z"
+     "fetchedAt": "2026-12-26T01:42:14.018Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MARO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MARO/history/",
-     "fetchedAt": "2026-12-26T01:27:08.380Z",
+     "fetchedAt": "2026-12-26T01:42:14.121Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -21606,14 +21606,14 @@
      "page": "https://stockanalysis.com/etf/metw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.827Z"
+     "fetchedAt": "2026-12-26T01:42:16.537Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/METW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/METW/history/",
-     "fetchedAt": "2026-12-26T01:27:12.902Z",
+     "fetchedAt": "2026-12-26T01:42:16.579Z",
      "regularMarketTimeUtc": "2026-12-24T17:44:41.000Z"
     }
    },
@@ -21863,14 +21863,14 @@
      "page": "https://stockanalysis.com/etf/miny/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.867Z"
+     "fetchedAt": "2026-12-26T01:42:16.871Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MINY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MINY/history/",
-     "fetchedAt": "2026-12-26T01:27:14.054Z",
+     "fetchedAt": "2026-12-26T01:42:16.913Z",
      "regularMarketTimeUtc": "2026-12-24T17:01:08.000Z"
     }
    },
@@ -22131,14 +22131,14 @@
      "page": "https://stockanalysis.com/etf/mmkt/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.743Z"
+     "fetchedAt": "2026-12-26T01:42:17.907Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MMKT?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MMKT/history/",
-     "fetchedAt": "2026-12-26T01:27:15.826Z",
+     "fetchedAt": "2026-12-26T01:42:17.954Z",
      "regularMarketTimeUtc": "2026-12-24T17:20:31.000Z"
     }
    },
@@ -22388,14 +22388,14 @@
      "page": "https://stockanalysis.com/etf/mrny/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.994Z"
+     "fetchedAt": "2026-12-26T01:42:15.555Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MRNY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MRNY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.145Z",
+     "fetchedAt": "2026-12-26T01:42:15.599Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -22645,14 +22645,14 @@
      "page": "https://stockanalysis.com/etf/msfo/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.634Z"
+     "fetchedAt": "2026-12-26T01:42:16.463Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MSFO/history/",
-     "fetchedAt": "2026-12-26T01:27:12.832Z",
+     "fetchedAt": "2026-12-26T01:42:16.508Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:19.000Z"
     }
    },
@@ -22902,14 +22902,14 @@
      "page": "https://stockanalysis.com/etf/msfw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.722Z"
+     "fetchedAt": "2026-12-26T01:42:16.822Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MSFW/history/",
-     "fetchedAt": "2026-12-26T01:27:13.982Z",
+     "fetchedAt": "2026-12-26T01:42:16.872Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:23.000Z"
     }
    },
@@ -23159,14 +23159,14 @@
      "page": "https://stockanalysis.com/etf/msst/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.341Z"
+     "fetchedAt": "2026-12-26T01:42:15.761Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSST?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MSST/history/",
-     "fetchedAt": "2026-12-26T01:27:11.536Z",
+     "fetchedAt": "2026-12-26T01:42:15.799Z",
      "regularMarketTimeUtc": "2026-12-24T16:58:22.000Z"
     }
    },
@@ -23416,14 +23416,14 @@
      "page": "https://stockanalysis.com/etf/mst/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.147Z"
+     "fetchedAt": "2026-12-26T01:42:14.014Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MST?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MST/history/",
-     "fetchedAt": "2026-12-26T01:27:08.408Z",
+     "fetchedAt": "2026-12-26T01:42:14.133Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:36.000Z"
     }
    },
@@ -23673,14 +23673,14 @@
      "page": "https://stockanalysis.com/etf/mstw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.042Z"
+     "fetchedAt": "2026-12-26T01:42:14.013Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSTW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MSTW/history/",
-     "fetchedAt": "2026-12-26T01:27:08.162Z",
+     "fetchedAt": "2026-12-26T01:42:14.099Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -23930,14 +23930,14 @@
      "page": "https://stockanalysis.com/etf/msty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.121Z"
+     "fetchedAt": "2026-12-26T01:42:14.021Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MSTY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.355Z",
+     "fetchedAt": "2026-12-26T01:42:14.143Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -24176,14 +24176,14 @@
      "page": "https://stockanalysis.com/etf/muy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.310Z"
+     "fetchedAt": "2026-12-26T01:42:17.626Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MUY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MUY/history/",
-     "fetchedAt": "2026-12-26T01:27:15.392Z",
+     "fetchedAt": "2026-12-26T01:42:17.666Z",
      "regularMarketTimeUtc": "2026-12-24T17:54:50.000Z"
     }
    },
@@ -24444,14 +24444,14 @@
      "page": "https://stockanalysis.com/etf/muyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.565Z"
+     "fetchedAt": "2026-12-26T01:42:15.287Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MUYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/MUYY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.701Z",
+     "fetchedAt": "2026-12-26T01:42:15.326Z",
      "regularMarketTimeUtc": "2026-12-24T17:39:34.000Z"
     }
    },
@@ -24701,14 +24701,14 @@
      "page": "https://stockanalysis.com/etf/nfly/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.219Z"
+     "fetchedAt": "2026-12-26T01:42:15.698Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NFLY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NFLY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.399Z",
+     "fetchedAt": "2026-12-26T01:42:15.750Z",
      "regularMarketTimeUtc": "2026-12-24T17:49:20.000Z"
     }
    },
@@ -24969,14 +24969,14 @@
      "page": "https://stockanalysis.com/etf/nugy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.185Z"
+     "fetchedAt": "2026-12-26T01:42:14.531Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NUGY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NUGY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.297Z",
+     "fetchedAt": "2026-12-26T01:42:14.570Z",
      "regularMarketTimeUtc": "2026-12-24T16:54:03.000Z"
     }
    },
@@ -25226,14 +25226,14 @@
      "page": "https://stockanalysis.com/etf/nukx/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.247Z"
+     "fetchedAt": "2026-12-26T01:42:17.573Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NUKX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NUKX/history/",
-     "fetchedAt": "2026-12-26T01:27:15.312Z",
+     "fetchedAt": "2026-12-26T01:42:17.616Z",
      "regularMarketTimeUtc": "2026-12-23T19:39:15.000Z"
     }
    },
@@ -25483,14 +25483,14 @@
      "page": "https://stockanalysis.com/etf/nvdw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.428Z"
+     "fetchedAt": "2026-12-26T01:42:15.226Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NVDW/history/",
-     "fetchedAt": "2026-12-26T01:27:10.607Z",
+     "fetchedAt": "2026-12-26T01:42:15.265Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -25740,14 +25740,14 @@
      "page": "https://stockanalysis.com/etf/nvdy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.858Z"
+     "fetchedAt": "2026-12-26T01:42:15.393Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NVDY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.946Z",
+     "fetchedAt": "2026-12-26T01:42:15.440Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -25997,14 +25997,14 @@
      "page": "https://stockanalysis.com/etf/nvii/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.861Z"
+     "fetchedAt": "2026-12-26T01:42:14.930Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVII?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NVII/history/",
-     "fetchedAt": "2026-12-26T01:27:09.967Z",
+     "fetchedAt": "2026-12-26T01:42:14.973Z",
      "regularMarketTimeUtc": "2026-12-24T17:56:29.000Z"
     }
    },
@@ -26254,14 +26254,14 @@
      "page": "https://stockanalysis.com/etf/nvit/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.067Z"
+     "fetchedAt": "2026-12-26T01:42:16.813Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVIT?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NVIT/history/",
-     "fetchedAt": "2026-12-26T01:27:13.295Z",
+     "fetchedAt": "2026-12-26T01:42:16.852Z",
      "regularMarketTimeUtc": "2026-12-24T14:54:28.000Z"
     }
    },
@@ -26522,14 +26522,14 @@
      "page": "https://stockanalysis.com/etf/nvyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.412Z"
+     "fetchedAt": "2026-12-26T01:42:14.676Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NVYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.554Z",
+     "fetchedAt": "2026-12-26T01:42:14.719Z",
      "regularMarketTimeUtc": "2026-12-24T17:46:06.000Z"
     }
    },
@@ -26779,14 +26779,14 @@
      "page": "https://stockanalysis.com/etf/nyyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.703Z"
+     "fetchedAt": "2026-12-26T01:42:16.801Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NYYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/NYYY/history/",
-     "fetchedAt": "2026-12-26T01:27:13.875Z",
+     "fetchedAt": "2026-12-26T01:42:16.840Z",
      "regularMarketTimeUtc": "2026-12-24T17:55:35.000Z"
     }
    },
@@ -27036,14 +27036,14 @@
      "page": "https://stockanalysis.com/etf/oark/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.831Z"
+     "fetchedAt": "2026-12-26T01:42:15.906Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/OARK?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/OARK/history/",
-     "fetchedAt": "2026-12-26T01:27:11.905Z",
+     "fetchedAt": "2026-12-26T01:42:15.980Z",
      "regularMarketTimeUtc": "2026-12-24T15:54:20.000Z"
     }
    },
@@ -27293,14 +27293,14 @@
      "page": "https://stockanalysis.com/etf/odte/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.308Z"
+     "fetchedAt": "2026-12-26T01:42:17.608Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ODTE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/ODTE/history/",
-     "fetchedAt": "2026-12-26T01:27:15.409Z",
+     "fetchedAt": "2026-12-26T01:42:17.646Z",
      "regularMarketTimeUtc": "2026-12-24T17:12:47.000Z"
     }
    },
@@ -27550,14 +27550,14 @@
      "page": "https://stockanalysis.com/etf/pltw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.585Z"
+     "fetchedAt": "2026-12-26T01:42:15.892Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PLTW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/PLTW/history/",
-     "fetchedAt": "2026-12-26T01:27:11.691Z",
+     "fetchedAt": "2026-12-26T01:42:15.953Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -27807,14 +27807,14 @@
      "page": "https://stockanalysis.com/etf/plty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.067Z"
+     "fetchedAt": "2026-12-26T01:42:15.546Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PLTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/PLTY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.184Z",
+     "fetchedAt": "2026-12-26T01:42:15.586Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -28075,14 +28075,14 @@
      "page": "https://stockanalysis.com/etf/plyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.346Z"
+     "fetchedAt": "2026-12-26T01:42:14.656Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PLYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/PLYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.441Z",
+     "fetchedAt": "2026-12-26T01:42:14.696Z",
      "regularMarketTimeUtc": "2026-12-24T17:20:36.000Z"
     }
    },
@@ -28332,14 +28332,14 @@
      "page": "https://stockanalysis.com/etf/pmmf/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.664Z"
+     "fetchedAt": "2026-12-26T01:42:17.841Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PMMF?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/PMMF/history/",
-     "fetchedAt": "2026-12-26T01:27:15.769Z",
+     "fetchedAt": "2026-12-26T01:42:17.885Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:18.000Z"
     }
    },
@@ -28589,14 +28589,14 @@
      "page": "https://stockanalysis.com/etf/pypy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.605Z"
+     "fetchedAt": "2026-12-26T01:42:15.893Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PYPY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/PYPY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.837Z",
+     "fetchedAt": "2026-12-26T01:42:15.962Z",
      "regularMarketTimeUtc": "2026-12-24T17:02:24.000Z"
     }
    },
@@ -28857,14 +28857,14 @@
      "page": "https://stockanalysis.com/etf/qby/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.319Z"
+     "fetchedAt": "2026-12-26T01:42:14.181Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/QBY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/QBY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.434Z",
+     "fetchedAt": "2026-12-26T01:42:14.222Z",
      "regularMarketTimeUtc": "2026-12-24T17:40:01.000Z"
     }
    },
@@ -29114,14 +29114,14 @@
      "page": "https://stockanalysis.com/etf/qdte/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.090Z"
+     "fetchedAt": "2026-12-26T01:42:16.664Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/QDTE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/QDTE/history/",
-     "fetchedAt": "2026-12-26T01:27:13.396Z",
+     "fetchedAt": "2026-12-26T01:42:16.705Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -29371,14 +29371,14 @@
      "page": "https://stockanalysis.com/etf/qdty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.032Z"
+     "fetchedAt": "2026-12-26T01:42:16.527Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/QDTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/QDTY/history/",
-     "fetchedAt": "2026-12-26T01:27:13.095Z",
+     "fetchedAt": "2026-12-26T01:42:16.568Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:59.000Z"
     }
    },
@@ -29628,14 +29628,14 @@
      "page": "https://stockanalysis.com/etf/qqqy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.517Z"
+     "fetchedAt": "2026-12-26T01:42:16.782Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/QQQY/history/",
-     "fetchedAt": "2026-12-26T01:27:13.795Z",
+     "fetchedAt": "2026-12-26T01:42:16.824Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -29885,14 +29885,14 @@
      "page": "https://stockanalysis.com/etf/rbly/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.137Z"
+     "fetchedAt": "2026-12-26T01:42:15.098Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RBLY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RBLY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.311Z",
+     "fetchedAt": "2026-12-26T01:42:15.139Z",
      "regularMarketTimeUtc": "2026-12-24T17:58:33.000Z"
     }
    },
@@ -30142,14 +30142,14 @@
      "page": "https://stockanalysis.com/etf/rdte/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.826Z"
+     "fetchedAt": "2026-12-26T01:42:16.471Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RDTE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RDTE/history/",
-     "fetchedAt": "2026-12-26T01:27:12.972Z",
+     "fetchedAt": "2026-12-26T01:42:16.518Z",
      "regularMarketTimeUtc": "2026-12-24T17:53:13.000Z"
     }
    },
@@ -30399,14 +30399,14 @@
      "page": "https://stockanalysis.com/etf/rdty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.465Z"
+     "fetchedAt": "2026-12-26T01:42:16.331Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RDTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RDTY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.548Z",
+     "fetchedAt": "2026-12-26T01:42:16.371Z",
      "regularMarketTimeUtc": "2026-12-24T17:50:06.000Z"
     }
    },
@@ -30656,14 +30656,14 @@
      "page": "https://stockanalysis.com/etf/rdyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.976Z"
+     "fetchedAt": "2026-12-26T01:42:14.491Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RDYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RDYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.196Z",
+     "fetchedAt": "2026-12-26T01:42:14.532Z",
      "regularMarketTimeUtc": "2026-12-24T17:30:35.000Z"
     }
    },
@@ -30924,14 +30924,14 @@
      "page": "https://stockanalysis.com/etf/rgyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.066Z"
+     "fetchedAt": "2026-12-26T01:42:14.020Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RGYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RGYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.250Z",
+     "fetchedAt": "2026-12-26T01:42:14.111Z",
      "regularMarketTimeUtc": "2026-12-24T17:10:14.000Z"
     }
    },
@@ -31192,14 +31192,14 @@
      "page": "https://stockanalysis.com/etf/rtyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.472Z"
+     "fetchedAt": "2026-12-26T01:42:14.216Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/RTYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/RTYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.556Z",
+     "fetchedAt": "2026-12-26T01:42:14.273Z",
      "regularMarketTimeUtc": "2026-12-24T17:22:07.000Z"
     }
    },
@@ -31449,14 +31449,14 @@
      "page": "https://stockanalysis.com/etf/sdty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.497Z"
+     "fetchedAt": "2026-12-26T01:42:17.190Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SDTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SDTY/history/",
-     "fetchedAt": "2026-12-26T01:27:14.736Z",
+     "fetchedAt": "2026-12-26T01:42:17.231Z",
      "regularMarketTimeUtc": "2026-12-24T17:27:36.000Z"
     }
    },
@@ -31717,18 +31717,18 @@
      "page": "https://stockanalysis.com/etf/semy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.779Z"
+     "fetchedAt": "2026-12-26T01:42:14.379Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SEMY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SEMY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.932Z",
+     "fetchedAt": "2026-12-26T01:42:14.429Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:50.000Z"
     }
    },
-   "aum": 25540000,
+   "aum": 25240000,
    "avgDailyDollarVol": 265649,
    "inceptionDate": "2025-11-18",
    "fundAgeDays": 401,
@@ -31737,7 +31737,7 @@
     "inceptionSource": "StockAnalysis ETF overview (Inception)",
     "inceptionUrl": "https://stockanalysis.com/etf/semy/__data.json",
     "aumSource": "StockAnalysis ETF overview (Assets)",
-    "aumText": "$25.54M",
+    "aumText": "$25.24M",
     "aumUrl": "https://stockanalysis.com/etf/semy/__data.json",
     "dollarVolumeDays": 20,
     "dollarVolumeWindow": {
@@ -31974,14 +31974,14 @@
      "page": "https://stockanalysis.com/etf/slty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.019Z"
+     "fetchedAt": "2026-12-26T01:42:15.033Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SLTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SLTY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.146Z",
+     "fetchedAt": "2026-12-26T01:42:15.073Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:51.000Z"
     }
    },
@@ -32231,14 +32231,14 @@
      "page": "https://stockanalysis.com/etf/slvx/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.044Z"
+     "fetchedAt": "2026-12-26T01:42:16.958Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SLVX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SLVX/history/",
-     "fetchedAt": "2026-12-26T01:27:14.271Z",
+     "fetchedAt": "2026-12-26T01:42:17.069Z",
      "regularMarketTimeUtc": "2026-12-24T17:14:52.000Z"
     }
    },
@@ -32488,14 +32488,14 @@
      "page": "https://stockanalysis.com/etf/smcy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.177Z"
+     "fetchedAt": "2026-12-26T01:42:14.499Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SMCY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SMCY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.245Z",
+     "fetchedAt": "2026-12-26T01:42:14.549Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -32756,14 +32756,14 @@
      "page": "https://stockanalysis.com/etf/smyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:08.778Z"
+     "fetchedAt": "2026-12-26T01:42:14.359Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SMYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SMYY/history/",
-     "fetchedAt": "2026-12-26T01:27:08.890Z",
+     "fetchedAt": "2026-12-26T01:42:14.401Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:48.000Z"
     }
    },
@@ -33013,14 +33013,14 @@
      "page": "https://stockanalysis.com/etf/snoy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.646Z"
+     "fetchedAt": "2026-12-26T01:42:15.337Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SNOY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SNOY/history/",
-     "fetchedAt": "2026-12-26T01:27:10.818Z",
+     "fetchedAt": "2026-12-26T01:42:15.379Z",
      "regularMarketTimeUtc": "2026-12-24T17:56:47.000Z"
     }
    },
@@ -33281,18 +33281,18 @@
      "page": "https://stockanalysis.com/etf/spci/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.835Z"
+     "fetchedAt": "2026-12-26T01:42:16.092Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPCI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/SPCI/history/",
-     "fetchedAt": "2026-12-26T01:27:12.076Z",
+     "fetchedAt": "2026-12-26T01:42:16.142Z",
      "regularMarketTimeUtc": "2026-12-24T17:53:41.000Z"
     }
    },
-   "aum": 4990000,
+   "aum": 5020000,
    "avgDailyDollarVol": 56696,
    "inceptionDate": "2026-03-12",
    "fundAgeDays": 287,
@@ -33301,7 +33301,7 @@
     "inceptionSource": "StockAnalysis ETF overview (Inception)",
     "inceptionUrl": "https://stockanalysis.com/etf/spci/__data.json",
     "aumSource": "StockAnalysis ETF overview (Assets)",
-    "aumText": "$4.99M",
+    "aumText": "$5.02M",
     "aumUrl": "https://stockanalysis.com/etf/spci/__data.json",
     "dollarVolumeDays": 20,
     "dollarVolumeWindow": {
@@ -33538,14 +33538,14 @@
      "page": "https://stockanalysis.com/etf/tdax/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.911Z"
+     "fetchedAt": "2026-12-26T01:42:17.337Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TDAX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TDAX/history/",
-     "fetchedAt": "2026-12-26T01:27:14.991Z",
+     "fetchedAt": "2026-12-26T01:42:17.382Z",
      "regularMarketTimeUtc": "2026-12-24T17:55:14.000Z"
     }
    },
@@ -33795,14 +33795,14 @@
      "page": "https://stockanalysis.com/etf/test/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.541Z"
+     "fetchedAt": "2026-12-26T01:42:17.199Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TEST?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TEST/history/",
-     "fetchedAt": "2026-12-26T01:27:14.685Z",
+     "fetchedAt": "2026-12-26T01:42:17.242Z",
      "regularMarketTimeUtc": "2026-12-24T16:24:02.000Z"
     }
    },
@@ -34052,14 +34052,14 @@
      "page": "https://stockanalysis.com/etf/topw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.425Z"
+     "fetchedAt": "2026-12-26T01:42:16.317Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TOPW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TOPW/history/",
-     "fetchedAt": "2026-12-26T01:27:12.503Z",
+     "fetchedAt": "2026-12-26T01:42:16.359Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -34320,14 +34320,14 @@
      "page": "https://stockanalysis.com/etf/tqqy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.074Z"
+     "fetchedAt": "2026-12-26T01:42:16.082Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TQQY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TQQY/history/",
-     "fetchedAt": "2026-12-26T01:27:12.169Z",
+     "fetchedAt": "2026-12-26T01:42:16.132Z",
      "regularMarketTimeUtc": "2026-12-24T17:02:44.000Z"
     }
    },
@@ -34577,14 +34577,14 @@
      "page": "https://stockanalysis.com/etf/tsii/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.199Z"
+     "fetchedAt": "2026-12-26T01:42:15.106Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSII?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSII/history/",
-     "fetchedAt": "2026-12-26T01:27:10.372Z",
+     "fetchedAt": "2026-12-26T01:42:15.164Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -34834,14 +34834,14 @@
      "page": "https://stockanalysis.com/etf/tslw/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.183Z"
+     "fetchedAt": "2026-12-26T01:42:15.619Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSLW?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSLW/history/",
-     "fetchedAt": "2026-12-26T01:27:11.279Z",
+     "fetchedAt": "2026-12-26T01:42:15.663Z",
      "regularMarketTimeUtc": "2026-12-24T17:47:13.000Z"
     }
    },
@@ -35091,14 +35091,14 @@
      "page": "https://stockanalysis.com/etf/tsly/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.944Z"
+     "fetchedAt": "2026-12-26T01:42:15.478Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSLY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSLY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.082Z",
+     "fetchedAt": "2026-12-26T01:42:15.520Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -35348,14 +35348,14 @@
      "page": "https://stockanalysis.com/etf/tsmy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.143Z"
+     "fetchedAt": "2026-12-26T01:42:15.580Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSMY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSMY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.231Z",
+     "fetchedAt": "2026-12-26T01:42:15.621Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:40.000Z"
     }
    },
@@ -35605,14 +35605,14 @@
      "page": "https://stockanalysis.com/etf/tsyx/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.077Z"
+     "fetchedAt": "2026-12-26T01:42:17.450Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSYX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSYX/history/",
-     "fetchedAt": "2026-12-26T01:27:15.151Z",
+     "fetchedAt": "2026-12-26T01:42:17.488Z",
      "regularMarketTimeUtc": "2026-12-24T17:34:14.000Z"
     }
    },
@@ -35873,14 +35873,14 @@
      "page": "https://stockanalysis.com/etf/tsyy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.296Z"
+     "fetchedAt": "2026-12-26T01:42:14.636Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSYY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/TSYY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.414Z",
+     "fetchedAt": "2026-12-26T01:42:14.680Z",
      "regularMarketTimeUtc": "2026-12-24T17:11:56.000Z"
     }
    },
@@ -36130,14 +36130,14 @@
      "page": "https://stockanalysis.com/etf/ulty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.604Z"
+     "fetchedAt": "2026-12-26T01:42:14.781Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/ULTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/ULTY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.721Z",
+     "fetchedAt": "2026-12-26T01:42:14.824Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -36387,14 +36387,14 @@
      "page": "https://stockanalysis.com/etf/usoy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.278Z"
+     "fetchedAt": "2026-12-26T01:42:15.719Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/USOY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/USOY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.453Z",
+     "fetchedAt": "2026-12-26T01:42:15.762Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:45.000Z"
     }
    },
@@ -36644,14 +36644,14 @@
      "page": "https://stockanalysis.com/etf/vaic/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:16.114Z"
+     "fetchedAt": "2026-12-26T01:42:18.051Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/VAIC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/VAIC/history/",
-     "fetchedAt": "2026-12-26T01:27:16.200Z",
+     "fetchedAt": "2026-12-26T01:42:18.094Z",
      "regularMarketTimeUtc": "2026-12-23T15:15:42.000Z"
     }
    },
@@ -36901,14 +36901,14 @@
      "page": "https://stockanalysis.com/etf/vaie/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.248Z"
+     "fetchedAt": "2026-12-26T01:42:17.472Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/VAIE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/VAIE/history/",
-     "fetchedAt": "2026-12-26T01:27:15.353Z",
+     "fetchedAt": "2026-12-26T01:42:17.511Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:42.000Z"
     }
    },
@@ -37158,14 +37158,14 @@
      "page": "https://stockanalysis.com/etf/wdte/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.708Z"
+     "fetchedAt": "2026-12-26T01:42:16.819Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WDTE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/WDTE/history/",
-     "fetchedAt": "2026-12-26T01:27:13.932Z",
+     "fetchedAt": "2026-12-26T01:42:16.862Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:45.000Z"
     }
    },
@@ -37415,14 +37415,14 @@
      "page": "https://stockanalysis.com/etf/week/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.726Z"
+     "fetchedAt": "2026-12-26T01:42:17.894Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WEEK?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/WEEK/history/",
-     "fetchedAt": "2026-12-26T01:27:16.227Z",
+     "fetchedAt": "2026-12-26T01:42:17.944Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:48.000Z"
     }
    },
@@ -37672,14 +37672,14 @@
      "page": "https://stockanalysis.com/etf/wepn/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.441Z"
+     "fetchedAt": "2026-12-26T01:42:17.688Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WEPN?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/WEPN/history/",
-     "fetchedAt": "2026-12-26T01:27:15.525Z",
+     "fetchedAt": "2026-12-26T01:42:17.731Z",
      "regularMarketTimeUtc": "2026-12-24T17:44:41.000Z"
     }
    },
@@ -37929,14 +37929,14 @@
      "page": "https://stockanalysis.com/etf/wmti/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:13.089Z"
+     "fetchedAt": "2026-12-26T01:42:16.632Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WMTI?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/WMTI/history/",
-     "fetchedAt": "2026-12-26T01:27:13.347Z",
+     "fetchedAt": "2026-12-26T01:42:16.673Z",
      "regularMarketTimeUtc": "2026-12-24T17:55:00.000Z"
     }
    },
@@ -38186,14 +38186,14 @@
      "page": "https://stockanalysis.com/etf/wntr/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.647Z"
+     "fetchedAt": "2026-12-26T01:42:14.821Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WNTR?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/WNTR/history/",
-     "fetchedAt": "2026-12-26T01:27:09.790Z",
+     "fetchedAt": "2026-12-26T01:42:14.870Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -38454,14 +38454,14 @@
      "page": "https://stockanalysis.com/etf/xbty/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.606Z"
+     "fetchedAt": "2026-12-26T01:42:14.801Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XBTY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/XBTY/history/",
-     "fetchedAt": "2026-12-26T01:27:09.765Z",
+     "fetchedAt": "2026-12-26T01:42:14.844Z",
      "regularMarketTimeUtc": "2026-12-24T17:41:17.000Z"
     }
    },
@@ -38711,14 +38711,14 @@
      "page": "https://stockanalysis.com/etf/xdte/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.803Z"
+     "fetchedAt": "2026-12-26T01:42:17.330Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XDTE?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/XDTE/history/",
-     "fetchedAt": "2026-12-26T01:27:14.948Z",
+     "fetchedAt": "2026-12-26T01:42:17.373Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:50.000Z"
     }
    },
@@ -38968,14 +38968,14 @@
      "page": "https://stockanalysis.com/etf/xomo/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.546Z"
+     "fetchedAt": "2026-12-26T01:42:16.381Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XOMO?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/XOMO/history/",
-     "fetchedAt": "2026-12-26T01:27:12.636Z",
+     "fetchedAt": "2026-12-26T01:42:16.421Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -39225,14 +39225,14 @@
      "page": "https://stockanalysis.com/etf/xyzy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.859Z"
+     "fetchedAt": "2026-12-26T01:42:15.425Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XYZY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/XYZY/history/",
-     "fetchedAt": "2026-12-26T01:27:11.004Z",
+     "fetchedAt": "2026-12-26T01:42:15.467Z",
      "regularMarketTimeUtc": "2026-12-24T16:22:30.000Z"
     }
    },
@@ -39482,14 +39482,14 @@
      "page": "https://stockanalysis.com/etf/ybit/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.642Z"
+     "fetchedAt": "2026-12-26T01:42:14.818Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YBIT?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YBIT/history/",
-     "fetchedAt": "2026-12-26T01:27:09.818Z",
+     "fetchedAt": "2026-12-26T01:42:14.858Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -39739,14 +39739,14 @@
      "page": "https://stockanalysis.com/etf/ybtc/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:10.264Z"
+     "fetchedAt": "2026-12-26T01:42:15.183Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YBTC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YBTC/history/",
-     "fetchedAt": "2026-12-26T01:27:10.508Z",
+     "fetchedAt": "2026-12-26T01:42:15.232Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:44.000Z"
     }
    },
@@ -39996,14 +39996,14 @@
      "page": "https://stockanalysis.com/etf/yeth/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:09.486Z"
+     "fetchedAt": "2026-12-26T01:42:14.729Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YETH?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YETH/history/",
-     "fetchedAt": "2026-12-26T01:27:09.607Z",
+     "fetchedAt": "2026-12-26T01:42:14.769Z",
      "regularMarketTimeUtc": "2026-12-24T17:44:34.000Z"
     }
    },
@@ -40253,14 +40253,14 @@
      "page": "https://stockanalysis.com/etf/ymag/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:12.201Z"
+     "fetchedAt": "2026-12-26T01:42:16.215Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YMAG?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YMAG/history/",
-     "fetchedAt": "2026-12-26T01:27:12.347Z",
+     "fetchedAt": "2026-12-26T01:42:16.256Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -40510,14 +40510,14 @@
      "page": "https://stockanalysis.com/etf/ymax/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:11.220Z"
+     "fetchedAt": "2026-12-26T01:42:15.688Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YMAX?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YMAX/history/",
-     "fetchedAt": "2026-12-26T01:27:11.344Z",
+     "fetchedAt": "2026-12-26T01:42:15.727Z",
      "regularMarketTimeUtc": "2026-12-24T18:00:00.000Z"
     }
    },
@@ -40767,14 +40767,14 @@
      "page": "https://stockanalysis.com/etf/yqqq/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.354Z"
+     "fetchedAt": "2026-12-26T01:42:17.087Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YQQQ?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YQQQ/history/",
-     "fetchedAt": "2026-12-26T01:27:14.450Z",
+     "fetchedAt": "2026-12-26T01:42:17.137Z",
      "regularMarketTimeUtc": "2026-12-24T17:38:24.000Z"
     }
    },
@@ -41024,14 +41024,14 @@
      "page": "https://stockanalysis.com/etf/yram/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:15.079Z"
+     "fetchedAt": "2026-12-26T01:42:17.484Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YRAM?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YRAM/history/",
-     "fetchedAt": "2026-12-26T01:27:15.216Z",
+     "fetchedAt": "2026-12-26T01:42:17.529Z",
      "regularMarketTimeUtc": "2026-12-24T17:33:18.000Z"
     }
    },
@@ -41281,14 +41281,14 @@
      "page": "https://stockanalysis.com/etf/yspc/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.439Z"
+     "fetchedAt": "2026-12-26T01:42:17.155Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YSPC?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YSPC/history/",
-     "fetchedAt": "2026-12-26T01:27:14.554Z",
+     "fetchedAt": "2026-12-26T01:42:17.200Z",
      "regularMarketTimeUtc": "2026-12-24T17:59:44.000Z"
     }
    },
@@ -41549,14 +41549,14 @@
      "page": "https://stockanalysis.com/etf/yspy/dividend/",
      "provider": "StockAnalysis (S&P Global Market Intelligence)",
      "frequency": "Weekly",
-     "fetchedAt": "2026-12-26T01:27:14.192Z"
+     "fetchedAt": "2026-12-26T01:42:17.056Z"
     },
     "prices": {
      "source": "Yahoo Finance",
      "url": "https://query1.finance.yahoo.com/v8/finance/chart/YSPY?range=6mo&interval=1d&events=split",
      "fallbackUrl": null,
      "page": "https://finance.yahoo.com/quote/YSPY/history/",
-     "fetchedAt": "2026-12-26T01:27:14.399Z",
+     "fetchedAt": "2026-12-26T01:42:17.099Z",
      "regularMarketTimeUtc": "2026-12-24T17:57:59.000Z"
     }
    },
