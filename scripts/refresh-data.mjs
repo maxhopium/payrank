@@ -673,6 +673,13 @@ async function main() {
 
     const windowDistSum = win.reduce((s, d) => s + d.amt, 0);
     const last12 = divs.slice(-12);
+    // Keep every window payout (a 12-week span can contain 13 or 14 weekly ex-dates) plus the last 12
+    // distributions used for payout stability. Capping hist at 12 dropped the earliest window payout
+    // and made the performance chart total return diverge from the published tr.
+    const histByEx = new Map();
+    for (const d of last12) histByEx.set(d.ex, d);
+    for (const d of win) histByEx.set(d.ex, d);
+    const histDivs = [...histByEx.values()].sort((a, b) => (a.ex < b.ex ? -1 : a.ex > b.ex ? 1 : 0));
     const amounts = last12.map((d) => d.amt);
     const cv = sampleCv(amounts);
     const last4 = amounts.slice(-4), prev4 = amounts.slice(-8, -4);
@@ -697,8 +704,8 @@ async function main() {
       annualizedYieldPct: r2(last4Avg * 52 / endPrice * 100),
       last4Avg: r5(last4Avg), prev4Avg: r5(prev4Avg), trend, trendChangePct: r2(chg),
       u: inferUnderlying(t, name),
-      hist: last12.map((d) => [d.ex, d.amt, d.pay || null]),
-      payouts: last12.map((d) => ({ d: d.ex, pay: d.pay || null, a: d.amt })),
+      hist: histDivs.map((d) => [d.ex, d.amt, d.pay || null]),
+      payouts: histDivs.map((d) => ({ d: d.ex, pay: d.pay || null, a: d.amt })),
       winDates: win.map((d) => d.ex), prices,
       splitInWindow: split ? split.ratio : null, priceSource,
       sources: {
@@ -875,6 +882,8 @@ async function main() {
   const block = S + "\nfunction payrankMeta() { return " + JSON.stringify(meta) + "; }\nfunction payrankDates() { return " + JSON.stringify(windowDates) + "; }\nfunction payrankUnderlying() { return " + JSON.stringify(underlyingPrices) + "; }\nfunction payrankUnderlyingDivs() { return " + JSON.stringify(underlyingDividends) + "; }\nfunction payrankProfiles() { return " + JSON.stringify(underlyingProfiles) + "; }\nfunction verifiedFunds() { return [\n" + rows.join(",\n") + "\n].map(function (f) { return Object.assign({}, f); }); }\n" + E;
   html = html.slice(0, html.indexOf(S)) + block + html.slice(html.indexOf(E) + E.length);
   html = html.replace(/(id="windowPill">)[^<]*(<)/, (m0, a, b) => a + windowLabel + b);
+  html = html.replace(/Showing \d+ weekly-pay ETFs/, "Showing " + included.length + " weekly-pay ETFs");
+  html = html.replace(/rank all \d+ weekly-pay funds/, "rank all " + included.length + " weekly-pay funds");
 
   if (DRY) { console.log("Dry run: no files written."); }
   else {

@@ -266,7 +266,7 @@ const synFall = T.perfSeries({ start: 10, prices: [10, 10, 8], hist: [["2026-10-
 eq("v16 falling-price reinvested total ($880) trails cash total ($900)", synFall.points[2].dollarReinvTotal < synFall.points[2].dollarTotal && Math.abs(synFall.points[2].dollarReinvTotal - 880) < 0.01 ? 1 : 0, 1);
 eq("v16 falling-price reinvested % (-12.0%) matches exact math", synFall.points[2].pctReinvTotal, -12, 0.01);
 
-// All 151 real funds: reinvShares > startShares, all reinvested fields finite
+// All live verified funds: reinvShares > startShares, all reinvested fields finite
 let reinvAllOk = true;
 for (const f of vf) {
   const s = T.perfSeries(f, dates);
@@ -304,7 +304,7 @@ for (const f of vf) {
 }
 eq("v17 every distribution has a payment date on or after its ex-dividend date", badPay === 0 && distN > 0 ? 1 : 0, 1);
 eq("v17 data-sources hist and payouts match embedded payment dates", srcMismatch, 0);
-eq("v17 every fund lists 8 to 12 recent distributions", vf.every(f => Array.isArray(f.hist) && f.hist.length >= 8 && f.hist.length <= 12) ? 1 : 0, 1);
+eq("v17 every fund lists recent distributions covering every window payout", vf.every(f => Array.isArray(f.hist) && f.hist.length >= 8 && Array.isArray(f.winDates) && f.winDates.every(d => f.hist.some(h => h[0] === d))) ? 1 : 0, 1);
 eq("v17 distribution count equals the sum of fund histories and averages at least 10 per fund", distN === vf.reduce((n, f) => n + (f.hist || []).length, 0) && distN >= vf.length * 10 ? 1 : 0, 1);
 const latestEx = vf.map(f => (f.hist || []).map(h => h[0]).sort().pop() || "");
 const recentCut = new Date(Date.parse(meta.windowEnd + "T00:00:00Z") - 8 * 86400000).toISOString().slice(0, 10);
@@ -569,7 +569,7 @@ eq("character tags use squared 2px corners and distinct dark/light colors", /\.c
 
 // ---- PayRank Character Tags, Sharp Labels, Theme Toggle, and Banned Copy ----
 const tagCounts = T.characterTagCounts(vlist);
-eq("personas: all 9 personas are represented across the 143 funds", T.CHARACTER_TAG_ORDER.length === 9 && T.CHARACTER_TAG_ORDER.every(k => tagCounts[k] > 0) ? 1 : 0, 1);
+eq("personas: all 9 personas are represented across the live fund universe", T.CHARACTER_TAG_ORDER.length === 9 && T.CHARACTER_TAG_ORDER.every(k => tagCounts[k] > 0) ? 1 : 0, 1);
 eq("personas: names are exactly the 9-persona roster", T.CHARACTER_TAG_ORDER.map(k => T.CHARACTER_TAGS[k]).join("|"), "Dead Man Walking|Honeypot|Ronin|Highlander|Prodigy|Kaiju|Chrono|Cipher|Basalt");
 eq("personas: old persona names (Yield Trap, Rookie, Heavyweight, Cash Cow) are gone from the roster, filter, and rule note", !/(Yield Trap|Rookie|Heavyweight|Cash Cow)/.test(JSON.stringify(T.CHARACTER_TAGS) + dmNote) ? 1 : 0, 1);
 eq("personas: Dead Man Walking count matches closureRiskOf exactly", tagCounts.dmw, vlist.filter(r => T.closureRiskOf(r)).length);
@@ -591,14 +591,14 @@ eq("personas: priority order DMW > Honeypot > Ronin > Highlander > Prodigy > Kai
 {
   const personaCounts = T.characterTagCounts(vlist);
   const untagged = vlist.filter(r => !T.getCharacterTag(r)).length;
-  eq("personas: distribution sums to all 143 funds", T.CHARACTER_TAG_ORDER.reduce((a, k) => a + personaCounts[k], 0) + untagged, vlist.length);
+  eq("personas: distribution sums to every live fund", T.CHARACTER_TAG_ORDER.reduce((a, k) => a + personaCounts[k], 0) + untagged, vlist.length);
   eq("personas: Ronin is exactly the 6 inverse/short funds (WNTR FIAT DIPS SLTY YQQQ CRSH)", vlist.filter(r => T.getCharacterTag(r) === "ronin").map(r => r.ticker).sort().join(" "), "CRSH DIPS FIAT SLTY WNTR YQQQ");
   eq("personas: no Dead Man Walking fund carries another persona", vlist.filter(r => T.closureRiskOf(r)).every(r => T.getCharacterTag(r) === "dmw") ? 1 : 0, 1);
 }
 eq("character tags: every tagged fund has a non-empty plain-English tooltip without banned abbreviations", vlist.filter(r => T.getCharacterTag(r)).every(r => { const tip = T.characterTagTip(r); return tip.length > 20 && !/\b(Sep|Dec|12W|CV|NAV|ROC|sh|avg|Ann\.|n\/a|vs\.)\b|\bEst\./i.test(tip); }) ? 1 : 0, 1);
 eq("boring labels eliminated: zero All-Rounder, Steady Anchor, Rising Contender, Cold Streak, or Middle of the Pack", !/(All-Rounder|Steady Anchor|Rising Contender|Cold Streak|Middle of the Pack)/.test(htmlSrc) ? 1 : 0, 1);
 eq("banned copy and privacy strings absent from index.html", !/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(htmlSrc) ? 1 : 0, 1);
-eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-143" ? 1 : 0, 1);
+eq("data version matches the live window end and fund count", dmMeta.dataVersion === meta.windowEnd + "-v24-" + vf.length && meta.dataVersion === dmMeta.dataVersion ? 1 : 0, 1);
 
 // ---- Smooth Scale & Liquidity Debuff ----
 {
@@ -622,7 +622,7 @@ eq("data version is 2026-12-18-v24-143", dmMeta.dataVersion === "2026-12-18-v24-
   eq("scale debuff: tiny mature fund at floors takes the full 25 pts", pen(5e5, 1e4, 400), 25, 1e-9);
   eq("scale debuff: tiny fund 90 days old or younger takes at most 12 pts", pen(5e5, 1e4, 60), 12, 1e-9);
   eq("scale debuff: penalty grows as AUM shrinks (monotonic)", pen(20e6, 3e5, 400) < pen(10e6, 3e5, 400) && pen(10e6, 3e5, 400) < pen(2e6, 3e5, 400) ? 1 : 0, 1);
-  eq("scale debuff: all 143 funds present on the tier list", vlist.length === 143 && vlist.every(r => /^[SABCDF]$/.test(r.tier)) ? 1 : 0, 1);
+  eq("scale debuff: every live fund is present on the tier list", vlist.length === vf.length && vlist.length === meta.fundCount && vlist.every(r => /^[SABCDF]$/.test(r.tier)) ? 1 : 0, 1);
   eq("scale debuff: zero Dead Man Walking funds in S-Tier or A-Tier", vlist.filter(r => T.closureRiskOf(r) && (r.tier === "S" || r.tier === "A")).length, 0);
   eq("scale debuff: effective score = raw score - debuff (clamped at 0)", vlist.every(r => Math.abs(r.score - Math.max(0, r.rawScore - r.debuffPts)) < 1e-9) ? 1 : 0, 1);
   const byRank = vlist.slice().sort((a, b) => a.rank - b.rank);

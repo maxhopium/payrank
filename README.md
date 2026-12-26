@@ -4,11 +4,11 @@
 
 **Weekly-Pay ETFs, Ranked Every Friday.**
 
-**PayRank is active.** Every Friday after the U.S. market close, a GitHub Actions workflow refreshes the data, so the rankings track the latest trailing 12 weeks. GitHub Pages serves `index.html` from the repository root at [https://maxhopium.github.io/payrank/](https://maxhopium.github.io/payrank/). The current window covers closing prices for September 24 – December 17, 2026 (60 trading days).
+**PayRank is active.** Every Friday after the U.S. market close, a GitHub Actions workflow refreshes the data, so the rankings track the latest trailing 12 weeks. GitHub Pages serves `index.html` from the repository root at [https://maxhopium.github.io/payrank/](https://maxhopium.github.io/payrank/). The current window covers closing prices for October 1 – December 24, 2026 (60 trading days).
 
 ## What's on the site
 
-The rankings currently include **151 verified weekly-pay ETFs**. `scripts/refresh-data.mjs` discovers candidates from the StockAnalysis weekly dividend ETF list (158 listed). A fund is included when StockAnalysis lists its payout frequency as weekly and it has 10 to 14 distributions with ex-dividend dates in the trailing 12-week window (after the window-start close through the window end), with a median gap of 4 to 10 days between those dates. Twice-weekly funds and funds that are too new — fewer than 10 distributions in the window, or a first trade after the window start — are left out. The current list excludes 7 funds. Every exclusion, with the reason, is logged in `data-sources.json`.
+The rankings currently include **144 verified weekly-pay ETFs**. `scripts/refresh-data.mjs` discovers candidates from the StockAnalysis weekly dividend ETF list (158 listed). A fund is included when StockAnalysis lists its payout frequency as weekly and it has 10 to 14 distributions with ex-dividend dates in the trailing 12-week window (after the window-start close through the window end), with a median gap of 4 to 10 days between those dates. Twice-weekly funds and funds that are too new — fewer than 10 distributions in the window, or a first trade after the window start — are left out. The current list excludes 14 funds. Every exclusion, with the reason, is logged in `data-sources.json`.
 
 The home page shows:
 
