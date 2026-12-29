@@ -19,6 +19,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (d.method === "Log.entryAdded" && d.params.entry.level === "error") errors.push(d.params.entry.text);
   };
   const send = (method, params = {}) => new Promise(r => { const i = ++id; pending[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+  let navSeq = 0;
+  const bust = (u) => u + (u.includes("?") ? "&" : "?") + "smoke=" + (++navSeq);
   const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
   await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
   const url = "file://" + __dirname + "/index.html";
@@ -415,8 +417,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     check(p.label + ": zero banned copy, privacy leaks, or personal identifiers", !bannedHit);
 
     // Light/dark mode toggle check
+    await send("Page.navigate", { url: bust(p.u) }); await sleep(350);
+    for (let i = 0; i < 25; i++) {
+      let ready = false;
+      try { ready = await ev("document.readyState === 'complete'"); } catch (e) { ready = false; }
+      if (ready) break;
+      await sleep(120);
+    }
     await ev("localStorage.setItem('payrank_theme', 'dark')");
-    await send("Page.navigate", { url: p.u }); await sleep(350);
+    await send("Page.navigate", { url: bust(p.u) }); await sleep(350);
+    for (let i = 0; i < 25; i++) {
+      let ready = false;
+      try { ready = await ev("document.readyState === 'complete' && document.documentElement.getAttribute('data-theme') === 'dark'"); } catch (e) { ready = false; }
+      if (ready) break;
+      await sleep(120);
+    }
     const darkBg = await ev("getComputedStyle(document.body).backgroundColor");
     await ev("document.getElementById('themeToggle').click()"); await sleep(150);
     const lightState = JSON.parse(await ev("JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('payrank_theme'), bg: getComputedStyle(document.body).backgroundColor })"));
@@ -462,8 +477,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         check(p.label + ": deep-dive cross-link present when the folder exists", hasDeep);
       }
     }
+    await send("Page.navigate", { url: bust(p.u) }); await sleep(350);
+    for (let i = 0; i < 25; i++) {
+      let ready = false;
+      try { ready = await ev("document.readyState === 'complete'"); } catch (e) { ready = false; }
+      if (ready) break;
+      await sleep(120);
+    }
     await ev("localStorage.setItem('payrank_theme', 'dark')");
-    await send("Page.navigate", { url: p.u }); await sleep(350);
+    await send("Page.navigate", { url: bust(p.u) }); await sleep(350);
+    for (let i = 0; i < 25; i++) {
+      let ready = false;
+      try { ready = await ev("document.readyState === 'complete' && document.documentElement.getAttribute('data-theme') === 'dark'"); } catch (e) { ready = false; }
+      if (ready) break;
+      await sleep(120);
+    }
     const darkBg = await ev("getComputedStyle(document.body).backgroundColor");
     await ev("document.getElementById('themeToggle').click()"); await sleep(150);
     const lightState = JSON.parse(await ev("JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('payrank_theme'), bg: getComputedStyle(document.body).backgroundColor })"));
@@ -540,12 +568,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (const theme of ["dark", "light"]) {
       for (const p of pages) {
         await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-        await send("Page.navigate", { url: p.u }); await sleep(500);
+        await send("Page.navigate", { url: bust(p.u) }); await sleep(500);
         await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + ")");
         for (const hash of p.hashes) {
-          await send("Page.navigate", { url: p.u + "?v=" + theme + hash }); await sleep(550);
+          await send("Page.navigate", { url: bust(p.u) + "&v=" + theme + hash }); await sleep(550);
           await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")");
-          await send("Page.navigate", { url: p.u + "?v=" + theme + "b" + hash }); await sleep(550);
+          await send("Page.navigate", { url: bust(p.u) + "&v=" + theme + "b" + hash }); await sleep(550);
+          for (let attempt = 0; attempt < 3; attempt++) {
+            let matched = false;
+            for (let i = 0; i < 25; i++) {
+              try { matched = await ev("document.readyState === 'complete' && document.documentElement.getAttribute('data-theme') === " + JSON.stringify(theme) + " && localStorage.getItem('payrank_theme') === " + JSON.stringify(theme)); } catch (e) { matched = false; }
+              if (matched) break;
+              await sleep(120);
+            }
+            if (matched) break;
+            try { await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + ")"); } catch (e) {}
+            await send("Page.navigate", { url: bust(p.u) + "&v=" + theme + "r" + attempt + hash });
+            await sleep(400);
+          }
           const where = theme + " " + p.label + (hash ? " " + hash : "");
           for (const vp of vps) {
             await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
