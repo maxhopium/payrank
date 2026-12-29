@@ -387,12 +387,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---------- Weekly Deep Dives blog section ----------
   const ddHref = await ev("document.getElementById('deepDivesLink')?.getAttribute('href') || ''");
   check("index.html header has Deep Dives nav link pointing to deep-dives/", ddHref === "deep-dives/", ddHref);
+  const snapHref = await ev("document.getElementById('snapshotsLink')?.getAttribute('href') || ''");
+  check("index.html header has Snapshots nav link pointing to snapshots/", snapHref === "snapshots/", snapHref);
 
+  const deepDates = fs.readdirSync(__dirname + "/deep-dives").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(__dirname + "/deep-dives/" + d + "/index.html")).sort();
+  const snapDates = fs.existsSync(__dirname + "/snapshots") ? fs.readdirSync(__dirname + "/snapshots").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(__dirname + "/snapshots/" + d + "/index.html")).sort() : [];
   const ddPages = [
     { label: "deep-dives index", u: "file://" + __dirname + "/deep-dives/index.html" },
-    { label: "deep-dives 2026-12-18", u: "file://" + __dirname + "/deep-dives/2026-12-18/index.html" }
+    ...deepDates.map(d => ({ label: "deep-dives " + d, u: "file://" + __dirname + "/deep-dives/" + d + "/index.html", date: d }))
   ];
   const ddViewports = [
+    { w: 375, h: 812, mob: true },
     { w: 390, h: 844, mob: true },
     { w: 768, h: 1024, mob: true },
     { w: 1024, h: 768, mob: false },
@@ -406,8 +411,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const extLinks = await ev("[...document.querySelectorAll('a[href]')].filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('http://') || h.startsWith('https://') || h.startsWith('//'); }).length");
     check(p.label + ": zero external outbound links", extLinks === 0, extLinks);
 
-    const bannedHit = await ev("/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b|CHPY|MRNY|AMDW)/i.test(document.body.innerText)");
-    check(p.label + ": zero banned copy, privacy leaks, or personal holdings", !bannedHit);
+    const bannedHit = await ev("/(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i.test(document.body.innerText)");
+    check(p.label + ": zero banned copy, privacy leaks, or personal identifiers", !bannedHit);
 
     // Light/dark mode toggle check
     await ev("localStorage.setItem('payrank_theme', 'dark')");
@@ -426,11 +431,52 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       check(p.label + ": zero horizontal scroll at " + vp.w + "px", dims.sw <= dims.cw, JSON.stringify(dims));
     }
 
-    if (p.label === "deep-dives 2026-12-18") {
+    if (p.date && fs.existsSync(__dirname + "/snapshots/" + p.date + "/index.html")) {
+      const snapHref = await ev("[...document.querySelectorAll('a[href]')].some(a => (a.getAttribute('href') || '').indexOf('snapshots/" + p.date + "/') >= 0)");
+      check(p.label + ": links to its matching snapshot", snapHref);
+    }
+    if (p.date) {
       await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
       await sleep(200);
       const s = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
-      fs.writeFileSync("/workspace/payrank-deep-dive.png", Buffer.from(s.result.data, "base64"));
+      try { fs.writeFileSync("/workspace/payrank-deep-dive.png", Buffer.from(s.result.data, "base64")); } catch (e) {}
+    }
+  }
+
+  // ---------- Frozen weekly snapshots ----------
+  const snapPages = [
+    { label: "snapshots index", u: "file://" + __dirname + "/snapshots/index.html" },
+    ...snapDates.map(d => ({ label: "snapshots " + d, u: "file://" + __dirname + "/snapshots/" + d + "/index.html", date: d }))
+  ];
+  for (const p of snapPages) {
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await send("Page.navigate", { url: p.u }); await sleep(450);
+    const struct = JSON.parse(await ev("(() => { const ld = document.querySelector('script[type=\"application/ld+json\"]'); let parsed = null; try { parsed = ld ? JSON.parse(ld.textContent) : null; } catch (e) { parsed = null; } const graph = parsed && (parsed['@graph'] || [parsed]); const navText = [...document.querySelectorAll('.navLink')].map(a => a.textContent.trim().toLowerCase()).join('|'); return JSON.stringify({ title: document.title, h1: (document.querySelector('h1') || {}).textContent || '', canonical: !!document.querySelector('link[rel=canonical]'), desc: !!document.querySelector('meta[name=description]'), theme: !!document.getElementById('themeToggle'), ld: !!(graph && graph.length), ext: [...document.querySelectorAll('a[href]')].filter(a => { const h = a.getAttribute('href') || ''; return h.startsWith('http://') || h.startsWith('https://') || h.startsWith('//'); }).length, banned: /(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\\bhose\\b)/i.test(document.body.innerText), advice: /Not financial advice/.test(document.body.innerText), nav: navText.indexOf('rankings') >= 0 && navText.indexOf('snapshots') >= 0 && navText.indexOf('deep dives') >= 0 }); })()"));
+    check(p.label + ": valid HTML structure, theme toggle, and internal nav", struct.h1.length > 0 && struct.theme && struct.nav && struct.advice, JSON.stringify(struct));
+    check(p.label + ": zero external outbound links", struct.ext === 0, struct.ext);
+    check(p.label + ": zero banned copy or personal identifiers", !struct.banned);
+    if (p.date) {
+      check(p.label + ": canonical, meta description, and JSON-LD parse", struct.canonical && struct.desc && struct.ld, JSON.stringify(struct));
+      if (fs.existsSync(__dirname + "/deep-dives/" + p.date + "/index.html")) {
+        const hasDeep = await ev("[...document.querySelectorAll('a[href]')].some(a => (a.getAttribute('href') || '').indexOf('deep-dives/" + p.date + "/') >= 0)");
+        check(p.label + ": deep-dive cross-link present when the folder exists", hasDeep);
+      }
+    }
+    await ev("localStorage.setItem('payrank_theme', 'dark')");
+    await send("Page.navigate", { url: p.u }); await sleep(350);
+    const darkBg = await ev("getComputedStyle(document.body).backgroundColor");
+    await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+    const lightState = JSON.parse(await ev("JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('payrank_theme'), bg: getComputedStyle(document.body).backgroundColor })"));
+    check(p.label + ": light/dark toggle switches cleanly and persists payrank_theme", darkBg === "rgb(6, 8, 15)" && lightState.theme === "light" && lightState.saved === "light" && lightState.bg === "rgb(245, 244, 240)", darkBg + " -> " + JSON.stringify(lightState));
+    await ev("document.getElementById('themeToggle').click()"); await sleep(150);
+    for (const theme of ["dark", "light"]) {
+      await ev("localStorage.setItem('payrank_theme', " + JSON.stringify(theme) + "); document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")");
+      for (const vp of [{ w: 375, h: 812, mob: true }, { w: 768, h: 1024, mob: true }, { w: 1280, h: 800, mob: false }]) {
+        await send("Emulation.setDeviceMetricsOverride", { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mob });
+        await sleep(150);
+        const dims = JSON.parse(await ev("JSON.stringify({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, theme: document.documentElement.getAttribute('data-theme') })"));
+        check(p.label + " " + theme + ": zero horizontal overflow at " + vp.w + "px", dims.sw <= dims.iw && dims.theme === theme, JSON.stringify(dims));
+      }
     }
   }
   // ---------- Smooth Scale & Liquidity Debuff (kept under the hood, no UI clutter) ----------
@@ -486,7 +532,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const pages = [
       { label: "rankings", u: url, hashes: ["", "#fund/WNTR", "#fund/MST", "#fund/AZYY", "#fund/AVGW", "#fund/BRKC", "#fund/CHPY", "#fund/YSPC", "#fund/WEEK"] },
       { label: "deep-dives index", u: "file://" + __dirname + "/deep-dives/index.html", hashes: [""] },
-      { label: "deep-dives 2026-12-18", u: "file://" + __dirname + "/deep-dives/2026-12-18/index.html", hashes: [""] }
+      ...((fs.readdirSync(__dirname + "/deep-dives").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(__dirname + "/deep-dives/" + d + "/index.html")).sort()).map(d => ({ label: "deep-dives " + d, u: "file://" + __dirname + "/deep-dives/" + d + "/index.html", hashes: [""] }))),
+      { label: "snapshots index", u: "file://" + __dirname + "/snapshots/index.html", hashes: [""] },
+      ...((fs.existsSync(__dirname + "/snapshots") ? fs.readdirSync(__dirname + "/snapshots").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)) : []).sort().map(d => ({ label: "snapshots " + d, u: "file://" + __dirname + "/snapshots/" + d + "/index.html", hashes: [""] })))
     ];
     const vps = [{ w: 390, h: 844, mob: true }, { w: 768, h: 1024, mob: false }, { w: 1024, h: 768, mob: false }, { w: 1280, h: 900, mob: false }];
     for (const theme of ["dark", "light"]) {

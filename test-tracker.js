@@ -631,5 +631,51 @@ eq("data version matches the live window end and fund count", dmMeta.dataVersion
   eq("scale debuff: no debuff pill, cue, or callout markup remains in index.html", !/debuffCue|ssDebuffCallout|tierCapCallout|debuffCueHtml|debuffCallout/.test(htmlSrc) ? 1 : 0, 1);
 }
 
+// ---- Weekly snapshots, archive, sitemap, and deep-dive cross-links ----
+{
+  const snapRoot = __dirname + "/snapshots";
+  const dates = fs.existsSync(snapRoot) ? fs.readdirSync(snapRoot).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
+  eq("snapshots: dated editions exist", dates.length > 0 ? 1 : 0, 1);
+  eq("snapshots: archive and stylesheet exist", fs.existsSync(snapRoot + "/index.html") && fs.existsSync(snapRoot + "/snapshots.css") ? 1 : 0, 1);
+  const archive = fs.existsSync(snapRoot + "/index.html") ? fs.readFileSync(snapRoot + "/index.html", "utf8") : "";
+  const newestFirst = dates.slice().reverse();
+  eq("snapshots: archive lists every edition newest first", newestFirst.every((d, i) => archive.indexOf('href="' + d + '/"') >= 0 && (i === 0 || archive.indexOf('href="' + newestFirst[i - 1] + '/"') < archive.indexOf('href="' + d + '/"'))) ? 1 : 0, 1);
+  eq("snapshots: archive nav includes Rankings, Snapshots, and Deep Dives", /href="\.\.\/"[^>]*>Rankings</.test(archive) && /Snapshots/.test(archive) && /Deep Dives/.test(archive) ? 1 : 0, 1);
+  const sitemap = fs.existsSync(__dirname + "/sitemap.xml") ? fs.readFileSync(__dirname + "/sitemap.xml", "utf8") : "";
+  eq("sitemap: covers home, deep dives, snapshots, and every dated page", /https:\/\/maxhopium\.github\.io\/payrank\//.test(sitemap) && /\/deep-dives\//.test(sitemap) && /\/snapshots\//.test(sitemap) && dates.every(d => sitemap.indexOf("/snapshots/" + d + "/") >= 0) ? 1 : 0, 1);
+  const deepDates = fs.existsSync(__dirname + "/deep-dives") ? fs.readdirSync(__dirname + "/deep-dives").filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && fs.existsSync(__dirname + "/deep-dives/" + d + "/index.html")) : [];
+  eq("sitemap: every deep dive post is listed", deepDates.every(d => sitemap.indexOf("/deep-dives/" + d + "/") >= 0) ? 1 : 0, 1);
+  const banned = /(Ty Yamaguchi|ty-yamaguchi|Kauai|Friday drinks|Making dividends REALLY pay|\bhose\b)/i;
+  dates.forEach(date => {
+    const htmlPath = snapRoot + "/" + date + "/index.html";
+    const jsonPath = snapRoot + "/" + date + "/data.json";
+    const html = fs.existsSync(htmlPath) ? fs.readFileSync(htmlPath, "utf8") : "";
+    let data = null;
+    try { data = JSON.parse(fs.readFileSync(jsonPath, "utf8")); } catch (e) { data = null; }
+    eq("snapshot " + date + ": valid HTML structure", /<!DOCTYPE html>/i.test(html) && /<html[\s>]/.test(html) && /<h1[\s>]/.test(html) && /rel="canonical"/.test(html) && /name="description"/.test(html) && /payrank_theme/.test(html) && /id="themeToggle"/.test(html) && /Not financial advice/.test(html) ? 1 : 0, 1);
+    let ld = null;
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    try { ld = ldMatch ? JSON.parse(ldMatch[1]) : null; } catch (e) { ld = null; }
+    const graph = ld && (ld["@graph"] || [ld]);
+    eq("snapshot " + date + ": JSON-LD Dataset and ItemList parse", !!(graph && graph.some(x => x["@type"] === "Dataset") && graph.some(x => x["@type"] === "ItemList" && Array.isArray(x.itemListElement) && x.itemListElement.length > 0)) ? 1 : 0, 1);
+    eq("snapshot " + date + ": data.json matches rendered fund count", !!(data && data.fundCount > 0 && data.funds && data.funds.length === data.fundCount && html.indexOf(String(data.fundCount) + " funds") >= 0) ? 1 : 0, 1);
+    const deepExists = fs.existsSync(__dirname + "/deep-dives/" + date + "/index.html");
+    const hasDeep = html.indexOf("../../deep-dives/" + date + "/") >= 0;
+    eq("snapshot " + date + ": deep-dive cross-link present only when the folder exists", deepExists === hasDeep ? 1 : 0, 1);
+    eq("snapshot " + date + ": no banned copy or personal identifiers", !banned.test(html) && !(data && banned.test(JSON.stringify(data))) ? 1 : 0, 1);
+    eq("snapshot " + date + ": no outbound anchor links", /<a\s[^>]*href\s*=\s*["']https?:/i.test(html) ? 1 : 0, 0);
+  });
+  eq("index.html header includes Snapshots next to Deep Dives", /id="snapshotsLink" href="snapshots\/">Snapshots</.test(htmlSrc) && /id="deepDivesLink"/.test(htmlSrc) ? 1 : 0, 1);
+  const ddIndex = fs.readFileSync(__dirname + "/deep-dives/index.html", "utf8");
+  eq("deep-dives index lists every published post newest first", deepDates.slice().reverse().every((d, i, arr) => ddIndex.indexOf('href="' + d + '/"') >= 0 && (i === 0 || ddIndex.indexOf('href="' + arr[i - 1] + '/"') < ddIndex.indexOf('href="' + d + '/"'))) ? 1 : 0, 1);
+  deepDates.forEach(date => {
+    const post = fs.readFileSync(__dirname + "/deep-dives/" + date + "/index.html", "utf8");
+    eq("deep dive " + date + ": breadcrumb date matches the folder", post.indexOf("<span>" + date + "</span>") >= 0 ? 1 : 0, 1);
+    eq("deep dive " + date + ": Snapshots nav is present", /snapshots\//.test(post) && />Snapshots</.test(post) ? 1 : 0, 1);
+    if (dates.indexOf(date) >= 0) eq("deep dive " + date + ": links to its snapshot", post.indexOf("snapshots/" + date + "/") >= 0 ? 1 : 0, 1);
+    eq("deep dive " + date + ": no banned copy or personal identifiers", !banned.test(post) ? 1 : 0, 1);
+  });
+}
+
 console.log("\n" + passes + " passed, " + fails + " failed");
 process.exit(fails ? 1 : 0);

@@ -24,17 +24,20 @@ jobs:
       - name: Refresh weekly-pay ETF universe
         run: node scripts/refresh-data.mjs
 
+      - name: Build frozen Friday snapshots, archive, and sitemap
+        run: node scripts/build-snapshots.mjs
+
       - name: Run PayRank math and structure tests
         run: node test-tracker.js
 
       - name: Commit and push updated rankings
         run: |
-          if git diff --quiet data-sources.json index.html; then
+          if git diff --quiet data-sources.json index.html snapshots sitemap.xml; then
             echo "No data changes to commit."
             exit 0
           fi
           git config user.name "maxhopium"
           git config user.email "noreply@maxhopium.github.io"
-          git add data-sources.json index.html
+          git add data-sources.json index.html snapshots sitemap.xml
           git commit -m "chore: weekly Friday PayRank data refresh"
           git push origin main
