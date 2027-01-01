@@ -362,8 +362,34 @@ eq("v18 underlying prices match the " + dates.length + " trading days in both fi
 const uDivs = T.PAYRANK_UNDERLYING_DIVS || {};
 const divUnderlyings = Object.keys(uDivs).filter(t => Array.isArray(uDivs[t]) && uDivs[t].length > 0);
 eq("v19 underlying dividend keys all belong to mapped underlyings", Object.keys(uDivs).every(t => uKeys.includes(t)) ? 1 : 0, 1);
-for (const t of ["XOM", "JPM", "AAPL", "NVDA"]) if (uKeys.includes(t)) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
-for (const t of ["COST", "TLT"]) if (uKeys.includes(t)) eq("v19 " + t + " paid a dividend inside the window", Array.isArray(uDivs[t]) && uDivs[t].length > 0 ? 1 : 0, 1);
+// Quarterly payers can go a whole trailing 12-week window without an ex-date (JPM: Oct 6, 2026, then Jan 6, 2027),
+// so check each one's stored dividends against the Yahoo Finance ex-dates inside this window instead of assuming one exists.
+const { execFileSync } = require("child_process");
+const nyDay = ts => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts * 1000));
+function yahooDividendExDates(ticker) {
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(ticker) + "?range=6mo&interval=1d&events=div";
+  let lastErr;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const text = execFileSync("curl", ["-fsSL", "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", url], { encoding: "utf8", timeout: 30000 });
+      const r = JSON.parse(text)?.chart?.result?.[0];
+      if (!r) throw new Error("no chart result");
+      return Object.values(r.events?.dividends || {}).filter(d => d && d.date != null && Number(d.amount) > 0).map(d => ({ ex: nyDay(d.date), amt: Number(d.amount) }));
+    } catch (e) { lastErr = e; execFileSync("sleep", [String(2 * (i + 1))]); }
+  }
+  throw lastErr;
+}
+for (const t of ["XOM", "JPM", "AAPL", "NVDA", "COST", "TLT"]) {
+  if (!uKeys.includes(t)) continue;
+  let events = null;
+  try { events = yahooDividendExDates(t); } catch (e) { events = null; }
+  // The source must answer with this payer's recent history; an empty answer is a failed fetch, not a quarter without a dividend.
+  eq("v19 " + t + " dividend source returned its recent ex-dates", events && events.length > 0 ? 1 : 0, 1);
+  if (!events) continue;
+  const want = [...new Set(events.filter(d => d.ex >= meta.windowStartNext && d.ex <= meta.windowEnd).map(d => d.ex))].sort();
+  const got = (Array.isArray(uDivs[t]) ? uDivs[t] : []).map(h => h[0]).sort();
+  eq("v19 " + t + " dividends inside the window match the source ex-dates (" + (want.join(" ") || "none") + ")", got.join(" "), want.join(" "));
+}
 let divBad = 0, divN = 0;
 for (const rows of Object.values(uDivs)) {
   for (const h of rows) {
