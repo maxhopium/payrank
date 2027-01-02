@@ -719,7 +719,7 @@
    "persona": "kaiju",
    "personaLabel": "Kaiju",
    "closureRisk": false,
-   "aum": 602270000,
+   "aum": 595120000,
    "avgDailyDollarVol": 6161304
   },
   {
@@ -1754,7 +1754,7 @@
    "issuer": "YieldMax",
    "rank": 92,
    "tier": "C",
-   "score": 43.4,
+   "score": 43.3,
    "price": 28.12,
    "totalReturnPct": -13.7,
    "priceChangePct": -19.79,
@@ -1764,7 +1764,7 @@
    "persona": "dmw",
    "personaLabel": "Dead Man Walking",
    "closureRisk": true,
-   "aum": 4950000,
+   "aum": 4850000,
    "avgDailyDollarVol": 110653
   },
   {
@@ -2704,7 +2704,7 @@
    "issuer": "YieldMax",
    "rank": 142,
    "tier": "D",
-   "score": 2.3,
+   "score": 2.2,
    "price": 13.118,
    "totalReturnPct": -53.46,
    "priceChangePct": -57.38,
@@ -2714,7 +2714,7 @@
    "persona": "dmw",
    "personaLabel": "Dead Man Walking",
    "closureRisk": true,
-   "aum": 967970,
+   "aum": 965780,
    "avgDailyDollarVol": 12062
   },
   {
