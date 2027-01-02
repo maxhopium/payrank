@@ -501,7 +501,7 @@ const costSentence = Math.abs(costGap) < 0.005
   ? "Over these 12 weeks, " + coswRow.ticker + " finished even with holding " + coswRow.u + " (including dividends)."
   : costGap > 0
   ? "Over these 12 weeks, " + coswRow.ticker + " beat holding " + coswRow.u + " (including dividends) by +" + costGap.toFixed(2) + "%."
-  : "Over these 12 weeks, simply holding " + coswRow.u + " beat " + coswRow.ticker + " by " + Math.abs(costGap).toFixed(2) + "%.";
+  : "Over these 12 weeks, simply holding " + coswRow.u + " beat " + coswRow.ticker + " (including dividends) by " + Math.abs(costGap).toFixed(2) + "%.";
 eq("v21 " + coswRow.ticker + " scout note includes the underlying comparison", coswNote.length > 20 && coswNote.includes(costSentence) && !/\b(buy|sell|vs\.|12W|NAV|CV|DRIP)\b/.test(coswNote) ? 1 : 0, 1);
 const ymaxNote = T.scoutNote(ymaxRow, ymaxRow);
 eq("v21 unmapped fund scout note has no underlying comparison", !/including dividends|simply holding/.test(ymaxNote) && ymaxNote.length > 20 ? 1 : 0, 1);
@@ -701,6 +701,95 @@ eq("data version matches the live window end and fund count", dmMeta.dataVersion
     if (dates.indexOf(date) >= 0) eq("deep dive " + date + ": links to its snapshot", post.indexOf("snapshots/" + date + "/") >= 0 ? 1 : 0, 1);
     eq("deep dive " + date + ": no banned copy or personal identifiers", !banned.test(post) ? 1 : 0, 1);
   });
+}
+
+// ---------- Special payouts: left out of Payout Stability only (scripts/special-payouts.cjs) ----------
+{
+  const SP = require("./scripts/special-payouts.cjs");
+  const spCv = (amts) => { if (amts.length < 2) return null; const m = amts.reduce((s, x) => s + x, 0) / amts.length; return Math.sqrt(amts.reduce((s, x) => s + (x - m) ** 2, 0) / (amts.length - 1)) / m * 100; };
+  const toDivs = (rows) => rows.map((r) => ({ ex: r[0], amt: r[1] }));
+  const regularCv = (rows) => { const f = SP.detectSpecialPayouts(toDivs(rows)); return spCv(rows.slice(-12).filter((r) => !f.has(r[0])).map((r) => r[1])); };
+  eq("special payout threshold is 3.5x", SP.SPECIAL_MULTIPLE, 3.5);
+  eq("special payout lookback is 8 regular payouts", SP.SPECIAL_LOOKBACK, 8);
+  eq("special payout needs 4 earlier regular payouts", SP.SPECIAL_MIN_PRIOR, 4);
+
+  // Fixture: MRNY distributions from StockAnalysis (stockanalysis.com/etf/mrny/dividend/), fetched in the Jan 1, 2027 refresh for the
+  // Oct 8 - Dec 31, 2026 window; price $33.00 on Dec 31, 2026 and $39.67 on Oct 8, 2026 (Yahoo Finance).
+  const MRNY = [["2026-10-15",0.8112],["2026-10-22",0.8851],["2026-10-29",0.5394],["2026-11-05",0.7297],["2026-11-12",0.7273],["2026-11-19",0.5259],["2026-11-27",0.5551],["2026-12-03",1.2407],["2026-12-10",1.1697],["2026-12-17",1.0612],["2026-12-24",1.2451],["2026-12-31",4.7349]];
+  const mf = SP.detectSpecialPayouts(toDivs(MRNY));
+  eq("MRNY: exactly one special payout flagged", mf.size, 1);
+  eq("MRNY: Dec 31, 2026 $4.7349 payout is the special", mf.has("2026-12-31") && mf.get("2026-12-31").amt === 4.7349 ? 1 : 0, 1);
+  eq("MRNY: special is about 5.29x its trailing median", mf.get("2026-12-31").multiple, 5.29, 0.01);
+  eq("MRNY: stability with the special left out (100 - CV)", 100 - regularCv(MRNY), 67.74, 0.01);
+  eq("MRNY: old stability with the special included was 3.09", 100 - spCv(MRNY.map((r) => r[1])), 3.09, 0.01);
+  const mLast4 = MRNY.slice(-4).reduce((s, r) => s + r[1], 0) / 4;
+  eq("MRNY: yearly yield still counts the special at its actual amount", mLast4 * 52 / 33 * 100, 323.46, 0.01);
+  const mWin = MRNY.reduce((s, r) => s + r[1], 0);
+  eq("MRNY: total return still counts the special cash", ((33 + mWin) / 39.67 - 1) * 100, 19.05, 0.01);
+
+  // Fixture: VAIC, the steadiest payer on Dec 31, 2026 (StockAnalysis): nothing flagged, stability unchanged.
+  const VAIC = [["2026-10-15",0.045],["2026-10-22",0.044],["2026-10-29",0.044],["2026-11-05",0.043],["2026-11-12",0.043],["2026-11-19",0.042],["2026-11-27",0.042],["2026-12-03",0.044],["2026-12-10",0.044],["2026-12-17",0.043],["2026-12-24",0.043],["2026-12-31",0.043]];
+  eq("VAIC (steady): nothing flagged", SP.detectSpecialPayouts(toDivs(VAIC)).size, 0);
+  eq("VAIC (steady): stability identical to the plain 12-payout CV", regularCv(VAIC), spCv(VAIC.map((r) => r[1])), 1e-9);
+  eq("VAIC (steady): stability 97.95", 100 - regularCv(VAIC), 97.95, 0.01);
+
+  // Fixtures: the two most volatile regular payers on Dec 31, 2026 (StockAnalysis). Payouts swing up to 2.75x and 2.79x
+  // their trailing median but are ordinary weekly payouts and must not be flagged.
+  const DIPS = [["2026-10-15",0.2023],["2026-10-22",0.1891],["2026-10-29",0.212],["2026-11-05",0.2987],["2026-11-12",0.4314],["2026-11-19",0.5611],["2026-11-27",0.7021],["2026-12-03",0.5909],["2026-12-10",0.7784],["2026-12-17",0.728],["2026-12-24",0.3914],["2026-12-31",0.4132]];
+  const WMTI = [["2026-10-14",0.07],["2026-10-20",0.0703],["2026-10-27",0.0947],["2026-11-03",0.1149],["2026-11-10",0.1096],["2026-11-17",0.1252],["2026-11-24",0.2852],["2026-12-01",0.1216],["2026-12-08",0.1177],["2026-12-15",0.1023],["2026-12-22",0.1053],["2026-12-29",0.0877]];
+  eq("DIPS (volatile, regular): nothing flagged", SP.detectSpecialPayouts(toDivs(DIPS)).size, 0);
+  eq("DIPS (volatile, regular): stability 53.74 unchanged", 100 - regularCv(DIPS), 53.74, 0.01);
+  eq("WMTI (volatile, regular): nothing flagged", SP.detectSpecialPayouts(toDivs(WMTI)).size, 0);
+  eq("WMTI (volatile, regular): stability 52.12 unchanged", 100 - regularCv(WMTI), 52.12, 0.01);
+
+  // Edge: too few earlier payouts to judge. A jump after only 3 payouts is never flagged.
+  const few = [["2026-12-03",0.10],["2026-12-10",0.10],["2026-12-17",0.10],["2026-12-24",1.00]];
+  eq("too few payouts (3 earlier): not flagged", SP.detectSpecialPayouts(toDivs(few)).size, 0);
+  const four = [["2026-11-26",0.10]].concat(few);
+  eq("4 earlier payouts: a 10x payout is flagged", SP.detectSpecialPayouts(toDivs(four)).size, 1);
+  eq("empty history: nothing flagged", SP.detectSpecialPayouts([]).size, 0);
+  const atLine = [["2026-11-26",0.1],["2026-12-03",0.1],["2026-12-10",0.1],["2026-12-17",0.1],["2026-12-24",0.35]];
+  eq("exactly 3.5x is not flagged (must be more than 3.5x)", SP.detectSpecialPayouts(toDivs(atLine)).size, 0);
+  const chain = [["2026-11-05",0.1],["2026-11-12",0.1],["2026-11-19",0.1],["2026-11-26",0.1],["2026-12-03",1.0],["2026-12-10",1.0],["2026-12-17",0.1]];
+  eq("flagged payouts never feed later medians", SP.detectSpecialPayouts(toDivs(chain)).size, 2);
+
+  // Live data invariants for whatever week is embedded.
+  const vfs = T.verifiedFunds();
+  let cvOk = 0, yldOk = 0, trOk = 0, spOk = 0, spCount = 0;
+  vfs.forEach((f) => {
+    const sp = T.specialPayoutsOf(f), spd = sp.map((s) => s[0]);
+    const last12 = f.hist.slice(-12);
+    const want = spCv(last12.filter((h) => spd.indexOf(h[0]) < 0).map((h) => h[1]));
+    if (Math.abs(f.cv - Math.round(want * 100) / 100) < 0.011) cvOk++;
+    const l4 = last12.slice(-4).reduce((s, h) => s + h[1], 0) / 4;
+    if (Math.abs(f.yld - l4 * 52 / f.price * 100) < 0.02) yldOk++;
+    const ws = f.hist.filter((h) => f.winDates.indexOf(h[0]) >= 0).reduce((s, h) => s + h[1], 0);
+    if (Math.abs(f.tr - ((f.price + ws) / f.start - 1) * 100) < 0.02) trOk++;
+    sp.forEach((s) => { spCount++; if (s[3] > SP.SPECIAL_MULTIPLE && f.hist.some((h) => h[0] === s[0] && h[1] === s[1])) spOk++; });
+  });
+  eq("every fund: Payout Stability leaves out only its flagged special payouts", cvOk, vfs.length);
+  eq("every fund: Yearly Yield keeps special payouts at their actual amount", yldOk, vfs.length);
+  eq("every fund: Total Return keeps special payout cash", trOk, vfs.length);
+  eq("every special payout is above 3.5x and matches a real payout in history", spOk, spCount);
+
+  // Marker: small, labeled, and only on funds with a special payout.
+  const withSp = vfs.find((f) => T.specialPayoutsOf(f).length), without = vfs.find((f) => !T.specialPayoutsOf(f).length);
+  if (withSp) {
+    const b = T.specialBadge(withSp);
+    eq("special payout marker has an accessible label", /class="spMark"/.test(b) && /aria-label="Special payout: \$/.test(b) && /role="img"/.test(b) ? 1 : 0, 1);
+    eq("special payout marker tooltip says it still counts in Total Return and Yearly Yield", /still counted in Total Return and Yearly Yield/.test(T.specialPayoutTip(withSp)) ? 1 : 0, 1);
+  }
+  if (without) eq("no marker on a fund without a special payout", T.specialBadge(without), "");
+  eq("methodology explains the special payout rule", /id="specialPayoutNote"[^]*3\.5× the median of the 8 regular weekly payouts/.test(htmlSrc) ? 1 : 0, 1);
+
+  // Frozen Jan 1, 2027 edition: MRNY recovers once its year-end special is left out of Payout Stability.
+  try {
+    const snap = JSON.parse(fs.readFileSync(__dirname + "/snapshots/2027-01-01/data.json", "utf8"));
+    const m = snap.funds.find((x) => x.ticker === "MRNY");
+    eq("Jan 1, 2027 edition: MRNY stability 67.74 with the special left out", m.payoutStabilityPct, 67.74, 0.01);
+    eq("Jan 1, 2027 edition: MRNY yearly yield 323.46% still includes the special", m.annualizedYieldPct, 323.46, 0.01);
+    eq("Jan 1, 2027 edition: MRNY back in the top 10", m.rank <= 10 ? 1 : 0, 1);
+  } catch (e) { eq("Jan 1, 2027 edition snapshot readable: " + e.message, 0, 1); }
 }
 
 console.log("\n" + passes + " passed, " + fails + " failed");

@@ -47,6 +47,8 @@ Scores use the trailing 12-week window. Each metric is scaled from 0 to 100 acro
 
 Yearly Yield above 100% is treated as 100% before scaling. The table still shows the uncapped estimate. Payout Stability is 100 minus the variation of the last 12 weekly distributions (standard deviation divided by their average, as a percent), floored at 0. Higher means steadier payouts.
 
+Special payouts: a one-off distribution more than 3.5x the median of the 8 regular weekly payouts before it (for example a year-end capital gain) is marked with a small ✦ and left out of Payout Stability, so one extra check does not read as an unsteady fund. It still counts at its actual amount in Total Return and Yearly Yield, because the cash was paid. At least 4 earlier regular payouts are needed to judge; with fewer, nothing is flagged, and a flagged payout never feeds a later median. StockAnalysis dividend history does not label special payouts, so the rule is based on size. The 3.5x line comes from the December 31, 2026 data for all 144 ranked funds: ordinary weekly payouts never topped 2.79x their trailing median (WMTI, November 24, 2026), while the five year-end payouts ran 5.03x (USOY) to 12.54x (QDTE). The rule lives in `scripts/special-payouts.cjs`.
+
 Tiers run from S through D. By rank percentile: S is the top 10%, A the next 20%, B the next 30%, C the next 25%, and D the bottom 15%. Fixed score bands are also available on the page.
 
 **4-Week Payout Trend** is shown on each fund's stat sheet and does not affect the score. It compares the average of the latest 4 weekly distributions with the average of the 4 before: Up if more than 5% higher, Down if more than 5% lower, otherwise Flat.

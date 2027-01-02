@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { EDITORIAL_SUMMARIES } from "./editorial.mjs";
+import specialPayouts from "./special-payouts.cjs";
+const { detectSpecialPayouts, SPECIAL_MULTIPLE, SPECIAL_LOOKBACK, SPECIAL_MIN_PRIOR } = specialPayouts;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const INDEX = path.join(ROOT, "index.html");
@@ -681,7 +683,10 @@ async function main() {
     for (const d of win) histByEx.set(d.ex, d);
     const histDivs = [...histByEx.values()].sort((a, b) => (a.ex < b.ex ? -1 : a.ex > b.ex ? 1 : 0));
     const amounts = last12.map((d) => d.amt);
-    const cv = sampleCv(amounts);
+    // One-off special payouts (see scripts/special-payouts.cjs) are left out of Payout Stability only.
+    // They stay in total return (windowDistSum) and in the yearly yield estimate at their actual amount.
+    const specials = detectSpecialPayouts(divs);
+    const cv = sampleCv(last12.filter((d) => !specials.has(d.ex)).map((d) => d.amt));
     const last4 = amounts.slice(-4), prev4 = amounts.slice(-8, -4);
     const last4Avg = mean(last4), prev4Avg = mean(prev4);
     const chg = prev4Avg > 0 ? (last4Avg - prev4Avg) / prev4Avg * 100 : 0;
@@ -705,6 +710,7 @@ async function main() {
       last4Avg: r5(last4Avg), prev4Avg: r5(prev4Avg), trend, trendChangePct: r2(chg),
       u: inferUnderlying(t, name),
       hist: histDivs.map((d) => [d.ex, d.amt, d.pay || null]),
+      specialPayouts: histDivs.filter((d) => specials.has(d.ex)).map((d) => { const s = specials.get(d.ex); return { d: d.ex, pay: d.pay || null, a: d.amt, trailingMedian: r5(s.median), multiple: r2(s.multiple) }; }),
       payouts: histDivs.map((d) => ({ d: d.ex, pay: d.pay || null, a: d.amt })),
       winDates: win.map((d) => d.ex), prices,
       splitInWindow: split ? split.ratio : null, priceSource,
@@ -847,7 +853,8 @@ async function main() {
       eligibility: "Listed by StockAnalysis as a weekly dividend ETF, payout frequency Weekly, and between 10 and 14 distributions with ex-dates strictly after the window start through the window end, with a median gap of 4 to 10 days between those ex-dates.",
       total_return_pct: "(price on " + endDate + " + distributions with ex-dates " + startNext + " to " + endDate + ") / close on " + startDate + " - 1",
       price_change_pct: "price on " + endDate + " / close on " + startDate + " - 1 (market price used in place of NAV)",
-      payout_cv_pct_last_12: "sample standard deviation / mean of the last 12 weekly distributions; Payout Stability = max(0, 100 - CV%)",
+      payout_cv_pct_last_12: "sample standard deviation / mean of the last 12 weekly distributions, leaving out special payouts; Payout Stability = max(0, 100 - CV%)",
+      special_payout: "a distribution more than " + SPECIAL_MULTIPLE + "x the median of the " + SPECIAL_LOOKBACK + " regular distributions before it (at least " + SPECIAL_MIN_PRIOR + " earlier regular distributions required, otherwise not judged); left out of Payout Stability only, still counted at its actual amount in total return and the yearly yield estimate",
       annualized_yield_est_pct: "average of last 4 weekly distributions x 52 / price on " + endDate,
       trend: "average of latest 4 weekly distributions vs average of the 4 before: up if > +5%, down if < -5%, else flat",
       aum: "Assets under management in U.S. dollars, from the Assets figure on the StockAnalysis ETF overview page at refresh time; null if unavailable",
@@ -878,7 +885,7 @@ async function main() {
     windowStartNextLong: longDate(startNext, false),
     dataVersion: endDate + "-v24-" + included.length,
   };
-  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices, aum: f.aum, avgDailyDollarVol: f.avgDailyDollarVol, inceptionDate: f.inceptionDate, fundAgeDays: f.fundAgeDays, closureRisk: f.closureRisk }));
+  const rows = included.map((f) => "  " + JSON.stringify({ id: "v-" + f.ticker, ticker: f.ticker, u: f.u || null, name: f.name, issuer: f.issuer, price: f.price, tr: f.totalReturnPct, nav: f.priceChangePct, cv: f.payoutCvPct, yld: f.annualizedYieldPct, trend: f.trend, trendChangePct: f.trendChangePct, source: "verified", start: f.startPrice, hist: f.hist, winDates: f.winDates, prices: f.prices, aum: f.aum, avgDailyDollarVol: f.avgDailyDollarVol, inceptionDate: f.inceptionDate, fundAgeDays: f.fundAgeDays, closureRisk: f.closureRisk, sp: f.specialPayouts.length ? f.specialPayouts.map((s) => [s.d, s.a, s.pay, s.multiple]) : undefined }));
   const block = S + "\nfunction payrankMeta() { return " + JSON.stringify(meta) + "; }\nfunction payrankDates() { return " + JSON.stringify(windowDates) + "; }\nfunction payrankUnderlying() { return " + JSON.stringify(underlyingPrices) + "; }\nfunction payrankUnderlyingDivs() { return " + JSON.stringify(underlyingDividends) + "; }\nfunction payrankProfiles() { return " + JSON.stringify(underlyingProfiles) + "; }\nfunction verifiedFunds() { return [\n" + rows.join(",\n") + "\n].map(function (f) { return Object.assign({}, f); }); }\n" + E;
   html = html.slice(0, html.indexOf(S)) + block + html.slice(html.indexOf(E) + E.length);
   html = html.replace(/(id="windowPill">)[^<]*(<)/, (m0, a, b) => a + windowLabel + b);
