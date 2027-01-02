@@ -187,7 +187,7 @@
    "persona": "chrono",
    "personaLabel": "Chrono",
    "closureRisk": false,
-   "aum": 300220000,
+   "aum": 336840000,
    "avgDailyDollarVol": 21380619
   },
   {
@@ -206,7 +206,7 @@
    "persona": "basalt",
    "personaLabel": "Basalt",
    "closureRisk": false,
-   "aum": 201630000,
+   "aum": 201500000,
    "avgDailyDollarVol": 2271347
   },
   {
@@ -282,7 +282,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 67880000,
+   "aum": 66570000,
    "avgDailyDollarVol": 1263643
   },
   {
@@ -377,7 +377,7 @@
    "persona": "kaiju",
    "personaLabel": "Kaiju",
    "closureRisk": false,
-   "aum": 537970000,
+   "aum": 541590000,
    "avgDailyDollarVol": 11464679
   },
   {
@@ -396,7 +396,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 63560000,
+   "aum": 63030000,
    "avgDailyDollarVol": 542150
   },
   {
@@ -909,7 +909,7 @@
    "persona": "chrono",
    "personaLabel": "Chrono",
    "closureRisk": false,
-   "aum": 352410000,
+   "aum": 357460000,
    "avgDailyDollarVol": 4311587
   },
   {
@@ -1042,7 +1042,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 66390000,
+   "aum": 65420000,
    "avgDailyDollarVol": 549656
   },
   {
@@ -1479,7 +1479,7 @@
    "persona": "honeypot",
    "personaLabel": "Honeypot",
    "closureRisk": false,
-   "aum": 74930000,
+   "aum": 74570000,
    "avgDailyDollarVol": 1432007
   },
   {
@@ -1555,33 +1555,14 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 35970000,
+   "aum": 36210000,
    "avgDailyDollarVol": 366325
-  },
-  {
-   "ticker": "OARK",
-   "name": "YieldMax Innovation Option Income Strategy ETF",
-   "issuer": "YieldMax",
-   "rank": 82,
-   "tier": "B",
-   "score": 45.3,
-   "price": 22.702,
-   "totalReturnPct": -14.55,
-   "priceChangePct": -22.19,
-   "payoutCvPct": 26.19,
-   "payoutStabilityPct": 73.81,
-   "annualizedYieldPct": 50.36,
-   "persona": null,
-   "personaLabel": null,
-   "closureRisk": false,
-   "aum": 22300000,
-   "avgDailyDollarVol": 151181
   },
   {
    "ticker": "KEO",
    "name": "Kurv Equity Option Income ETF",
    "issuer": "Kurv",
-   "rank": 83,
+   "rank": 82,
    "tier": "B",
    "score": 45.3,
    "price": 22.79,
@@ -1595,6 +1576,25 @@
    "closureRisk": false,
    "aum": 6720000,
    "avgDailyDollarVol": 134248
+  },
+  {
+   "ticker": "OARK",
+   "name": "YieldMax Innovation Option Income Strategy ETF",
+   "issuer": "YieldMax",
+   "rank": 83,
+   "tier": "B",
+   "score": 45.3,
+   "price": 22.702,
+   "totalReturnPct": -14.55,
+   "priceChangePct": -22.19,
+   "payoutCvPct": 26.19,
+   "payoutStabilityPct": 73.81,
+   "annualizedYieldPct": 50.36,
+   "persona": null,
+   "personaLabel": null,
+   "closureRisk": false,
+   "aum": 22120000,
+   "avgDailyDollarVol": 151181
   },
   {
    "ticker": "TSMY",
@@ -1726,7 +1726,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 69150000,
+   "aum": 68660000,
    "avgDailyDollarVol": 1165553
   },
   {
@@ -1802,7 +1802,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 9060000,
+   "aum": 8950000,
    "avgDailyDollarVol": 141579
   },
   {
@@ -1954,7 +1954,7 @@
    "persona": "dmw",
    "personaLabel": "Dead Man Walking",
    "closureRisk": true,
-   "aum": 2670000,
+   "aum": 2650000,
    "avgDailyDollarVol": 166292
   },
   {
@@ -2106,7 +2106,7 @@
    "persona": null,
    "personaLabel": null,
    "closureRisk": false,
-   "aum": 66400000,
+   "aum": 65410000,
    "avgDailyDollarVol": 1029750
   },
   {
